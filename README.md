@@ -7,7 +7,7 @@ Claude Code más seguro, más barato y más fácil de seguir:
 - **Seguro:** 16 hooks frenan force push, push a `main`, `rm -rf` peligrosos, secretos en el código y ediciones de configuración. Probados en CI contra un corpus de 309 casos.
 - **Barato:** cada tarea va al modelo más barato que la hace bien (Opus planifica, Sonnet implementa, Haiku lo mecánico) y cada PR dice cuánto costó.
 - **Auditoría:** `/auditar` saca las vulnerabilidades del proyecto (dependencias, código y secretos), propone el arreglo de cada una y Herdr las enseña en gráficas.
-- **Mejora sola:** `/retro` lee el gasto y los bloqueos de la semana y propone cambios a la config.
+- **Mejora sola:** `/retro` lee el gasto, los bloqueos y lo que repites cada semana y propone cambios a la config (incluidas skills nuevas); `/auditar-config` busca solapes, lo roto y lo que sobra en skills, agentes y `CLAUDE.md`.
 - **Para el equipo:** se instala como plugin con un comando; las PRs se revisan solas en CI.
 
 ```bash
@@ -18,7 +18,7 @@ Claude Code más seguro, más barato y más fácil de seguir:
 
 Más detalles de los plugins en [`docs/plugins.md`](docs/plugins.md). La instalación completa (reglas, permisos, paquetes por proyecto) sigue siendo con `install.sh`:
 
-- **Global** (`install.sh`, una vez por máquina): reglas en `CLAUDE.md` para gastar menos tokens (`opusplan`, RTK, CodeGraph, headroom, caveman/ponytail), agentes `implementador`, `revisor-pr` y `visual` (sonnet), `mecanico` y `buscador` (haiku) y `experto` (opus), skills `grill-me`, `preparar-pr`, `retro`, `pr-threads`, `jira-ac-check` y `small-safe-steps` (para revisar y limpiar se usan `/code-review` y `/simplify`, que vienen de serie), permisos y extras opcionales.
+- **Global** (`install.sh`, una vez por máquina): reglas en `CLAUDE.md` para gastar menos tokens (`opusplan`, RTK, CodeGraph, headroom, caveman/ponytail), agentes `implementador`, `revisor-pr` y `visual` (sonnet), `mecanico` y `buscador` (haiku) y `experto` y `planificador` (opus), skills `grill-me`, `preparar-pr`, `plan-check`, `retro`, `auditar-config`, `pr-threads`, `jira-ac-check` y `small-safe-steps` (para revisar y limpiar se usan `/code-review` y `/simplify`, que vienen de serie), permisos y extras opcionales.
 - **Por proyecto** (comando `claude-config`): detecta la tecnología del proyecto e instala en su `.claude/` los paquetes que le tocan, con reglas, skills y agentes; `claude-config update` lo pone al día con la última versión.
 
 Opcional: `herdr-app/` guarda mi configuración de herdr-app (mods `mi-*`, ajustes, temas, layout y el script `cw`), con un panel de pendientes estilo GitHub Issues y paleta de comandos; ver [`herdr-app/README.md`](herdr-app/README.md).
@@ -67,13 +67,14 @@ claude-config init      # detecta: react, supabase, typescript, vite, vitest →
 claude-config update    # más adelante: baja la última versión y actualiza
 ```
 
-Paquetes disponibles: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vite`, `tailwind`, `nextjs`, `svelte`, `supabase`, `cloudflare-workers` e `indexeddb`. Cómo funcionan, todos los comandos y cómo crear uno nuevo (Java, Go, Python, PHP…): [`docs/paquetes.md`](docs/paquetes.md).
+Paquetes disponibles: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vite`, `tailwind`, `nextjs`, `svelte`, `supabase`, `cloudflare-workers`, `indexeddb` y `a11y` (`/alt <url>` con [pixelalt](https://github.com/criisspl/pixelalt)). `init` copia también un `REVIEW.md` para `/code-review` si el proyecto no tiene; el hook de git con [commitcat](https://github.com/criisspl/commitcat) está en [`docs/plantillas.md`](docs/plantillas.md). Cómo funcionan, todos los comandos y cómo crear uno nuevo (Java, Go, Python, PHP…): [`docs/paquetes.md`](docs/paquetes.md).
 
 ## Medir y mejorar
 
 - `hooks/cost-report.sh` resume tokens y coste por semana; `--rama <r>` o `--jira <CLAVE>` da el coste de una rama o ticket (`1,1 M tokens · 3,16 $ · 93 % Sonnet`). `/preparar-pr` lo añade a la descripción.
 - `/auditar`: auditoría de seguridad del proyecto con arreglos propuestos; `--ci` falla con críticos nuevos. Detalle en [`docs/comandos.md`](docs/comandos.md).
-- `/retro`: retrospectiva semanal del gasto y de los bloqueos, con 3-5 cambios propuestos.
+- `/retro`: retrospectiva semanal del gasto, los bloqueos y las peticiones repetidas, con 3-5 cambios propuestos.
+- `/plan-check [plan]`: el agente `revisor-pr`, sin la conversación, compara el diff con el plan (hecho, parcial, falta, fuera de plan).
 - `.github/workflows/revisor-pr.yml`: revisa cada PR con el agente `revisor-pr` (necesita el secreto `ANTHROPIC_API_KEY`; sin él se salta).
 
 ## Versiones

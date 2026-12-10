@@ -75,7 +75,13 @@ def merge(a, b):
                 same = next((x for x in a[k] if isinstance(item, dict) and "hooks" in item
                              and isinstance(x, dict) and x.get("matcher") == item.get("matcher")), None)
                 if same is not None:
-                    same["hooks"] += [h for h in item["hooks"] if h not in same["hooks"]]
+                    # Mismo comando: se actualiza (timeout, onFailure...) en vez de duplicarlo
+                    for h in item["hooks"]:
+                        old = next((x for x in same["hooks"] if x.get("command") == h.get("command")), None)
+                        if old is None:
+                            same["hooks"].append(h)
+                        else:
+                            old.update(h)
                 elif item not in a[k]:
                     a[k].append(item)
         else:

@@ -2,6 +2,7 @@
 name: buscador
 description: Localiza código o datos en el repo sin modificar nada - dónde se define algo, quién lo llama, qué ficheros tocan una feature. Devuelve rutas con línea y un resumen corto. Úsalo en vez de buscar y leer ficheros en el hilo principal.
 model: haiku
+color: cyan
 effort: low
 maxTurns: 20
 omitClaudeMd: true

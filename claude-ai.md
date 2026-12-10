@@ -12,7 +12,7 @@ Responde en español informal, corto y al grano. Sin introducciones, sin repetir
 ## 2. Skills de la cuenta
 En el chat están `grill-me` y `preparar-pr` (las de `skills/`), más `revisar`, `limpiar`, `plan` y `caveman`, que en Claude Code no hacen falta porque ya existen `/code-review`, `/simplify`, plan mode y el plugin caveman.
 
-Para subir una skill nueva al chat, quítale del frontmatter todo menos `name` y `description`. claude.ai rechaza `model`, `argument-hint` y `disable-model-invocation`, en lugar de ignorarlos.
+Para subir una skill nueva al chat, deja en el frontmatter solo `name`, `description`, `allowed-tools`, `license`, `compatibility` y `metadata`. claude.ai rechaza el resto (`model`, `effort`, `argument-hint`, `disable-model-invocation`…) en lugar de ignorarlo.
 
 ## 3. Plugins
 - Activos y útiles: zizi-skills, Engineering, Design, GitHub, modern-web-guidance.

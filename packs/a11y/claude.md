@@ -1,0 +1,2 @@
+- Toda imagen con contenido lleva un `alt` que diga lo que aporta en ese contexto, no "imagen de" ni el nombre del fichero. Las decorativas, `alt=""`.
+- Para revisar las imágenes de una página publicada o en local: `/alt <url>`.
