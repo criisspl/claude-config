@@ -19,3 +19,30 @@ jobs:
       - run: shellcheck -S warning hooks/*.sh herdr-app/cw install.sh tests/check.sh templates/git/prepare-commit-msg
       - run: bash tests/check.sh
       - run: npx -y agnix@0.59.0 . --target claude-code
+
+  pixelalt:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/pixelalt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run pytest
+
+  commitcat:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/commitcat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/commitcat/go.mod
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go build ./...
