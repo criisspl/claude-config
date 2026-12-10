@@ -2,6 +2,7 @@
 name: mecanico
 description: Tareas mecánicas sin decisiones: mover tickets, actualizar tableros o notas, resumir un hilo o un documento, renombrar, buscar datos concretos. No escribe código de producto ni decide nada por la usuaria.
 model: haiku
+color: yellow
 effort: low
 maxTurns: 15
 omitClaudeMd: true

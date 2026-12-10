@@ -21,7 +21,9 @@
       "Bash(npm run format:check *)",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:code.claude.com)",
-      "WebFetch(domain:developer.mozilla.org)"
+      "WebFetch(domain:developer.mozilla.org)",
+      "Skill(pr-threads)",
+      "Skill(jira-ac-check)"
     ],
     "ask": [
       "Bash(git push *)"
@@ -51,12 +53,14 @@
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/git-safety.sh\""
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/git-safety.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/rm-safety.sh\"",
-            "timeout": 5
+            "timeout": 5,
+            "onFailure": "block"
           }
         ]
       },
@@ -65,7 +69,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/no-secret-leak.sh\""
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/no-secret-leak.sh\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -74,7 +79,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/protect-config.sh\""
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/protect-config.sh\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -92,7 +98,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/read-guard.sh\""
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/read-guard.sh\"",
+            "onFailure": "block"
           }
         ]
       }

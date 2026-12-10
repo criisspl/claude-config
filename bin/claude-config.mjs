@@ -66,6 +66,12 @@ try {
       const ids = iSolo !== -1 ? (resto[iSolo + 1] ?? "").split(",").filter(Boolean) : detectar(proyecto, cat);
       console.log(ids.length ? `Detectado: ${ids.join(", ")}` : "No he detectado ninguna tecnología del catálogo (`claude-config list`).");
       informar(aplicar(proyecto, LIB, ids));
+      // REVIEW.md: guía para /code-review; se copia una vez y es del proyecto (no lo gestiona claude-config)
+      const review = path.join(proyecto, "REVIEW.md");
+      if (!fs.existsSync(review)) {
+        fs.copyFileSync(path.join(LIB, "templates", "REVIEW.md"), review);
+        console.log("+ REVIEW.md (lo sigue /code-review: ajústalo al proyecto)");
+      }
       break;
     }
     case "add":

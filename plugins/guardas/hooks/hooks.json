@@ -6,12 +6,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/git-safety.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/git-safety.sh\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
             "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/rm-safety.sh\"",
-            "timeout": 5
+            "timeout": 5,
+            "onFailure": "block"
           }
         ]
       },
@@ -20,7 +22,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/no-secret-leak.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/no-secret-leak.sh\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -29,7 +32,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/protect-config.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/protect-config.sh\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -38,7 +42,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/read-guard.sh\""
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/read-guard.sh\"",
+            "onFailure": "block"
           }
         ]
       }

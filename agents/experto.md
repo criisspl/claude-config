@@ -2,6 +2,7 @@
 name: experto
 description: Tareas difíciles durante la ejecución - depurar bugs no obvios o errores que no se resuelven a la primera, revisar código antes de un cambio crítico, refactors grandes o multi-fichero. Úsalo cuando el hilo va en Sonnet y la tarea pide más razonamiento.
 model: opus
+color: orange
 effort: high
 ---
 

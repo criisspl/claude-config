@@ -1,0 +1,1 @@
+{"nombre": "a11y", "descripcion": "Accesibilidad de imágenes: auditar y proponer texto alt con pixelalt.", "detecta": [{"npm": "react"}, {"npm": "vue"}, {"npm": "svelte"}, {"npm": "next"}, {"npm": "astro"}, {"npm": "vite"}], "requiere": []}

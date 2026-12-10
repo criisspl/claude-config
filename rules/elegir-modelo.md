@@ -16,6 +16,8 @@ Se usa el modelo más barato que dé la calidad suficiente para cada tarea. Subi
 - Cada respuesta empieza con una línea `Modelo: X`; si se lanza un agente, se añade cuál y con qué modelo. Así siempre se ve qué corre y cuánto cuesta.
 - Los subagentes sin modelo explícito van en Haiku (`CLAUDE_CODE_SUBAGENT_MODEL=haiku`).
 - Tareas repetitivas (boilerplate, renombrados, docs): `/effort low`.
+- El `model` de una skill vale solo para su turno: los subagentes, forks, la compactación y `/recap` siguen en el modelo de la sesión (salvo skills con `context: fork`).
+- Con `opusplan`, la compactación en plan mode la hace Opus y sale más cara. El autocompact salta cerca de 400K en los modelos de 1M: compacta a mano (`/compact`) antes de llegar ahí.
 - Si el hilo va en Sonnet y surge un error que no sale a la primera, se delega el diagnóstico a Opus (con ok) y solo vuelve el diagnóstico, no la conversación entera.
 - Si avisa un límite de uso, se dice una vez y se sugiere cerrar la conversación; no se cambia de modelo ni de forma de trabajar a escondidas.
 

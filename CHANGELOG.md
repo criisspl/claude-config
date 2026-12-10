@@ -6,6 +6,16 @@ Cada versión publicada tiene su sección `## X.Y.Z`. Al subir `VERSION` en `mai
 - **Menor** (1.1.0): paquetes o skills nuevos, reglas nuevas.
 - **Parche** (1.0.1): correcciones de texto o de errores.
 
+## 1.11.0
+
+- Hooks de seguridad (`git-safety`, `rm-safety`, `no-secret-leak`, `protect-config`, `read-guard`) con `"onFailure": "block"`: si el hook falla, se cuelga o no arranca, la acción se bloquea en vez de pasar. `install.sh` actualiza un hook ya instalado con el mismo comando en vez de duplicarlo.
+- Skills nuevas: `plan-check` (adherencia del diff al plan, con `revisor-pr` sin la conversación) y `auditar-config` (inventario, solapes, lo roto y lo que sobra en skills, agentes y `CLAUDE.md`). `retro` busca también peticiones repetidas que deberían ser skill.
+- Paquete `a11y`: skill `/alt <url>`, que audita las imágenes con pixelalt y propone los `alt` en el código.
+- `claude-config init` copia `templates/REVIEW.md` (lo sigue `/code-review`) si el proyecto no tiene uno. Plantilla `templates/git/prepare-commit-msg`: mensaje con commitcat fuera de Claude Code.
+- Agentes con `color`; `revisor-pr` con `memory: project` (solo apunta convenciones del repo); `planificador` con `effort: high` y en español.
+- `permissions.allow`: `Skill(pr-threads)` y `Skill(jira-ac-check)`, para que corran solas en `/loop` y tareas programadas.
+- Docs: campos que acepta claude.ai al subir una skill, `model` de skill y compactación con `opusplan` en `elegir-modelo`, `/status` y el nuevo `/code-review` en `comandos`.
+
 ## 1.10.0
 
 - Agente `planificador` (Opus): plan o diagnóstico, sin código. Se usa sin preguntar antes.
