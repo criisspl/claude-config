@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# prepare-commit-msg: propone el mensaje con commitcat (https://github.com/criisspl/commitcat) en `git commit` sin -m.
+# prepare-commit-msg: propone el mensaje con commitcat (https://github.com/criisspl/claude-config/tree/main/tools/commitcat) en `git commit` sin -m.
 # Solo fuera de Claude Code (dentro ya escribe Claude el mensaje). Si falta commitcat o falla, deja el mensaje como estaba.
 # Proveedor: COMMITCAT_PROVIDER (por defecto ollama, en local y sin gastar tokens).
 msg_file="$1"

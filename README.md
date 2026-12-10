@@ -67,7 +67,7 @@ claude-config init      # detecta: react, supabase, typescript, vite, vitest →
 claude-config update    # más adelante: baja la última versión y actualiza
 ```
 
-Paquetes disponibles: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vite`, `tailwind`, `nextjs`, `svelte`, `supabase`, `cloudflare-workers`, `indexeddb` y `a11y` (`/alt <url>` con [pixelalt](https://github.com/criisspl/pixelalt)). `init` copia también un `REVIEW.md` para `/code-review` si el proyecto no tiene; el hook de git con [commitcat](https://github.com/criisspl/commitcat) está en [`docs/plantillas.md`](docs/plantillas.md). Cómo funcionan, todos los comandos y cómo crear uno nuevo (Java, Go, Python, PHP…): [`docs/paquetes.md`](docs/paquetes.md).
+Paquetes disponibles: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vite`, `tailwind`, `nextjs`, `svelte`, `supabase`, `cloudflare-workers`, `indexeddb` y `a11y` (`/alt <url>` con [pixelalt](https://github.com/criisspl/claude-config/tree/main/tools/pixelalt)). `init` copia también un `REVIEW.md` para `/code-review` si el proyecto no tiene; el hook de git con [commitcat](https://github.com/criisspl/claude-config/tree/main/tools/commitcat) está en [`docs/plantillas.md`](docs/plantillas.md). Cómo funcionan, todos los comandos y cómo crear uno nuevo (Java, Go, Python, PHP…): [`docs/paquetes.md`](docs/paquetes.md).
 
 ## Medir y mejorar
 
