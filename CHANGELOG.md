@@ -6,6 +6,11 @@ Cada versión publicada tiene su sección `## X.Y.Z`. Al subir `VERSION` en `mai
 - **Menor** (1.1.0): paquetes o skills nuevos, reglas nuevas.
 - **Parche** (1.0.1): correcciones de texto o de errores.
 
+## 1.12.0
+
+- Agente `senior` (Opus): revisa como un dev senior (bugs, diseño, simplicidad, nombres, tests, accesibilidad y rendimiento) con comentarios 🔴/🟡/💭 y un veredicto. Sirve en local para una segunda opinión y en GitHub.
+- Workflow reutilizable `.github/workflows/senior.yml` y plantilla `templates/github/senior-pr.yml`: revisa al abrir la PR y con `/senior` en un comentario, pagando con la suscripción (`CLAUDE_CODE_OAUTH_TOKEN`). Sustituye a `revisor-pr.yml`, que nunca llegó a correr sin `ANTHROPIC_API_KEY`.
+
 ## 1.11.0
 
 - Hooks de seguridad (`git-safety`, `rm-safety`, `no-secret-leak`, `protect-config`, `read-guard`) con `"onFailure": "block"`: si el hook falla, se cuelga o no arranca, la acción se bloquea en vez de pasar. `install.sh` actualiza un hook ya instalado con el mismo comando en vez de duplicarlo.
