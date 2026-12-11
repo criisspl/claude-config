@@ -117,7 +117,7 @@ const comecocos = (n = 14) => {
   const ly = (f) => image(`${D}${f}.svg`).absolute().top(0).left(0).w(n).h(n);
   return div().relative().w(n).h(n).flex_none().child(ly("pac-a")).child(ly("pac-b").loop("opacity", { from: 0, to: 1, period: 450, easing: "linear" }));
 };
-const ROLES = { mecanico: "PO", buscador: "UX", implementador: "Senior", "revisor-pr": "QA", planificador: "Tech Lead" }; // agente -> rol de la oficina
+const ROLES = { visual: "UX", "revisor-pr": "QA", planificador: "Tech Lead" }; // agente -> rol de la oficina
 
 export default class Agents extends View {
   init(_props, cx) {
