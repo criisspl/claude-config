@@ -131,6 +131,22 @@ test("añade .claude/ al .prettierignore una sola vez, y solo si existe", () => 
   assert.ok(!fs.existsSync(path.join(q, ".prettierignore")));
 });
 
+test("añade .claude/ a ignorePatterns de .oxfmtrc.json una sola vez, y solo si existe", () => {
+  const lib = libreria();
+  const p = tmp();
+  escribir(p, { ".oxfmtrc.json": JSON.stringify({ printWidth: 100, ignorePatterns: ["dist"] }) });
+  aplicar(p, lib, ["react"]);
+  aplicar(p, lib, ["react"]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(p, ".oxfmtrc.json"), "utf8")), {
+    printWidth: 100,
+    ignorePatterns: ["dist", ".claude/"]
+  });
+  const q = tmp();
+  escribir(q, { ".oxfmtrc.json": "{ // con comentarios\n}" });
+  aplicar(q, lib, ["react"]);
+  assert.equal(fs.readFileSync(path.join(q, ".oxfmtrc.json"), "utf8"), "{ // con comentarios\n}");
+});
+
 test("el bloque lleva líneas en blanco junto a los comentarios (formato de prettier)", () => {
   const p = tmp();
   aplicar(p, libreria(), ["react"]);

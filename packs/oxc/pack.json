@@ -1,0 +1,1 @@
+{"nombre": "oxc", "descripcion": "oxlint y oxfmt (Oxc): config, comentarios de desactivar, overrides y migración desde ESLint y Prettier.", "detecta": [{"npm": "oxlint"}, {"npm": "oxfmt"}], "requiere": []}
