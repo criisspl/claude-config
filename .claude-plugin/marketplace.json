@@ -13,7 +13,7 @@
     {
       "name": "flujo",
       "source": "./plugins/flujo",
-      "description": "Agentes (mecanico, buscador, implementador, revisor-pr, visual, experto, planificador) y skills de flujo de trabajo."
+      "description": "Agentes (revisor-pr, visual, experto, planificador, senior) y skills de flujo de trabajo."
     }
   ]
 }

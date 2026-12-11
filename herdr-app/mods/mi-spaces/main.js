@@ -31,7 +31,7 @@ function toggleSidebar() {
 
 // Drops what an agent puts before its title: a status glyph or spinner and its separator.
 const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").replace(/^\[ [!.] \] /, "").trim();
-const ROLES = { mecanico: "PO", buscador: "UX", implementador: "Senior", "revisor-pr": "QA", planificador: "Tech Lead" }; // agente -> rol de la oficina
+const ROLES = { visual: "UX", "revisor-pr": "QA", planificador: "Tech Lead" }; // agente -> rol de la oficina
 const AGENT_ROW = 26;
 
 // Estado: comecocos animado trabajando, tick al terminar, ? si necesita algo, anillo si espera.
@@ -64,7 +64,7 @@ const agentIcon = (a, texto, color) => {
   if (p?.icon) return p.tint ? svg(p.icon).size(12).flex_none().text_color(color) : image(p.icon).w(12).h(12).flex_none();
   return svg("mods/mi-spaces/icons/sparkles.svg").size(12).flex_none().text_color(color);
 };
-const SUBBOT = { mecanico: 1, buscador: 3, implementador: 2, "revisor-pr": 4, experto: 0, planificador: 0 }; // cabeza de robot (colores de los bots)
+const SUBBOT = { visual: 3, "revisor-pr": 4, experto: 0, planificador: 0 }; // cabeza de robot (colores de los bots)
 const botHead = (k) => {
   const ly = (f) => image(`mods/mi-panel-resumen/bot${k}-${f}.svg`).absolute().top(0).left(0).w(14).h(14);
   return div().relative().w(14).h(14).flex_none().child(ly("a")).child(ly("b").loop("opacity", { from: 0, to: 1, period: 600, easing: "linear" }));

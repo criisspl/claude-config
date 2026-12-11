@@ -6,6 +6,16 @@ Cada versión publicada tiene su sección `## X.Y.Z`. Al subir `VERSION` en `mai
 - **Menor** (1.1.0): paquetes o skills nuevos, reglas nuevas.
 - **Parche** (1.0.1): correcciones de texto o de errores.
 
+## 2.0.0
+
+Según la [guía de Anthropic](https://claude.com/blog/building-agents-when-to-fold-subagents-into-your-main-agent-loop): un bucle principal con skills rinde igual o mejor y cuesta menos que muchos subagentes; solo se mantienen los que puntúan mejor que su versión plegada.
+
+- **Rompe:** desaparecen los agentes `buscador` (se usa `codegraph_explore` o `Explore`), `mecanico` e `implementador`. Los dos últimos pasan a ser skills con el mismo nombre que carga el hilo principal. `claude-config update` los quita de los proyectos.
+- Se mantienen `revisor-pr`, `senior`, `experto`, `visual` y `planificador`; este último solo para diagnóstico raro y PRs críticas.
+- Fuera las reglas «usar `planificador` sin preguntar» y «un agente por rol»; `CLAUDE.md`, `elegir-modelo` y `oficina` dicen cuándo sí vale un subagente (contexto saturado, trabajo paralelo con contexto limpio, caja negra o permisos acotados).
+- Skill nueva `enrutado-cw`: el enrutado de tareas con spaces de `cw`, que solo se carga al abrir uno.
+- `skill-router` sugiere skills `implementador` y `mecanico` en vez de agentes.
+
 ## 1.13.0
 
 - `pixelalt` y `commitcat` pasan a vivir en `tools/` (sus repos se han borrado). Instalación: `uv tool install "git+https://github.com/criisspl/claude-config#subdirectory=tools/pixelalt"` y `go install github.com/criisspl/claude-config/tools/commitcat@latest`. La CI corre sus tests. `/alt`, la plantilla del hook de git y la documentación apuntan aquí.

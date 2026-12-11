@@ -18,7 +18,7 @@ Claude Code más seguro, más barato y más fácil de seguir:
 
 Más detalles de los plugins en [`docs/plugins.md`](docs/plugins.md). La instalación completa (reglas, permisos, paquetes por proyecto) sigue siendo con `install.sh`:
 
-- **Global** (`install.sh`, una vez por máquina): reglas en `CLAUDE.md` para gastar menos tokens (`opusplan`, RTK, CodeGraph, headroom, caveman/ponytail), agentes `implementador`, `revisor-pr` y `visual` (sonnet), `mecanico` y `buscador` (haiku) y `experto`, `planificador` y `senior` (opus), skills `grill-me`, `preparar-pr`, `plan-check`, `retro`, `auditar-config`, `pr-threads`, `jira-ac-check` y `small-safe-steps` (para revisar y limpiar se usan `/code-review` y `/simplify`, que vienen de serie), permisos y extras opcionales.
+- **Global** (`install.sh`, una vez por máquina): reglas en `CLAUDE.md` para gastar menos tokens (`opusplan`, RTK, CodeGraph, headroom, caveman/ponytail), agentes `revisor-pr` y `visual` (sonnet) y `experto`, `planificador` y `senior` (opus), skills `implementador`, `mecanico`, `enrutado-cw`, `grill-me`, `preparar-pr`, `plan-check`, `retro`, `auditar-config`, `pr-threads`, `jira-ac-check` y `small-safe-steps` (para revisar y limpiar se usan `/code-review` y `/simplify`, que vienen de serie), permisos y extras opcionales.
 - **Por proyecto** (comando `claude-config`): detecta la tecnología del proyecto e instala en su `.claude/` los paquetes que le tocan, con reglas, skills y agentes; `claude-config update` lo pone al día con la última versión.
 
 Opcional: `herdr-app/` guarda mi configuración de herdr-app (mods `mi-*`, ajustes, temas, layout y el script `cw`), con un panel de pendientes estilo GitHub Issues y paleta de comandos; ver [`herdr-app/README.md`](herdr-app/README.md).
