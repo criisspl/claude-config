@@ -38,7 +38,7 @@ Hooks (detalle en [`rules/`](rules/)):
 | Para qué | Hooks |
 | --- | --- |
 | Git y borrados | `git-safety` (force push, push a `main`, `reset --hard`, `restore .`, `clean -f`, `--no-verify`), `rm-safety` (`rm -rf` sobre `/`, `~`, directorios del sistema; `DROP`/`TRUNCATE`) |
-| Secretos y config | `no-secret-leak` (claves AWS, GitHub, Anthropic, OpenAI, Slack, privadas), `protect-config` (eslint, tsconfig, configs de tests), `read-guard` (lockfiles, `dist/`, `.next/`) |
+| Secretos y config | `no-secret-leak` (claves AWS, GitHub, Anthropic, OpenAI, Slack, privadas), `protect-config` (eslint, oxlint, tsconfig, configs de tests), `read-guard` (lockfiles, `dist/`, `.next/`) |
 | Contexto y modelo | `ctx-guard` (para por encima de 140k tokens), `compact-reinject`, `opus-watch`, `no-screenshot-main`, `memory-lint` |
 | Sesión | `permission-readonly` (aprueba `gh`/`git` de solo lectura), `worktree-link`, `gh-account-check`, `stop-guard` (`console.log`, `.only(`), `cost-log`, `oficina-subagent` |
 
