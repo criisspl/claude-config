@@ -58,7 +58,7 @@ test("git-safety deja pasar commit normal", () => {
 });
 
 test("protect-config bloquea configs de lint, tipos y tests", () => {
-  for (const f of ["/p/.eslintrc.json", "/p/.eslintrc", "/p/tsconfig.json", "/p/jest.config.ts", "/p/vitest.config.mjs"]) {
+  for (const f of ["/p/.eslintrc.json", "/p/.eslintrc", "/p/.oxlintrc.json", "/p/.oxlintrc.jsonc", "/p/tsconfig.json", "/p/jest.config.ts", "/p/vitest.config.mjs"]) {
     const r = config(f);
     assert.equal(r.code, 2, f);
     assert.ok(r.err.length > 0, f);
@@ -66,7 +66,7 @@ test("protect-config bloquea configs de lint, tipos y tests", () => {
 });
 
 test("protect-config pide confirmación en package.json, workflows y vite.config", () => {
-  for (const f of ["/p/package.json", "/p/.github/workflows/ci.yml", "/p/vite.config.ts"]) {
+  for (const f of ["/p/package.json", "/p/.github/workflows/ci.yml", "/p/vite.config.ts", "/p/.oxfmtrc.json"]) {
     const r = config(f);
     assert.equal(r.code, 0, f);
     const j = JSON.parse(r.out);

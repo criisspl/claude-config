@@ -6,6 +6,10 @@ Cada versión publicada tiene su sección `## X.Y.Z`. Al subir `VERSION` en `mai
 - **Menor** (1.1.0): paquetes o skills nuevos, reglas nuevas.
 - **Parche** (1.0.1): correcciones de texto o de errores.
 
+## 1.14.1
+
+- `protect-config` bloquea editar `.oxlintrc.json(c)`, como ya hacía con `.eslintrc`, y pide confirmación para `.oxfmtrc.json(c)`.
+
 ## 1.14.0
 
 - Paquete `oxc`: reglas para proyectos con oxlint y oxfmt (config, comentarios `eslint-disable`, overrides, migración desde ESLint y Prettier). Se detecta por `oxlint` u `oxfmt` en el `package.json`.
