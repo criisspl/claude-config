@@ -131,6 +131,41 @@ test("añade .claude/ al .prettierignore una sola vez, y solo si existe", () => 
   assert.ok(!fs.existsSync(path.join(q, ".prettierignore")));
 });
 
+test("añade .claude/ a ignorePatterns de .oxfmtrc.json una sola vez, y solo si existe", () => {
+  const lib = libreria();
+  const p = tmp();
+  escribir(p, { ".oxfmtrc.json": JSON.stringify({ printWidth: 100, ignorePatterns: ["dist"] }) });
+  assert.ok(aplicar(p, lib, ["react"]).escritos.includes(".oxfmtrc.json (+ .claude/)"));
+  assert.ok(!aplicar(p, lib, ["react"]).escritos.includes(".oxfmtrc.json (+ .claude/)"));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(p, ".oxfmtrc.json"), "utf8")), {
+    printWidth: 100,
+    ignorePatterns: ["dist", ".claude/"]
+  });
+  const q = tmp();
+  escribir(q, { ".oxfmtrc.json": "{ // con comentarios\n}" });
+  aplicar(q, lib, ["react"]);
+  assert.equal(fs.readFileSync(path.join(q, ".oxfmtrc.json"), "utf8"), "{ // con comentarios\n}");
+  assert.ok(!fs.existsSync(path.join(tmp(), ".oxfmtrc.json")));
+});
+
+test(".oxfmtrc.json: crea ignorePatterns si falta y respeta la sangría", () => {
+  const lib = libreria();
+  const p = tmp();
+  escribir(p, { ".oxfmtrc.json": '{\n\t"printWidth": 100\n}\n' });
+  aplicar(p, lib, ["react"]);
+  assert.equal(fs.readFileSync(path.join(p, ".oxfmtrc.json"), "utf8"), '{\n\t"printWidth": 100,\n\t"ignorePatterns": [\n\t\t".claude/"\n\t]\n}\n');
+});
+
+test(".oxfmtrc.json: no lo toca si ya ignora .claude/** o si no es un objeto", () => {
+  const lib = libreria();
+  for (const contenido of ['{ "ignorePatterns": [".claude/**"] }', "null", "[]", '{ "ignorePatterns": "dist" }']) {
+    const p = tmp();
+    escribir(p, { ".oxfmtrc.json": contenido });
+    assert.doesNotThrow(() => aplicar(p, lib, ["react"]));
+    assert.equal(fs.readFileSync(path.join(p, ".oxfmtrc.json"), "utf8"), contenido);
+  }
+});
+
 test("el bloque lleva líneas en blanco junto a los comentarios (formato de prettier)", () => {
   const p = tmp();
   aplicar(p, libreria(), ["react"]);

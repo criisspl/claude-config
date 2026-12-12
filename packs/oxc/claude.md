@@ -1,0 +1,6 @@
+- Lint con oxlint (`.oxlintrc.json`) y formato con oxfmt (`.oxfmtrc.json`, con las opciones de Prettier). No añadas ESLint, Prettier ni sus plugins, ni crees `eslint.config.*` o `.prettierrc`, salvo que el repo ya los use para lo que oxlint no cubre (p. ej. las reglas de Svelte).
+- oxlint respeta los comentarios `eslint-disable` y `oxlint-disable`: no los cambies ni los borres al migrar.
+- Una regla de un plugin activado en un `overrides` se apaga en ese mismo override: ponerla en `rules` de la raíz no tiene efecto.
+- Ficheros a ignorar en `ignorePatterns` de `.oxfmtrc.json` (oxfmt también lee `.prettierignore`, pero al migrar se pasa todo a `ignorePatterns`). Para migrar: `npx @oxlint/migrate` y `oxfmt --migrate prettier`.
+- oxfmt va por la 0.x: versión exacta en `package.json`; si al subirla cambia el formato, el reformateo va en un commit aparte.
+- No des un cambio por bueno sin pasar `oxlint` y `oxfmt --check` (o los scripts `lint` y `format:check` del repo).

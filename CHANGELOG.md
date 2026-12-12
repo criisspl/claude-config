@@ -6,6 +6,11 @@ Cada versión publicada tiene su sección `## X.Y.Z`. Al subir `VERSION` en `mai
 - **Menor** (1.1.0): paquetes o skills nuevos, reglas nuevas.
 - **Parche** (1.0.1): correcciones de texto o de errores.
 
+## 1.14.0
+
+- Paquete `oxc`: reglas para proyectos con oxlint y oxfmt (config, comentarios `eslint-disable`, overrides, migración desde ESLint y Prettier). Se detecta por `oxlint` u `oxfmt` en el `package.json`.
+- `claude-config init`/`update` añade `.claude/` a `ignorePatterns` del `.oxfmtrc.json`, igual que ya hacía con el `.prettierignore`.
+
 ## 1.13.0
 
 - `pixelalt` y `commitcat` pasan a vivir en `tools/` (sus repos se han borrado). Instalación: `uv tool install "git+https://github.com/criisspl/claude-config#subdirectory=tools/pixelalt"` y `go install github.com/criisspl/claude-config/tools/commitcat@latest`. La CI corre sus tests. `/alt`, la plantilla del hook de git y la documentación apuntan aquí.
