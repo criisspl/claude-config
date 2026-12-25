@@ -24,7 +24,7 @@ test("cost by branch: last line per session, prices by family and % of the domin
     sessionData("a", "2026-11-18T11:00:00+01:00", "feat/x", "", [m("claude-sonnet-5-5", 1000000, 20000, 5000000, 100000), m("claude-opus-5-5", 10000, 5000, 100000, 10000)]),
     sessionData("b", "2026-11-18T12:00:00+01:00", "other", "", [m("claude-opus-5-5", 9e6, 0, 0, 0)]),
   ]);
-  const r = summary(home, "--rama", "feat/x");
+  const r = summary(home, "--branch", "feat/x");
   assert.equal(r.status, 0);
   // sonnet $2.95 + opus $0.21 = $3.16; 1,145,000 new tokens
   assert.equal(r.stdout.trim(), "1.1 M tokens · $3.16 · 93% Sonnet");
@@ -38,8 +38,8 @@ test("cost by jira and fable model", () => {
 test("cost: with no data, no sessions for that branch or old lines without branch it prints nothing", () => {
   assert.equal(summary(homeWith(), "--rama", "x").stdout, "");
   const home = homeWith([{ ts: "2026-11-18T10:00:00+01:00", session: "a", jira: "", cwd: "/p", models: [m("claude-sonnet-5-5", 1, 1, 1, 1)] }]);
-  assert.equal(summary(home, "--rama", "x").stdout, "");
-  assert.equal(summary(home, "--rama").status, 1);
+  assert.equal(summary(home, "--branch", "x").stdout, "");
+  assert.equal(summary(home, "--branch").status, 1);
 });
 
 test("cost-log saves branch", () => {

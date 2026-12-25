@@ -36,7 +36,7 @@ What is not renamed automatically:
 - **Plugin installs:** uninstall `guardas@criisspl` and `flujo@criisspl`, then install `guards@criisspl` and `flow@criisspl`.
 - **Your own references** to the old names (project `CLAUDE.md`, permissions, scripts).
 - **`pr-reviewer` project memory:** rename `.claude/agent-memory/revisor-pr/` to `.claude/agent-memory/pr-reviewer/` to keep it.
-- **`herdr-app`:** if you copied it to `~/.config/herdr-app`, copy it again and delete the old `mi-*` and `mis-avisos` mod folders.
+- **`herdr-app`:** if you copied it to `~/.config/herdr-app`, copy it again and delete the old mod folders that now have a `my-*` twin. Keep `mi-uso-claude`: `my-usage-bar` still reads its `usage.py`.
 
 ## 1.16.1
 

@@ -117,7 +117,7 @@ const pacSprite = (n = 14) => {
   const ly = (f) => image(`${D}${f}.svg`).absolute().top(0).left(0).w(n).h(n);
   return div().relative().w(n).h(n).flex_none().child(ly("pac-a")).child(ly("pac-b").loop("opacity", { from: 0, to: 1, period: 450, easing: "linear" }));
 };
-const ROLES = { mechanic: "PO", searcher: "UX", implementer: "Senior", "pr-reviewer": "QA", planner: "Tech Lead" }; // agent -> office role
+const ROLES = { mechanic: "PO", finder: "UX", implementer: "Senior", "pr-reviewer": "QA", planner: "Tech Lead" }; // agent -> office role
 
 export default class Agents extends View {
   init(_props, cx) {

@@ -31,7 +31,7 @@ function toggleSidebar() {
 
 // Drops what an agent puts before its title: a status glyph or spinner and its separator.
 const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").replace(/^\[ [!.] \] /, "").trim();
-const ROLES = { mechanic: "PO", searcher: "UX", implementer: "Senior", "pr-reviewer": "QA", planner: "Tech Lead" }; // agent -> office role
+const ROLES = { mechanic: "PO", finder: "UX", implementer: "Senior", "pr-reviewer": "QA", planner: "Tech Lead" }; // agent -> office role
 const AGENT_ROW = 26;
 
 // Status: Pac-Man animated while working, tick when done, ? if it needs something, ring while waiting.
@@ -65,7 +65,7 @@ const agentIcon = (a, text, color) => {
   if (p?.icon) return p.tint ? svg(p.icon).size(12).flex_none().text_color(color) : image(p.icon).w(12).h(12).flex_none();
   return svg("mods/my-spaces/icons/sparkles.svg").size(12).flex_none().text_color(color);
 };
-const SUBBOT = { mechanic: 1, searcher: 3, implementer: 2, "pr-reviewer": 4, expert: 0, planner: 0 }; // robot head (the bots' colors)
+const SUBBOT = { mechanic: 1, finder: 3, implementer: 2, "pr-reviewer": 4, expert: 0, planner: 0 }; // robot head (the bots' colors)
 const botHead = (k) => {
   const ly = (f) => image(`mods/my-panel-summary/bot${k}-${f}.svg`).absolute().top(0).left(0).w(14).h(14);
   return div().relative().w(14).h(14).flex_none().child(ly("a")).child(ly("b").loop("opacity", { from: 0, to: 1, period: 600, easing: "linear" }));
