@@ -10,16 +10,16 @@ const boton = (texto, alPulsar) => {
 const marcar = (grupo, b) => [...grupo.children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
 
 // Barrera
-function probar({ texto, hook, mensaje }, b) {
+function probar({ texto, hook, bloquea, mensaje }, b) {
   marcar($("comandos"), b);
   const paso = $("paso");
   paso.className = "paso";
   void paso.offsetWidth; // reinicia la animación al repetir
-  paso.className = `paso ${mensaje ? "frenado" : "pasa"}`;
+  paso.className = `paso ${bloquea ? "frenado" : "pasa"}`;
   $("coche").textContent = texto;
   const titulo = document.createElement("b");
-  titulo.textContent = mensaje ? "Bloqueado" : "Pasa";
-  $("respuesta").replaceChildren(titulo, mensaje ? `${hook}: ${mensaje}` : `${hook} no dice nada y Claude sigue.`);
+  titulo.textContent = bloquea ? "Bloqueado" : "Pasa";
+  $("respuesta").replaceChildren(titulo, bloquea ? `${hook}: ${mensaje}` : `${hook} no dice nada y Claude sigue.`);
 }
 $("comandos").append(...DATOS.pruebas.map((p) => boton(p.texto, (b) => probar(p, b))));
 probar(DATOS.pruebas[0], $("comandos").firstChild);
@@ -58,7 +58,7 @@ function dibujar() {
 }
 
 function pulsar(t) {
-  const [nuevo, accion] = tecla(estado, t);
+  const [nuevo, accion] = tecla(estado, t, { cols: columnas, filas: FILAS });
   estado = nuevo;
   if (accion?.tipo === "instalar") {
     const { version, cat, ficheros } = DATOS.comun;
@@ -77,6 +77,15 @@ function pulsar(t) {
     estado = { ...estado, resultado: [texto] };
   }
   dibujar();
+  anunciar();
+}
+
+/** Para lectores de pantalla: solo lo que ha cambiado, no las 21 filas. */
+function anunciar() {
+  const { datos, pestana, cursor, confirmar, resultado } = estado;
+  const id = Object.keys(datos.cat)[cursor];
+  const marcado = conRequisitos(estado.marcados, datos.cat).includes(id);
+  $("anuncio").textContent = resultado ? resultado.join(". ") : confirmar ? "¿Confirmas? Enter para aceptar, escape para volver" : pestana === 0 ? `${id}, ${marcado ? "marcado" : "sin marcar"}` : `Pestaña ${PESTANAS[pestana]}`;
 }
 
 const TECLAS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", " ": "space", Enter: "enter", Escape: "esc", PageUp: "pageup", PageDown: "pagedown" };

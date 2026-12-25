@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 import { biblioteca, cambiosEntre, catalogo, detectar, ficherosDe, version } from "../lib/paquetes.mjs";
 
 const WEB = path.dirname(fileURLToPath(import.meta.url));
@@ -34,7 +35,7 @@ function ejecutarHook({ texto, hook, entrada, bloquea }) {
     input: JSON.stringify({ tool_input: entrada, cwd: tmp }), cwd: tmp, encoding: "utf8", env: { ...process.env, HOME: tmp },
   });
   if ((r.status === 2) !== bloquea) throw new Error(`${hook} debería ${bloquea ? "bloquear" : "dejar pasar"} «${texto}» (salida ${r.status}: ${r.stderr})`);
-  return { texto, hook, mensaje: bloquea ? r.stderr.trim() : "" };
+  return { texto, hook, bloquea, mensaje: bloquea ? r.stderr.trim() : "" };
 }
 
 function ejemplo([nombre, deps]) {
@@ -70,6 +71,7 @@ const comandos = cosas.filter((c) => c.tipo === "Comandos").map((c) => `<div><dt
 // Los módulos van en línea, sin import/export; «<» se escapa para que ningún texto cierre el <script>.
 const enLinea = (f) => leer(LIB, "lib", f).replace(/^import .*\n/gm, "").replace(/^export /gm, "");
 const script = [enLinea("requisitos.mjs"), enLinea("tui.mjs"), `const DATOS = ${JSON.stringify(datos).replace(/</g, "\\u003c")};`, leer(WEB, "pagina.js")].join("\n");
+new vm.Script(script); // falla aquí, y no en el navegador, si quitar los import/export deja algo roto
 const fuente = (f) => `data:font/woff2;base64,${fs.readFileSync(path.join(WEB, "fuentes", f)).toString("base64")}`;
 
 const huecos = { OVERPASS_MONO: fuente("overpass-mono.woff2"), OVERPASS: fuente("overpass.woff2"), CASOS: String(casos), MODELOS: modelos, COMANDOS: comandos, VERSION: ver, SCRIPT: script };

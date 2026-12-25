@@ -21,6 +21,7 @@ a{color:inherit;text-underline-offset:3px}
 code,pre,.mono,button,dt{font-variant-ligatures:none}
 code,pre,.mono{font-family:"Overpass Mono",ui-monospace,monospace}
 .nb{white-space:nowrap}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 button,.boton{font:700 16px/1.2 Overpass,system-ui,sans-serif;min-height:44px;padding:10px 16px;border:2px solid var(--tinta);border-radius:4px;background:none;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--rojo);outline-offset:3px}
 .ancho{max-width:1200px;margin:0 auto;padding:clamp(48px,8vw,96px) clamp(16px,4vw,40px)}
@@ -87,6 +88,7 @@ button,.boton{font:700 16px/1.2 Overpass,system-ui,sans-serif;min-height:44px;pa
   <p class="entrada">Escribe <code>claude-config</code> en la carpeta del proyecto. Mira qué tecnologías usa y te propone sus paquetes de reglas y skills. Aquí tienes la misma interfaz, sin instalar nada.</p></div>
   <div class="proyectos" id="proyectos" role="group" aria-label="Proyecto de ejemplo"></div>
   <div><div class="terminal mono" id="terminal" tabindex="0" role="group" aria-label="Interfaz de claude-config. Flechas para moverte, espacio para marcar, enter para aplicar"></div>
+  <p class="oculto" id="anuncio" role="status"></p>
   <p class="nota">Pulsa en la lista o usa el teclado: flechas, espacio, enter y del 1 al 4. Los proyectos son de ejemplo y la demo no escribe ficheros.</p></div>
   <div class="teclas" id="teclas" role="group" aria-label="Teclas"></div>
 </div></section>
