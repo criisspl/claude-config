@@ -14,7 +14,7 @@ They come with Claude Code; nothing to install. Full list: <https://code.claude.
 | Command | What for |
 | --- | --- |
 | `/plan [task]` | Plan mode: designs without touching code. Also `Shift+Tab`. |
-| `/code-review` (alias `/review`) | Looks for bugs and CLAUDE.md violations in the diff, the whole branch (no argument) or a PR (`/code-review 123`, `--fix`). Marks each finding Important, Pre-existing or Nit and follows the repo's `REVIEW.md` (see [templates](plantillas.md)). |
+| `/code-review` (alias `/review`) | Looks for bugs and CLAUDE.md violations in the diff, the whole branch (no argument) or a PR (`/code-review 123`, `--fix`). Marks each finding Important, Pre-existing or Nit and follows the repo's `REVIEW.md` (see [templates](templates.md)). |
 | `/status` | Besides the status, lists broken agents, skills, commands and output styles, and hook matchers that never match. Use it after `claude-config update`. |
 | `/simplify` | Cleans up the changed code with several agents in parallel. |
 | `/batch <change>` | Spreads a repetitive change over many agents, each in its own worktree, and opens PRs. For migrations, not for redesigns. |

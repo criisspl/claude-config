@@ -15,7 +15,7 @@ import {
   gitLabels, evaluatePrs, severeVulnerabilities, vulnerabilitiesTitle, reconcile, newManual, close, parseStore, serialize, labelName, BASE_BRANCHES,
 } from "./logic.js";
 
-const ARCHIVE = "$HOME/.config/herdr-app/pendientes.json";
+const TODOS_FILE = "$HOME/.config/herdr-app/pendientes.json";
 const REFRESH = 60000;
 const CONCURRENCY = 3;
 const PERSONAL = "#f0a0c8"; // personal account accent (the same in my-tabs and my-agents)
@@ -30,12 +30,12 @@ const place = (s, ps) => {
 const ghEnv = (personal) => (personal ? 'GH_CONFIG_DIR="$HOME/.config/gh-personal" ' : "");
 
 async function read() {
-  const r = await exec("sh", ["-c", `cat "${ARCHIVE}" 2>/dev/null`]);
+  const r = await exec("sh", ["-c", `cat "${TODOS_FILE}" 2>/dev/null`]);
   return parseStore(r.stdout);
 }
 async function save(items) {
   // The content goes as an argument ($1): no stdin needed.
-  await exec("sh", ["-c", `f="${ARCHIVE}"; mkdir -p "$(dirname "$f")" && printf %s "$1" > "$f.tmp" && mv "$f.tmp" "$f"`, "sh", serialize(items)]);
+  await exec("sh", ["-c", `f="${TODOS_FILE}"; mkdir -p "$(dirname "$f")" && printf %s "$1" > "$f.tmp" && mv "$f.tmp" "$f"`, "sh", serialize(items)]);
 }
 const publish = (items) => setShared("pendientes.items", items);
 const openItems = () => (shared("pendientes.items") ?? []).filter((i) => !i.cerrado);

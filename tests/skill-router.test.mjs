@@ -38,6 +38,7 @@ const MISSES = [
   "what does the unicode component render?",
   "remove the old ticket template",
   "review the design doc for the cache",
+  "I'd like you to code review this change",
   "comprueba el proyecto",
 ];
 for (const prompt of MISSES) test(`skill-router stays quiet with "${prompt}"`, () => assert.equal(route(prompt), ""));

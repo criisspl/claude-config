@@ -31,6 +31,8 @@ Run `claude-config update` as usual: it removes the links to the old skills and 
 - `herdr-app` mods `mi-*`, `mis-avisos`; `layouts/mi-layout.json`; themes `estilo*` → `my-*`, `my-alerts`; `layouts/my-layout.json`; `style*`
 - `docs/comandos.md`, `paquetes.md`, `plantillas.md`, `templates/CLAUDE.proyecto.md` → `commands.md`, `packs.md`, `templates.md`, `CLAUDE.project.md`
 
+Repos that call `senior.yml` from `main` get their reviews in English from now on.
+
 What is not renamed automatically:
 
 - **Plugin installs:** uninstall `guardas@criisspl` and `flujo@criisspl`, then install `guards@criisspl` and `flow@criisspl`.

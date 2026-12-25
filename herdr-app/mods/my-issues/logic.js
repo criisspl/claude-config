@@ -53,29 +53,29 @@ export function tokenize(q) {
   const out = [];
   const re = /(-?[a-z]+:)?(?:"([^"]*)"|(\S+))/gi;
   let m;
-  while ((m = re.exec(q ?? ""))) out.push({ password: m[1] ? m[1].toLowerCase() : "", value: m[2] ?? m[3] ?? "" });
+  while ((m = re.exec(q ?? ""))) out.push({ key: m[1] ? m[1].toLowerCase() : "", value: m[2] ?? m[3] ?? "" });
   return out;
 }
 
 export function parseFilter(q) {
   const f = { state: null, repos: [], labels: [], sorted: "newest", text: "" };
   const free = [];
-  for (const { password, value } of tokenize(q)) {
+  for (const { key, value } of tokenize(q)) {
     const v = value.toLowerCase();
-    if (password === "is:") {
+    if (key === "is:") {
       if (v === "open" || v === "closed") f.state = v;
-    } else if (password === "repo:" || password === "-repo:") f.repos.push({ v, no: password[0] === "-" });
-    else if (password === "label:" || password === "-label:") f.labels.push({ v, no: password[0] === "-" });
-    else if (password === "sort:") {
+    } else if (key === "repo:" || key === "-repo:") f.repos.push({ v, no: key[0] === "-" });
+    else if (key === "label:" || key === "-label:") f.labels.push({ v, no: key[0] === "-" });
+    else if (key === "sort:") {
       if (v === "oldest" || v === "newest") f.sorted = v;
-    } else free.push(password ? password + value : value);
+    } else free.push(key ? key + value : value);
   }
   f.text = free.join(" ");
   return f;
 }
 
 // Does the query carry any GitHub-style filter? (to know whether to filter to-dos or search everything)
-export const hasFilters = (q) => tokenize(q).some((t) => t.password);
+export const hasFilters = (q) => tokenize(q).some((t) => t.key);
 
 export function applyFilter(items, f, defaultState = "open") {
   const state = f.state ?? defaultState;
