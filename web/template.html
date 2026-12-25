@@ -60,7 +60,7 @@ button,.btn{font:700 16px/1.2 Overpass,system-ui,sans-serif;min-height:44px;padd
     <p class="brand">claude-config</p>
     <h1>Put guardrails on Claude Code</h1>
     <p class="lead">It stops dangerous commands, installs each project's tech-stack rules and sends every task to the cheapest model that does it well.</p>
-    <p class="actions"><a class="btn filled" href="#instalar">Install</a><a class="btn" href="#interfaz">Try the interface</a></p>
+    <p class="actions"><a class="btn filled" href="#install">Install</a><a class="btn" href="#interface">Try the interface</a></p>
   </div>
   <div>
     <div class="crossing stopped" id="crossing">
@@ -83,7 +83,7 @@ button,.btn{font:700 16px/1.2 Overpass,system-ui,sans-serif;min-height:44px;padd
 .keys button{min-width:52px}
 @media(max-width:600px){.terminal{font-size:12.5px;padding:12px 10px}}
 </style>
-<section class="interface" id="interfaz"><div class="wrap">
+<section class="interface" id="interface"><div class="wrap">
   <div><h2>Each project gets only what it needs</h2>
   <p class="lead">Type <code>claude-config</code> in the project folder. It looks at which technologies the project uses and offers their rule and skill packs. Here is the same interface, with nothing to install.</p></div>
   <div class="projects" id="projects" role="group" aria-label="Sample project"></div>
@@ -146,7 +146,7 @@ button,.btn{font:700 16px/1.2 Overpass,system-ui,sans-serif;min-height:44px;padd
 .site-footer{background:var(--yellow);color:var(--ink)}
 .site-footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:8px 28px}
 </style>
-<section class="install" id="instalar"><div class="wrap">
+<section class="install" id="install"><div class="wrap">
   <h2>Choose how much to install</h2>
   <div class="option"><div><h3>Plugin only</h3><p>The hooks, agents and commands, from inside Claude Code. The quickest way to try it.</p></div>
   <div class="code-block"><pre>/plugin marketplace add criisspl/claude-config

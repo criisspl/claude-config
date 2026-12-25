@@ -9,7 +9,7 @@ Each published version has its `## X.Y.Z` section. When `VERSION` is bumped on `
 ## 2.0.0
 
 - The whole repo is now in English: CLI and terminal UI, hook messages, agents, skills, rules, packs, the presentation page, docs, templates, `herdr-app`, `tools/` and the code identifiers. The senior reviewer writes its reviews in English.
-- **Breaking:** skills, agents, plugins and files have new names (table below).
+- **Breaking:** skills, agents, plugins and files have new names (list below).
 - Spanish prompts keep working: `skill-router` still matches its Spanish words and now English ones too. `CLAUDE.md` adds the rule that everything written to repos is in English; replies are still in informal Spanish.
 - The pack block in a project's `CLAUDE.md` has a new start line in English. A block written with the old Spanish one is found and replaced, not duplicated.
 - `pixelalt` writes the alt text in the language of the page (`<html lang>`, English if missing).
@@ -19,19 +19,17 @@ Each published version has its `## X.Y.Z` section. When `VERSION` is bumped on `
 
 Run `claude-config update` as usual: it removes the links to the old skills and agents, creates the new ones and updates the project's packs.
 
-| 1.x | 2.0 |
-| --- | --- |
-| `/auditar`, `/auditar-config`, `/preparar-pr` | `/audit`, `/audit-config`, `/prepare-pr` |
-| `/auditar arreglar <id>`, `arreglar criticos` | `/audit fix <id>`, `fix critical` (the old words still work) |
-| agents `buscador`, `experto`, `implementador` | `finder`, `expert`, `implementer` |
-| agents `mecanico`, `planificador`, `revisor-pr` | `mechanic`, `planner`, `pr-reviewer` |
-| plugins `guardas`, `flujo` | `guards`, `flow` |
-| `claude-config init --solo` | `--only` (`--solo` still works) |
-| `install.sh todo`, `--solo-enlaces` | `all`, `--links-only` (the old names still work) |
-| `cost-report.sh --rama` | `--branch` (`--rama` still works) |
-| `pixelalt auditar`, `generar`, `--sugerir`, `--proveedor`, `--modelo`, `falso` | `audit`, `generate`, `--suggest`, `--provider`, `--model`, `fake` (the old names still work) |
-| `herdr-app` mods `mi-*`, `mis-avisos`; `layouts/mi-layout.json`; themes `estilo*` | `my-*`, `my-alerts`; `layouts/my-layout.json`; `style*` |
-| `docs/comandos.md`, `paquetes.md`, `plantillas.md`, `templates/CLAUDE.proyecto.md` | `commands.md`, `packs.md`, `templates.md`, `CLAUDE.project.md` |
+- `/auditar`, `/auditar-config`, `/preparar-pr` → `/audit`, `/audit-config`, `/prepare-pr`
+- `/auditar arreglar <id>`, `arreglar criticos` → `/audit fix <id>`, `fix critical` (the old words still work)
+- agents `buscador`, `experto`, `implementador` → `finder`, `expert`, `implementer`
+- agents `mecanico`, `planificador`, `revisor-pr` → `mechanic`, `planner`, `pr-reviewer`
+- plugins `guardas`, `flujo` → `guards`, `flow`
+- `claude-config init --solo` → `--only` (`--solo` still works)
+- `install.sh todo`, `--solo-enlaces` → `all`, `--links-only` (the old names still work)
+- `cost-report.sh --rama` → `--branch` (`--rama` still works)
+- `pixelalt auditar`, `generar`, `--sugerir`, `--proveedor`, `--modelo`, `falso` → `audit`, `generate`, `--suggest`, `--provider`, `--model`, `fake` (the old names still work)
+- `herdr-app` mods `mi-*`, `mis-avisos`; `layouts/mi-layout.json`; themes `estilo*` → `my-*`, `my-alerts`; `layouts/my-layout.json`; `style*`
+- `docs/comandos.md`, `paquetes.md`, `plantillas.md`, `templates/CLAUDE.proyecto.md` → `commands.md`, `packs.md`, `templates.md`, `CLAUDE.project.md`
 
 What is not renamed automatically:
 
