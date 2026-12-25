@@ -115,3 +115,11 @@ test("actualizar con cambios sin aplicar pide confirmación", () => {
   assert.equal(pulsar(e, "enter")[1].tipo, "actualizar");
   assert.equal(pulsar(e, "esc")[0].confirmar, false);
 });
+
+test("el informe enseña los avisos aunque no quepa entero", () => {
+  const resultado = ["✓ claude-config", ...Array.from({ length: 20 }, (_, i) => `  + f${i}`), "  ⚠ a.md lo has cambiado: la versión nueva está en a.md.nuevo"];
+  const pantalla = texto({ ...crearEstado(datos()), resultado }, 80, 12);
+  assert.match(pantalla, /a\.md\.nuevo/);
+  assert.match(pantalla, /y \d+ líneas más/);
+  assert.match(pantalla, /Pulsa una tecla/);
+});
