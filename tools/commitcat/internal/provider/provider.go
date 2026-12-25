@@ -1,4 +1,4 @@
-// Package provider define la interfaz de generación y sus implementaciones.
+// Package provider defines the generation interface and its implementations.
 package provider
 
 import (
@@ -8,19 +8,19 @@ import (
 	"net/http"
 )
 
-// Provider genera texto a partir de un prompt de sistema y un diff.
+// Provider generates text from a system prompt and a diff.
 type Provider interface {
-	// Generate devuelve la respuesta cruda del modelo.
+	// Generate returns the raw model response.
 	Generate(ctx context.Context, system, diff string) (string, error)
 }
 
-// Nombres de proveedor válidos.
+// Valid provider names.
 const (
 	NameOllama = "ollama"
 	NameClaude = "claude"
 )
 
-// doJSON ejecuta la petición y devuelve el cuerpo si el estado es 2xx.
+// doJSON runs the request and returns the body if the status is 2xx.
 func doJSON(c *http.Client, req *http.Request) ([]byte, error) {
 	if c == nil {
 		c = http.DefaultClient
@@ -36,7 +36,7 @@ func doJSON(c *http.Client, req *http.Request) ([]byte, error) {
 		return nil, err
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return nil, fmt.Errorf("respuesta HTTP %d: %s", resp.StatusCode, body)
+		return nil, fmt.Errorf("HTTP response %d: %s", resp.StatusCode, body)
 	}
 	return body, nil
 }

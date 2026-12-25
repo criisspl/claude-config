@@ -1,40 +1,40 @@
 # herdr-app
 
-Mi configuración de Herdr. Se copia a `~/.config/herdr-app` (por ejemplo `cp -r herdr-app/. ~/.config/herdr-app/`) y se reinicia Herdr. Necesita `git` y `gh` (con sesión) en el PATH.
+My Herdr configuration. It is copied to `~/.config/herdr-app` (for example `cp -r herdr-app/. ~/.config/herdr-app/`) and Herdr is restarted. It needs `git` and `gh` (signed in) on the PATH.
 
-## mi-issues (nuevo; antes mi-pendientes)
+## my-issues (new; formerly my-todos)
 
-- Pestaña «Issues» del panel lateral derecho, con el contador de abiertos en el botón. El bloque `issues` de la barra de estado (`barra: true`, 0 px, invisible) es el motor: cada ~60 s mira git y gh de los spaces abiertos, sin bloquear la UI.
-- Paleta con `ctrl-shift-j` (modal) o la pestaña del panel: pestañas Abiertos/Cerrados (Tab), flechas y Enter, Esc para salir.
-- Etiquetas automáticas: `agente-esperando`, `sin-commit`, `sin-push`, `pr-comentarios`, `ci-rojo`, `olvidado` (rama sin commits desde hace más de 3 días) y `manual`. Los automáticos se cierran solos al resolverse.
-- Filtros como en GitHub: `is:open|closed`, `repo:web`, `-repo:web`, `label:ci-rojo`, `-label:manual`, `sort:oldest|newest` y texto libre. El texto libre también salta a un ticket, rama o space.
-- Acciones: «Nuevo pendiente» (título, repo, etiquetas), «Cerrar pendiente» (manuales). Enter en una PR la abre en el navegador; en el resto salta al space o agente.
-- Los pendientes (abiertos y cerrados, con fechas) se guardan en `~/.config/herdr-app/pendientes.json`.
+- «Issues» tab in the right side panel, with the open count on the button. The `issues` block in the status bar (`barra: true`, 0 px, invisible) is the engine: every ~60 s it looks at git and gh of the open spaces, without blocking the UI.
+- Palette with `ctrl-shift-j` (modal) or the panel tab: Open/Closed tabs (Tab), arrows and Enter, Esc to leave.
+- Automatic labels: `agent-waiting`, `uncommitted`, `unpushed`, `pr-comments`, `ci-failing`, `stale` (branch with no commits for more than 3 days) and `manual`. The automatic ones close themselves once resolved. In `pendientes.json` they are stored under their original names (`agente-esperando`, `sin-commit`, `sin-push`, `pr-comentarios`, `ci-rojo`, `olvidado`, `vulnerabilidad`), and filters accept both.
+- GitHub-like filters: `is:open|closed`, `repo:web`, `-repo:web`, `label:ci-failing`, `-label:manual`, `sort:oldest|newest` and free text. Free text also jumps to a ticket, branch or space.
+- Actions: «New to-do» (title, repo, labels), «Close to-do» (manual ones). Enter on a PR opens it in the browser; on the rest it jumps to the space or agent.
+- To-dos (open and closed, with dates) are saved in `~/.config/herdr-app/pendientes.json`.
 
-## mi-auditoria (nuevo)
+## my-audit (new)
 
-- Panel con la auditoría de seguridad del space activo (la escribe `/auditar` en `.claude/auditoria/` del repo): proyecto, rama, fecha, escáneres, barras por severidad y por tipo, evolución de las últimas 12 ejecuciones y lista de hallazgos.
-- Ya no se abre desde Issues. `/auditar` deja un aviso en la pestaña Avisos (y toast) si hay críticas o altas; lo borra cuando llega a 0.
-- Flechas para moverte; Enter en un hallazgo manda `/auditar arreglar <id>` al agente del space; «Volver a auditar» manda `/auditar`. Esc cierra. El envío usa `herdr pane send-text`, como `cw`.
+- Panel with the security audit of the active space (written by `/audit` in the repo's `.claude/auditoria/`): project, branch, date, scanners, bars by severity and by type, trend over the last 12 runs and list of findings.
+- It no longer opens from Issues. `/audit` leaves an alert in the Alerts tab (and a toast) if there are criticals or highs; it removes it when the count reaches 0.
+- Arrows to move; Enter on a finding sends `/audit fix <id>` to the space's agent; «Run audit again» sends `/audit`. Esc closes. Sending uses `herdr pane send-text`, like `cw`.
 
-## mis-avisos y panel lateral
+## my-alerts and side panel
 
-- Pestañas «Avisos» e «Issues» en la barra de pestañas, con contador. Leen `/api/avisos` del panel (ficheros de `~/.local/state/avisos/`: bots, CatBot y `/auditar`); «Hecho» borra el aviso y el texto completo se despliega al pulsar. Los avisos con `toast: true` saltan como toast una vez.
-- El bloque `avisos` del sidebar mide 0 px: solo lanza los toasts.
+- «Alerts» and «Issues» tabs in the tab bar, with a counter. They read the panel's `/api/avisos` (files in `~/.local/state/avisos/`: bots, CatBot and `/audit`); «Done» removes the alert and the full text expands on click. Alerts with `toast: true` pop up as a toast once.
+- The `avisos` block in the sidebar is 0 px tall: it only fires the toasts.
 
-## mi-db (visor de consultas SQL)
+## my-db (SQL query viewer)
 
-- Panel inferior bajo el terminal, solo en la pestaña donde Claude lanzó la consulta, con ✕ para cerrar. Lo alimenta el hook `hooks/db-visor.sh` (PostToolUse), que escribe `~/.config/herdr-app/data/db-ultima.json`. El hook hay que registrarlo en `settings.json`.
+- Bottom panel under the terminal, only in the tab where Claude ran the query, with ✕ to close. It is fed by the `hooks/db-visor.sh` hook (PostToolUse), which writes `~/.config/herdr-app/data/db-ultima.json`. The hook has to be registered in `settings.json`.
 
-## Otros mods
+## Other mods
 
-- `mi-pendientes`: panel de Jira y PRs del sidebar (del panel `127.0.0.1:4777`), con cabecera en icono y una fila por PR con icono según estado.
-- `mi-cuenta`: franja de 3 px arriba y etiqueta en la barra de estado: «PERSONAL» (rosa) si el space se llama `me` o `me · …`, «TRABAJO» (naranja) en el resto.
-- `mi-panel-resumen`: resumen de bots del panel, desplegado por defecto.
+- `my-todos`: Jira and PR panel in the sidebar (from the `127.0.0.1:4777` panel), with an icon header and one row per PR with an icon by state.
+- `my-account`: 3 px stripe at the top and a label in the status bar: «PERSONAL» (pink) if the space is called `me` or `me · …`, «WORK» (orange) otherwise.
+- `my-panel-summary`: summary of the panel's bots, expanded by default.
 
-## Cambiados
+## Changed
 
-- `mi-agents`: cada fila muestra ticket (o rama), estado en palabras y tiempo (`trabajando 12m`, `esperando 3m`, `listo 1h`).
-- `mi-tabs`: cada pestaña muestra ticket (o rama) y, si trabaja o espera, el tiempo.
-- Cuenta personal: los spaces que crea `cw -P` se llaman «me · …»; en tabs, agentes y pendientes se marcan en rosa con «me» o «personal».
-- `keys.json`: solo una tecla nueva, `ctrl-shift-j` (abre `mi-issues`).
+- `my-agents`: each row shows the ticket (or branch), the status in words and the time (`working 12m`, `waiting 3m`, `ready 1h`).
+- `my-tabs`: each tab shows the ticket (or branch) and, if working or waiting, the time.
+- Personal account: the spaces created by `cw -P` are called «me · …»; in tabs, agents and to-dos they are marked in pink with «me» or «personal».
+- `keys.json`: only one new key, `ctrl-shift-j` (opens `my-issues`).

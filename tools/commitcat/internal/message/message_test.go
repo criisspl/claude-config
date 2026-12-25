@@ -6,21 +6,21 @@ import (
 )
 
 func TestNormalize(t *testing.T) {
-	casos := []struct {
+	cases := []struct {
 		nombre, in, want string
 		wantErr          bool
 	}{
-		{"simple", "feat: añade flag --commit", "feat: añade flag --commit", false},
-		{"ámbito", "fix(git): corrige diff vacío\n\ncuerpo", "fix(git): corrige diff vacío\n\ncuerpo", false},
-		{"bloque de código", "```\nchore: actualiza deps\n```", "chore: actualiza deps", false},
-		{"comillas", "\"docs: mejora readme\"", "docs: mejora readme", false},
-		{"breaking", "feat(api)!: cambia firma", "feat(api)!: cambia firma", false},
-		{"tipo inválido", "update: algo", "", true},
-		{"sin descripción", "feat:", "", true},
-		{"vacío", "  ", "", true},
-		{"prosa", "Aquí tienes el mensaje: feat: x", "", true},
+		{"simple", "feat: add --commit flag", "feat: add --commit flag", false},
+		{"scope", "fix(git): fix empty diff\n\nbody", "fix(git): fix empty diff\n\nbody", false},
+		{"code block", "```\nchore: update deps\n```", "chore: update deps", false},
+		{"quotes", "\"docs: improve readme\"", "docs: improve readme", false},
+		{"breaking", "feat(api)!: change signature", "feat(api)!: change signature", false},
+		{"invalid type", "update: something", "", true},
+		{"no description", "feat:", "", true},
+		{"empty", "  ", "", true},
+		{"prose", "Here is the message: feat: x", "", true},
 	}
-	for _, c := range casos {
+	for _, c := range cases {
 		t.Run(c.nombre, func(t *testing.T) {
 			got, err := Normalize(c.in)
 			if (err != nil) != c.wantErr {
@@ -34,12 +34,12 @@ func TestNormalize(t *testing.T) {
 }
 
 func TestTruncateDiff(t *testing.T) {
-	if got := TruncateDiff("corto"); got != "corto" {
-		t.Errorf("no debería truncar: %q", got)
+	if got := TruncateDiff("short"); got != "short" {
+		t.Errorf("should not truncate: %q", got)
 	}
 	largo := strings.Repeat("a", MaxDiffChars+10)
 	got := TruncateDiff(largo)
-	if !strings.HasSuffix(got, "[... diff truncado ...]") || len(got) > MaxDiffChars+50 {
-		t.Errorf("truncado incorrecto (len %d)", len(got))
+	if !strings.HasSuffix(got, "[... diff truncated ...]") || len(got) > MaxDiffChars+50 {
+		t.Errorf("wrong truncation (len %d)", len(got))
 	}
 }

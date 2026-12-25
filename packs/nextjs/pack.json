@@ -1,1 +1,1 @@
-{"nombre": "nextjs", "descripcion": "Next.js 16 con App Router: Server Components, Server Actions, Route Handlers, APIs asíncronas y caché.", "detecta": [{"npm": "next"}], "requiere": ["react"]}
+{"nombre": "nextjs", "descripcion": "Next.js 16 with the App Router: Server Components, Server Actions, Route Handlers, async APIs and caching.", "detecta": [{"npm": "next"}], "requiere": ["react"]}

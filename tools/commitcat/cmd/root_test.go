@@ -14,19 +14,19 @@ import (
 	"github.com/criisspl/claude-config/tools/commitcat/internal/provider"
 )
 
-// falso implementa provider.Provider sin red.
-type falso struct {
+// fakeProvider implements provider.Provider without network.
+type fakeProvider struct {
 	resp string
 	err  error
 	diff string
 }
 
-func (f *falso) Generate(_ context.Context, _, diff string) (string, error) {
+func (f *fakeProvider) Generate(_ context.Context, _, diff string) (string, error) {
 	f.diff = diff
 	return f.resp, f.err
 }
 
-func repoTemporal(t *testing.T, staged bool) string {
+func tempRepo(t *testing.T, staged bool) string {
 	t.Helper()
 	dir := t.TempDir()
 	for _, args := range [][]string{
@@ -39,7 +39,7 @@ func repoTemporal(t *testing.T, staged bool) string {
 			t.Fatalf("git %v: %v: %s", args, err, out)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(dir, "a.txt"), []byte("hola\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "a.txt"), []byte("hello\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if staged {
@@ -50,59 +50,59 @@ func repoTemporal(t *testing.T, staged bool) string {
 	return dir
 }
 
-func TestRunImprimeMensaje(t *testing.T) {
-	dir := repoTemporal(t, true)
-	f := &falso{resp: "feat: añade a.txt"}
+func TestRunPrintsMessage(t *testing.T) {
+	dir := tempRepo(t, true)
+	f := &fakeProvider{resp: "feat: add a.txt"}
 	var out bytes.Buffer
 	if err := run(context.Background(), &options{dir: dir}, f, &out); err != nil {
 		t.Fatal(err)
 	}
-	if strings.TrimSpace(out.String()) != "feat: añade a.txt" {
-		t.Errorf("salida: %q", out.String())
+	if strings.TrimSpace(out.String()) != "feat: add a.txt" {
+		t.Errorf("output: %q", out.String())
 	}
 	if !strings.Contains(f.diff, "a.txt") {
-		t.Errorf("el proveedor no recibió el diff: %q", f.diff)
+		t.Errorf("the provider did not receive the diff: %q", f.diff)
 	}
 }
 
 func TestRunCommit(t *testing.T) {
-	dir := repoTemporal(t, true)
-	if err := run(context.Background(), &options{dir: dir, commit: true}, &falso{resp: "feat: añade a.txt"}, &bytes.Buffer{}); err != nil {
+	dir := tempRepo(t, true)
+	if err := run(context.Background(), &options{dir: dir, commit: true}, &fakeProvider{resp: "feat: add a.txt"}, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
 	out, err := exec.Command("git", "-C", dir, "log", "-1", "--format=%s").Output()
-	if err != nil || strings.TrimSpace(string(out)) != "feat: añade a.txt" {
+	if err != nil || strings.TrimSpace(string(out)) != "feat: add a.txt" {
 		t.Errorf("log: %q, err %v", out, err)
 	}
 }
 
-func TestRunSinStaged(t *testing.T) {
-	dir := repoTemporal(t, false)
-	err := run(context.Background(), &options{dir: dir}, &falso{resp: "feat: x"}, &bytes.Buffer{})
+func TestRunNothingStaged(t *testing.T) {
+	dir := tempRepo(t, false)
+	err := run(context.Background(), &options{dir: dir}, &fakeProvider{resp: "feat: x"}, &bytes.Buffer{})
 	if !errors.Is(err, git.ErrNoStaged) {
 		t.Fatalf("err = %v", err)
 	}
 }
 
-func TestRunRespuestaInvalida(t *testing.T) {
-	dir := repoTemporal(t, true)
-	if err := run(context.Background(), &options{dir: dir}, &falso{resp: "hola mundo"}, &bytes.Buffer{}); err == nil {
-		t.Fatal("esperaba error")
+func TestRunInvalidReply(t *testing.T) {
+	dir := tempRepo(t, true)
+	if err := run(context.Background(), &options{dir: dir}, &fakeProvider{resp: "hello world"}, &bytes.Buffer{}); err == nil {
+		t.Fatal("expected an error")
 	}
 }
 
 func TestNewProvider(t *testing.T) {
 	noEnv := func(string) string { return "" }
 	if _, err := newProvider(&options{provider: "claude"}, noEnv); !errors.Is(err, provider.ErrNoAPIKey) {
-		t.Errorf("claude sin key: %v", err)
+		t.Errorf("claude without key: %v", err)
 	}
 	if p, err := newProvider(&options{provider: "claude"}, func(string) string { return "k" }); err != nil || p == nil {
-		t.Errorf("claude con key: %v", err)
+		t.Errorf("claude with key: %v", err)
 	}
 	if _, err := newProvider(&options{provider: "ollama"}, noEnv); err != nil {
 		t.Errorf("ollama: %v", err)
 	}
 	if _, err := newProvider(&options{provider: "x"}, noEnv); err == nil {
-		t.Error("esperaba error por proveedor desconocido")
+		t.Error("expected an error for an unknown provider")
 	}
 }

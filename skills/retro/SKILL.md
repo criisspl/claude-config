@@ -5,24 +5,24 @@ disable-model-invocation: true
 model: sonnet
 ---
 
-Retro semanal de uso de Claude Code. Solo lees y propones; no cambies nada sin que te diga que sí.
+Weekly retro of Claude Code usage. You only read and propose; change nothing unless told to.
 
-1. Gasto: `"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/cost-report.sh" 7` (tokens por ticket y modelo) y, para el detalle, `~/.cache/claude-guard/cost.jsonl` (una línea por Stop, acumulada; vale la última por `session`; últimos 7 días). Si no existe, dilo y para.
-2. Bloqueos: `~/.cache/claude-guard/bloqueos.jsonl` (`{ts,hook,motivo,cwd}`; solo rm-safety, protect-config y read-guard) y, si hace falta, `observe.log`. Cuenta por hook y motivo. Sin fichero = aún no hay datos (los hooks lo crean al bloquear).
-3. Calcula: % del gasto por modelo (usa `cost-report.sh --jira X` o `--rama X` para el coste de una sesión concreta), Opus gastado en tareas mecánicas (búsquedas, resúmenes, git, formato) que irían a `mecanico`/`buscador`/`implementador`, las 3 sesiones más caras y qué las encareció, y los hooks que más bloquean.
-4. Repeticiones: en los transcripts de la semana (`~/.claude/projects/*/*.jsonl`, solo los mensajes de la usuaria), busca peticiones que se repiten casi igual (3 veces o más) y correcciones que ha tenido que hacer más de una vez. Cada una es candidata a skill, regla o entrada de memoria.
-5. Propón 3-5 cambios accionables al `CLAUDE.md`, a `rules/` o a `agents/`, cada uno con su evidencia en una línea y un diff sugerido (para una skill nueva, su `SKILL.md` entero). Por ejemplo: una regla de delegación si Opus hace trabajo mecánico; un patrón en `.rgignore` si `read-guard` bloquea siempre la misma carpeta; una excepción o aviso si un hook molesta sin aportar.
+1. Spend: `"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/cost-report.sh" 7` (tokens by ticket and model) and, for detail, `~/.cache/claude-guard/cost.jsonl` (one line per Stop, cumulative; the last one per `session` counts; last 7 days). If it doesn't exist, say so and stop.
+2. Blocks: `~/.cache/claude-guard/bloqueos.jsonl` (`{ts,hook,motivo,cwd}`; only rm-safety, protect-config and read-guard) and, if needed, `observe.log`. Count by hook and reason. No file = no data yet (the hooks create it when they block).
+3. Compute: % of spend by model (use `cost-report.sh --jira X` or `--branch X` for the cost of a specific session), Opus spent on mechanical tasks (searches, summaries, git, formatting) that would go to `mechanic`/`finder`/`implementer`, the 3 most expensive sessions and what made them expensive, and the hooks that block the most.
+4. Repetitions: in the week's transcripts (`~/.claude/projects/*/*.jsonl`, only the user's messages), look for requests repeated almost identically (3 times or more) and corrections the user had to make more than once. Each one is a candidate for a skill, rule or memory entry.
+5. Propose 3-5 actionable changes to `CLAUDE.md`, `rules/` or `agents/`, each with its evidence in one line and a suggested diff (for a new skill, its whole `SKILL.md`). For example: a delegation rule if Opus does mechanical work; a `.rgignore` pattern if `read-guard` always blocks the same folder; an exception or notice if a hook gets in the way without adding anything.
 
-Formato de salida:
+Output format:
 
-**Resumen:** tokens totales · % por modelo · nº de bloqueos
+**Summary:** total tokens · % by model · number of blocks
 
-**Sesiones caras:** hasta 3, con ticket/rama y motivo probable
+**Expensive sessions:** up to 3, with ticket/branch and likely reason
 
-**Bloqueos:** hook · motivo · veces
+**Blocks:** hook · reason · times
 
-**Repeticiones:** petición o corrección · veces · skill, regla o memoria
+**Repetitions:** request or correction · times · skill, rule or memory
 
-**Propuestas:** numeradas, cada una con evidencia y diff
+**Proposals:** numbered, each with evidence and diff
 
-Termina preguntando cuáles aplicar.
+End by asking which to apply.

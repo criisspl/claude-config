@@ -1,8 +1,8 @@
-name: Revisión senior (reutilizable)
+name: Senior review (reusable)
 
-# Lo llaman los repos con `templates/github/senior-pr.yml`. Revisa con el agente `senior` (Opus) de este repo:
-# al abrir la PR (o al pasarla de draft a lista) y cuando la dueña comenta `/senior` en ella.
-# Paga la suscripción: secreto CLAUDE_CODE_OAUTH_TOKEN (de `claude setup-token`) en el repo que llama.
+# Called by the repos with `templates/github/senior-pr.yml`. Reviews with this repo's `senior` agent (Opus):
+# when the PR is opened (or moved from draft to ready) and when the owner comments `/senior` on it.
+# Billed to the subscription: CLAUDE_CODE_OAUTH_TOKEN secret (from `claude setup-token`) in the calling repo.
 on:
   workflow_call:
     secrets:
@@ -22,21 +22,21 @@ jobs:
       TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
       PR: ${{ github.event.pull_request.number || github.event.issue.number }}
     steps:
-      - name: Comprobar secreto
-        id: secreto
+      - name: Check secret
+        id: secret
         run: |
-          echo "hay=${TOKEN:+si}" >> "$GITHUB_OUTPUT"
-          [ -n "$TOKEN" ] || echo "::notice::Falta el secreto CLAUDE_CODE_OAUTH_TOKEN: no se revisa"
+          echo "present=${TOKEN:+yes}" >> "$GITHUB_OUTPUT"
+          [ -n "$TOKEN" ] || echo "::notice::The CLAUDE_CODE_OAUTH_TOKEN secret is missing: no review"
       - uses: actions/checkout@v6
-        if: steps.secreto.outputs.hay == 'si'
+        if: steps.secret.outputs.present == 'yes'
         with:
           ref: refs/pull/${{ env.PR }}/head
           fetch-depth: 1
-      - name: Instrucciones del agente senior
-        if: steps.secreto.outputs.hay == 'si'
+      - name: Senior agent instructions
+        if: steps.secret.outputs.present == 'yes'
         run: curl -fsSL https://raw.githubusercontent.com/criisspl/claude-config/main/agents/senior.md -o "$RUNNER_TEMP/senior.md"
       - uses: anthropics/claude-code-action@v1
-        if: steps.secreto.outputs.hay == 'si'
+        if: steps.secret.outputs.present == 'yes'
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
@@ -44,11 +44,11 @@ jobs:
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ env.PR }}
 
-            Revisa esta PR siguiendo las instrucciones de ${{ runner.temp }}/senior.md (léelas primero; ignora su frontmatter).
-            La rama de la PR ya está en la carpeta actual.
-            Cada comentario sobre una línea concreta: `mcp__github_inline_comment__create_inline_comment` con `confirmed: true`.
-            Al final, un único comentario con el veredicto y el resumen: `gh pr comment ${{ env.PR }} --body-file <fichero>`.
-            Escribe en español. Publica solo comentarios en GitHub; no respondas con el texto de la revisión.
+            Review this PR following the instructions in ${{ runner.temp }}/senior.md (read them first; ignore its frontmatter).
+            The PR branch is already in the current folder.
+            Each comment on a specific line: `mcp__github_inline_comment__create_inline_comment` with `confirmed: true`.
+            At the end, a single comment with the verdict and the summary: `gh pr comment ${{ env.PR }} --body-file <file>`.
+            Write in English. Only post comments on GitHub; don't reply with the text of the review.
           claude_args: |
             --model opus
             --max-turns 40

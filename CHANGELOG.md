@@ -1,157 +1,191 @@
-# Cambios
+# Changelog
 
-Cada versión publicada tiene su sección `## X.Y.Z`. Al subir `VERSION` en `main` se crea el tag `vX.Y.Z` y la release con estas notas. `claude-config update` enseña las secciones nuevas.
+Each published version has its `## X.Y.Z` section. When `VERSION` is bumped on `main`, the `vX.Y.Z` tag and the release are created with these notes. `claude-config update` shows the new sections.
 
-- **Mayor** (2.0.0): algo deja de funcionar como antes (un paquete cambia de nombre o desaparece, cambia el formato de `.claude/claude-config.json`).
-- **Menor** (1.1.0): paquetes o skills nuevos, reglas nuevas.
-- **Parche** (1.0.1): correcciones de texto o de errores.
+- **Major** (2.0.0): something stops working as before (a pack changes name or disappears, the format of `.claude/claude-config.json` changes).
+- **Minor** (1.1.0): new packs or skills, new rules.
+- **Patch** (1.0.1): text or bug fixes.
+
+## 2.0.0
+
+- The whole repo is now in English: CLI and terminal UI, hook messages, agents, skills, rules, packs, the presentation page, docs, templates, `herdr-app`, `tools/` and the code identifiers. The senior reviewer writes its reviews in English.
+- **Breaking:** skills, agents, plugins and files have new names (list below).
+- Spanish prompts keep working: `skill-router` still matches its Spanish words and now English ones too. `CLAUDE.md` adds the rule that everything written to repos is in English; replies are still in informal Spanish.
+- The pack block in a project's `CLAUDE.md` has a new start line in English. A block written with the old Spanish one is found and replaced, not duplicated.
+- `pixelalt` writes the alt text in the language of the page (`<html lang>`, English if missing).
+- The cost summary uses English number formats (`1.1 M tokens · $3.16 · 93% Sonnet`).
+
+### Migrating from 1.x
+
+Run `claude-config update` as usual: it removes the links to the old skills and agents, creates the new ones and updates the project's packs.
+
+- `/auditar`, `/auditar-config`, `/preparar-pr` → `/audit`, `/audit-config`, `/prepare-pr`
+- `/auditar arreglar <id>`, `arreglar criticos` → `/audit fix <id>`, `fix critical` (the old words still work)
+- agents `buscador`, `experto`, `implementador` → `finder`, `expert`, `implementer`
+- agents `mecanico`, `planificador`, `revisor-pr` → `mechanic`, `planner`, `pr-reviewer`
+- plugins `guardas`, `flujo` → `guards`, `flow`
+- `claude-config init --solo` → `--only` (`--solo` still works)
+- `install.sh todo`, `--solo-enlaces` → `all`, `--links-only` (the old names still work)
+- `cost-report.sh --rama` → `--branch` (`--rama` still works)
+- `pixelalt auditar`, `generar`, `--sugerir`, `--proveedor`, `--modelo`, `falso` → `audit`, `generate`, `--suggest`, `--provider`, `--model`, `fake` (the old names still work)
+- `herdr-app` mods `mi-*`, `mis-avisos`; `layouts/mi-layout.json`; themes `estilo*` → `my-*`, `my-alerts`; `layouts/my-layout.json`; `style*`
+- `docs/comandos.md`, `paquetes.md`, `plantillas.md`, `templates/CLAUDE.proyecto.md` → `commands.md`, `packs.md`, `templates.md`, `CLAUDE.project.md`
+
+Repos that call `senior.yml` from `main` get their reviews in English from now on.
+
+What is not renamed automatically:
+
+- **Plugin installs:** uninstall `guardas@criisspl` and `flujo@criisspl`, then install `guards@criisspl` and `flow@criisspl`.
+- **Your own references** to the old names (project `CLAUDE.md`, permissions, scripts).
+- **`pr-reviewer` project memory:** rename `.claude/agent-memory/revisor-pr/` to `.claude/agent-memory/pr-reviewer/` to keep it.
+- **`herdr-app`:** if you copied it to `~/.config/herdr-app`, copy it again and delete the old mod folders that now have a `my-*` twin. Keep `mi-uso-claude`: `my-usage-bar` still reads its `usage.py`.
 
 ## 1.16.1
 
-- La interfaz ya no esconde los avisos de ficheros `.nuevo` cuando el informe no cabe en la terminal.
-- Página de presentación en <https://criisspl.github.io/claude-config/>.
+- The interface no longer hides the `.nuevo` file warnings when the report doesn't fit in the terminal.
+- Presentation page at <https://criisspl.github.io/claude-config/>.
 
 ## 1.16.0
 
-- `claude-config` sin comando (o `claude-config ui`) abre una interfaz en la terminal: marcar paquetes, ver el estado del proyecto, los comandos y agentes globales y las novedades. Sin dependencias. En scripts y tuberías sigue saliendo la ayuda.
+- `claude-config` with no command (or `claude-config ui`) opens an interface in the terminal: mark packs, see the project status, the global commands and agents and what's new. No dependencies. In scripts and pipes the help is still printed.
 
 ## 1.15.0
 
-- Extra `claude-security` en `install.sh`: plugin oficial de Anthropic para escanear el repo o la rama.
-- El extra `trailofbits` instala `static-analysis` e `insecure-defaults`; antes solo añadía el marketplace.
-- `docs/comandos.md`: `/security-review`, `/claude-security` y cuándo usar cada uno.
+- `claude-security` extra in `install.sh`: Anthropic's official plugin to scan the repo or the branch.
+- The `trailofbits` extra installs `static-analysis` and `insecure-defaults`; before, it only added the marketplace.
+- `docs/comandos.md`: `/security-review`, `/claude-security` and when to use each.
 
 ## 1.14.1
 
-- `protect-config` bloquea editar `.oxlintrc.json(c)`, como ya hacía con `.eslintrc`, y pide confirmación para `.oxfmtrc.json(c)`.
+- `protect-config` blocks editing `.oxlintrc.json(c)`, as it already did with `.eslintrc`, and asks for confirmation for `.oxfmtrc.json(c)`.
 
 ## 1.14.0
 
-- Paquete `oxc`: reglas para proyectos con oxlint y oxfmt (config, comentarios `eslint-disable`, overrides, migración desde ESLint y Prettier). Se detecta por `oxlint` u `oxfmt` en el `package.json`.
-- `claude-config init`/`update` añade `.claude/` a `ignorePatterns` del `.oxfmtrc.json`, igual que ya hacía con el `.prettierignore`.
+- `oxc` pack: rules for projects with oxlint and oxfmt (config, `eslint-disable` comments, overrides, migration from ESLint and Prettier). Detected by `oxlint` or `oxfmt` in `package.json`.
+- `claude-config init`/`update` adds `.claude/` to `ignorePatterns` in `.oxfmtrc.json`, as it already did with `.prettierignore`.
 
 ## 1.13.0
 
-- `pixelalt` y `commitcat` pasan a vivir en `tools/` (sus repos se han borrado). Instalación: `uv tool install "git+https://github.com/criisspl/claude-config#subdirectory=tools/pixelalt"` y `go install github.com/criisspl/claude-config/tools/commitcat@latest`. La CI corre sus tests. `/alt`, la plantilla del hook de git y la documentación apuntan aquí.
+- `pixelalt` and `commitcat` now live in `tools/` (their repos have been deleted). Installation: `uv tool install "git+https://github.com/criisspl/claude-config#subdirectory=tools/pixelalt"` and `go install github.com/criisspl/claude-config/tools/commitcat@latest`. CI runs their tests. `/alt`, the git hook template and the documentation point here.
 
 ## 1.12.0
 
-- Agente `senior` (Opus): revisa como un dev senior (bugs, diseño, simplicidad, nombres, tests, accesibilidad y rendimiento) con comentarios 🔴/🟡/💭 y un veredicto. Sirve en local para una segunda opinión y en GitHub.
-- Workflow reutilizable `.github/workflows/senior.yml` y plantilla `templates/github/senior-pr.yml`: revisa al abrir la PR y con `/senior` en un comentario, pagando con la suscripción (`CLAUDE_CODE_OAUTH_TOKEN`). Sustituye a `revisor-pr.yml`, que nunca llegó a correr sin `ANTHROPIC_API_KEY`.
+- `senior` agent (Opus): reviews like a senior dev (bugs, design, simplicity, names, tests, accessibility and performance) with 🔴/🟡/💭 comments and a verdict. Works locally for a second opinion and on GitHub.
+- Reusable workflow `.github/workflows/senior.yml` and template `templates/github/senior-pr.yml`: reviews when the PR is opened and with `/senior` in a comment, paid with the subscription (`CLAUDE_CODE_OAUTH_TOKEN`). Replaces `revisor-pr.yml`, which never got to run without `ANTHROPIC_API_KEY`.
 
 ## 1.11.0
 
-- Hooks de seguridad (`git-safety`, `rm-safety`, `no-secret-leak`, `protect-config`, `read-guard`) con `"onFailure": "block"`: si el hook falla, se cuelga o no arranca, la acción se bloquea en vez de pasar. `install.sh` actualiza un hook ya instalado con el mismo comando en vez de duplicarlo.
-- Skills nuevas: `plan-check` (adherencia del diff al plan, con `revisor-pr` sin la conversación) y `auditar-config` (inventario, solapes, lo roto y lo que sobra en skills, agentes y `CLAUDE.md`). `retro` busca también peticiones repetidas que deberían ser skill.
-- Paquete `a11y`: skill `/alt <url>`, que audita las imágenes con pixelalt y propone los `alt` en el código.
-- `claude-config init` copia `templates/REVIEW.md` (lo sigue `/code-review`) si el proyecto no tiene uno. Plantilla `templates/git/prepare-commit-msg`: mensaje con commitcat fuera de Claude Code.
-- Agentes con `color`; `revisor-pr` con `memory: project` (solo apunta convenciones del repo); `planificador` con `effort: high` y en español.
-- `permissions.allow`: `Skill(pr-threads)` y `Skill(jira-ac-check)`, para que corran solas en `/loop` y tareas programadas.
-- Docs: campos que acepta claude.ai al subir una skill, `model` de skill y compactación con `opusplan` en `elegir-modelo`, `/status` y el nuevo `/code-review` en `comandos`.
+- Security hooks (`git-safety`, `rm-safety`, `no-secret-leak`, `protect-config`, `read-guard`) with `"onFailure": "block"`: if the hook fails, hangs or doesn't start, the action is blocked instead of going through. `install.sh` updates an already installed hook with the same command instead of duplicating it.
+- New skills: `plan-check` (how well the diff sticks to the plan, with `revisor-pr` without the conversation) and `auditar-config` (inventory, overlaps, broken things and leftovers in skills, agents and `CLAUDE.md`). `retro` also looks for repeated requests that should be a skill.
+- `a11y` pack: `/alt <url>` skill, which audits images with pixelalt and proposes the `alt` in the code.
+- `claude-config init` copies `templates/REVIEW.md` (followed by `/code-review`) if the project has none. Template `templates/git/prepare-commit-msg`: message with commitcat outside Claude Code.
+- Agents with `color`; `revisor-pr` with `memory: project` (only notes repo conventions); `planificador` with `effort: high` and in Spanish.
+- `permissions.allow`: `Skill(pr-threads)` and `Skill(jira-ac-check)`, so they run on their own in `/loop` and scheduled tasks.
+- Docs: fields that claude.ai accepts when uploading a skill, a skill's `model` and compaction with `opusplan` in `elegir-modelo`, `/status` and the new `/code-review` in `comandos`.
 
 ## 1.10.0
 
-- Agente `planificador` (Opus): plan o diagnóstico, sin código. Se usa sin preguntar antes.
-- Hook `skill-router` (`UserPromptSubmit`): con grep, sin LLM, sugiere skill y agente según el prompt (máx. 2 líneas); las skills manuales solo se proponen. Regla `oficina`.
-- `CLAUDE.md` genérico: sin la sección personal de «Mis issues». Mapa de mi-oficina: `visual` = UX, `planificador` = Tech Lead.
+- `planificador` agent (Opus): plan or diagnosis, no code. Used without asking first.
+- `skill-router` hook (`UserPromptSubmit`): with grep, no LLM, suggests skill and agent based on the prompt (max. 2 lines); manual skills are only proposed. `oficina` rule.
+- Generic `CLAUDE.md`: without the personal «Mis issues» section. mi-oficina map: `visual` = UX, `planificador` = Tech Lead.
 
 ## 1.9.1
 
-- `add` y `remove`: si el proyecto iba por detrás de la librería, enseñan las novedades desde su versión (antes lo movían a la versión nueva sin decirlo). `aplicar` y `update` no cambian.
+- `add` and `remove`: if the project was behind the library, they show what's new since its version (before, they moved it to the new version without saying so). `aplicar` and `update` don't change.
 
 ## 1.9.0
 
-- Comando nuevo `claude-config check`, para CI: sale 1 si hay ficheros instalados editados a mano o si la versión del proyecto (`.claude/claude-config.json`) no es la de la librería; los paquetes detectados y sin instalar solo avisan. `status` sigue siendo informativo.
+- New command `claude-config check`, for CI: exits 1 if there are hand-edited installed files or if the project's version (`.claude/claude-config.json`) is not the library's; detected packs that are not installed only warn. `status` is still informational.
 
 ## 1.8.4
 
-- Lint de packs y hooks en `tests/lint.test.mjs`: una skill citada en un pack debe instalarse con él, los enlaces relativos no pueden estar rotos ni salir del pack, y un hook que usa `python3`, `node`, `npx`, `rtk`, `codegraph` o `docker` comprueba `command -v` antes.
-- `db-visor`: sale sin hacer nada si falta `python3`.
+- Pack and hook lint in `tests/lint.test.mjs`: a skill mentioned in a pack must be installed with it, relative links cannot be broken or leave the pack, and a hook that uses `python3`, `node`, `npx`, `rtk`, `codegraph` or `docker` checks `command -v` first.
+- `db-visor`: exits without doing anything if `python3` is missing.
 
 ## 1.8.3
 
-- `ctx-guard`: ya no bloquea los avisos automáticos (`<task-notification>` de tareas en background y `<agent-message>` de subagentes). Solo se bloquea lo que escribes tú; antes se cortaba al agente a mitad de trabajo al llegar solo al límite.
+- `ctx-guard`: no longer blocks automatic notices (`<task-notification>` from background tasks and `<agent-message>` from subagents). Only what you type is blocked; before, the agent was cut off halfway through when it reached the limit on its own.
 
 ## 1.8.2
 
-- `git-safety`: analiza cada `push` por separado. Ya no bloquea `git push origin feature/x && git checkout main`; sí bloquea `push origin HEAD`, `@` y `x:refs/heads/main` desde main, y respeta `git -C` y `cd dir &&` para saber la rama.
+- `git-safety`: checks each `push` on its own. It no longer blocks `git push origin feature/x && git checkout main`; it does block `push origin HEAD`, `@` and `x:refs/heads/main` from main, and honors `git -C` and `cd dir &&` to know the branch.
 
 ## 1.8.1
 
-- `rm-safety`: bloquea también `rm -rf /usr/*`, `/etc/*` y `/home/usuario/*` (antes pasaban). La regla de Opus ya no pide ok previo.
+- `rm-safety`: also blocks `rm -rf /usr/*`, `/etc/*` and `/home/user/*` (they used to go through). The Opus rule no longer asks for a prior ok.
 
 ## 1.8.0
 
-- herdr-app: mod `mi-db-explorer` (pestaña BBDD): elige una conexión de `~/conexionesLocal`, ve tablas, lanza SQL (escritura con confirmación) y gestiona conexiones desde un modal ⚙ (crear, editar, probar, borrar; `.bak` y permisos 600). Las claves nunca pasan por JS.
+- herdr-app: `mi-db-explorer` mod (DB tab): pick a connection from `~/conexionesLocal`, see tables, run SQL (writes with confirmation) and manage connections from a ⚙ modal (create, edit, test, delete; `.bak` and 600 permissions). Passwords never go through JS.
 
 ## 1.7.1
 
-- Corrección: `db-visor` solo guarda comandos que *ejecutan* `mysql`, `psql` o `sqlite3`; antes saltaba con cualquiera que los mencionara y abría el panel de BBDD en cada Bash.
+- Fix: `db-visor` only saves commands that *run* `mysql`, `psql` or `sqlite3`; before, it fired on anything that mentioned them and opened the DB panel on every Bash.
 
 ## 1.7.0
 
-- Seguridad: `rm-safety` con el regex de ai-development-rules (`/bin/rm`, `\rm`, `$HOME/*`, sin falsos positivos SQL con `-m/--body`); `git-safety` bloquea borrar `main`, `master` y `develop` en remoto; `no-secret-leak` lee sus patrones de `hooks/lib/secret-patterns`; `opus-watch` lee el modelo con jq y cae a grep.
-- Agentes: `implementador` (Edit para cambios puntuales, sin commit ni PR sin que lo pidan) y `buscador` (Bash solo de lectura).
-- herdr-app: panel lateral con pestañas Avisos e Issues con contador, visor SQL `mi-db`, y mod `mis-avisos`. `/auditar` avisa cuando hay vulnerabilidades críticas o altas.
-- Regla de «mis issues» personales en `CLAUDE.md`.
+- Security: `rm-safety` with the ai-development-rules regex (`/bin/rm`, `\rm`, `$HOME/*`, no SQL false positives with `-m/--body`); `git-safety` blocks deleting `main`, `master` and `develop` on the remote; `no-secret-leak` reads its patterns from `hooks/lib/secret-patterns`; `opus-watch` reads the model with jq and falls back to grep.
+- Agents: `implementador` (Edit for spot changes, no commit or PR unless asked) and `buscador` (read-only Bash).
+- herdr-app: side panel with Alerts and Issues tabs with a counter, `mi-db` SQL viewer, and `mis-avisos` mod. `/auditar` warns when there are critical or high vulnerabilities.
+- Rule for personal «mis issues» in `CLAUDE.md`.
 
 ## 1.6.0
 
-- Plugins: `.claude-plugin/marketplace.json` con `guardas` (hooks) y `flujo` (agentes y skills), para instalar con `/plugin install` sin clonar (ver `docs/plugins.md`).
-- Seguridad: `git-safety` bloquea `+refspec`, `git -C x push origin main`, `commit -n`, `restore .`, `checkout .` y `clean -xfd`; `no-secret-leak` detecta claves de Anthropic, OpenAI, GitHub fine-grained y Slack (también en tests); `rm-safety` bloquea objetivos entrecomillados y directorios del sistema; los hooks de bloqueo fallan cerrado sin `jq`.
-- Red-team: `tests/redteam/` con 309 casos en CI. Shellcheck también sobre `hooks/` y `herdr-app/cw`.
-- Ajustes: `permissions.blockWritesOutsideWorkingDirectories` y `CLAUDE_CODE_SUBAGENT_EFFORT=medium`; `effort` explícito en todos los agentes.
-- Coste: `cost-log` guarda la rama; `cost-report.sh --rama/--jira`; `/preparar-pr` añade el coste IA de la rama.
-- Skill nueva `/retro` y registro de bloqueos en `~/.cache/claude-guard/bloqueos.jsonl`.
-- Workflow `revisor-pr.yml`: revisión automática de PRs (necesita `ANTHROPIC_API_KEY`).
-- Skill nueva `/auditar`: auditoría de seguridad del proyecto (npm audit, osv-scanner, semgrep, gitleaks) con arreglos propuestos, histórico y `--ci`.
-- herdr-app: mod `mi-pendientes` (pendientes estilo Issues, paleta con `ctrl-shift-j`), ticket/rama/estado en pestañas y agentes, marca de spaces personales, y mod `mi-auditoria` con gráficas de vulnerabilidades y pendiente `vulnerabilidad`.
+- Plugins: `.claude-plugin/marketplace.json` with `guardas` (hooks) and `flujo` (agents and skills), to install with `/plugin install` without cloning (see `docs/plugins.md`).
+- Security: `git-safety` blocks `+refspec`, `git -C x push origin main`, `commit -n`, `restore .`, `checkout .` and `clean -xfd`; `no-secret-leak` detects Anthropic, OpenAI, fine-grained GitHub and Slack keys (also in tests); `rm-safety` blocks quoted targets and system directories; blocking hooks fail closed without `jq`.
+- Red-team: `tests/redteam/` with 309 cases in CI. Shellcheck also on `hooks/` and `herdr-app/cw`.
+- Settings: `permissions.blockWritesOutsideWorkingDirectories` and `CLAUDE_CODE_SUBAGENT_EFFORT=medium`; explicit `effort` on every agent.
+- Cost: `cost-log` saves the branch; `cost-report.sh --rama/--jira`; `/preparar-pr` adds the AI cost of the branch.
+- New `/retro` skill and a log of blocks in `~/.cache/claude-guard/bloqueos.jsonl`.
+- `revisor-pr.yml` workflow: automatic PR review (needs `ANTHROPIC_API_KEY`).
+- New `/auditar` skill: security audit of the project (npm audit, osv-scanner, semgrep, gitleaks) with proposed fixes, history and `--ci`.
+- herdr-app: `mi-pendientes` mod (Issues-style to-dos, palette with `ctrl-shift-j`), ticket/branch/status in tabs and agents, mark for personal spaces, and `mi-auditoria` mod with vulnerability charts and a `vulnerabilidad` to-do.
 
 ## 1.5.0
 
-- Hooks nuevos: `read-guard` (Read: bloquea lockfiles, `dist/` y `.next/`), `stop-guard` (Stop: avisa de `console.log`, `debugger`, `.only(` añadidos y de `package.json` sin lockfile; respeta `stop_hook_active`), `permission-readonly` (PermissionRequest: aprueba `gh`, `git`, `jq`, `rg` y `wc` de solo lectura, sin encadenados ni redirecciones) y `worktree-link` (SessionStart: enlaza `.claude/settings.local.json` y `.env.local` del repo principal en los worktrees). `gh-account-check` (SessionStart: muestra la cuenta gh activa y la org del remote, y avisa si no coinciden; solo informa).
-- Skills nuevas: `/pr-threads` (hilos de review sin resolver) y `/jira-ac-check` (criterios de aceptación contra el diff, solo manual).
-- Agente nuevo `visual` con `mcpServers: [figma]`.
-- `tests/check.sh` valida `disable-model-invocation`, `maxTurns` y `memory`.
-- Plantillas: regla de ejemplo con `paths:` y `.rgignore` (ver `docs/plantillas.md`).
-- `git-safety`: bloquea el push directo a `main`/`master` (`origin main`, `HEAD:main`, y `git push` sin refspec estando en `main`) y `git commit --no-verify`.
-- Hook nuevo `protect-config` (Edit|Write): bloquea editar `.eslintrc*`, `tsconfig*.json`, `jest.config.*` y `vitest.config.*`; pide confirmación en `package.json`, `.github/workflows/*` y `vite.config.*`.
+- New hooks: `read-guard` (Read: blocks lockfiles, `dist/` and `.next/`), `stop-guard` (Stop: warns about added `console.log`, `debugger`, `.only(` and about `package.json` without a lockfile; respects `stop_hook_active`), `permission-readonly` (PermissionRequest: approves read-only `gh`, `git`, `jq`, `rg` and `wc`, without chains or redirections) and `worktree-link` (SessionStart: links the main repo's `.claude/settings.local.json` and `.env.local` into worktrees). `gh-account-check` (SessionStart: shows the active gh account and the remote's org, and warns if they don't match; information only).
+- New skills: `/pr-threads` (unresolved review threads) and `/jira-ac-check` (acceptance criteria against the diff, manual only).
+- New `visual` agent with `mcpServers: [figma]`.
+- `tests/check.sh` validates `disable-model-invocation`, `maxTurns` and `memory`.
+- Templates: example rule with `paths:` and `.rgignore` (see `docs/plantillas.md`).
+- `git-safety`: blocks a direct push to `main`/`master` (`origin main`, `HEAD:main`, and `git push` without refspec while on `main`) and `git commit --no-verify`.
+- New `protect-config` hook (Edit|Write): blocks editing `.eslintrc*`, `tsconfig*.json`, `jest.config.*` and `vitest.config.*`; asks for confirmation on `package.json`, `.github/workflows/*` and `vite.config.*`.
 
 ## 1.4.0
 
-- Agente `revisor-pr` (Sonnet, solo lectura) y reglas de enrutado: mínimo de agentes, uno por rol aunque la tarea toque varios repos, sesión nueva solo si cambia código en otro repo.
-- `herdr-app/`: mi configuración de herdr-app (mods `mi-*` de tabs, spaces, agentes, oficina comecocos, barra de uso y toasts; ajustes, atajos, temas y layout) y el script `cw`. Se copia a mano a `~/.config/herdr-app`.
+- `revisor-pr` agent (Sonnet, read-only) and routing rules: as few agents as possible, one per role even if the task touches several repos, a new session only if it changes code in another repo.
+- `herdr-app/`: my herdr-app configuration (`mi-*` mods for tabs, spaces, agents, Pac-Man office, usage bar and toasts; settings, shortcuts, themes and layout) and the `cw` script. Copied by hand to `~/.config/herdr-app`.
 
 ## 1.3.0
 
-- Hook `rm-safety`: frena `rm -r` sobre `/`, `~`, `.`, `..`, `*` y `DROP`/`TRUNCATE`/`drop-all`. Empieza en modo `observe` (solo registra); `hooks/rm-safety.mode` = `block` para bloquear.
-- Hook `memory-lint` (SessionStart): avisa de `MEMORY.md` demasiado grande, enlaces rotos y ficheros sin indexar.
-- Hooks `cost-log` (Stop) y `cost-report.sh`: registran tokens por sesión, modelo y clave Jira en `~/.cache/claude-guard/cost.jsonl` y los resumen por semana.
-- Permisos: `deny` de lectura de `.env*`, `~/.ssh`, `~/.aws` y `~/.config/gh`, y de edición de `.env*` y `~/.ssh`.
+- `rm-safety` hook: stops `rm -r` on `/`, `~`, `.`, `..`, `*` and `DROP`/`TRUNCATE`/`drop-all`. Starts in `observe` mode (only logs); `hooks/rm-safety.mode` = `block` to block.
+- `memory-lint` hook (SessionStart): warns about a `MEMORY.md` that is too big, broken links and unindexed files.
+- `cost-log` (Stop) and `cost-report.sh` hooks: record tokens per session, model and Jira key in `~/.cache/claude-guard/cost.jsonl` and summarize them per week.
+- Permissions: `deny` for reading `.env*`, `~/.ssh`, `~/.aws` and `~/.config/gh`, and for editing `.env*` and `~/.ssh`.
 
 ## 1.2.0
 
-- Carpeta `rules/` con la metodología: flujo plan → implementar → auditar, elegir modelo, ahorro de tokens, verificar antes de «hecho», worktrees y ramas, y cinco notas más.
-- Hooks nuevos: `ctx-guard`, `compact-reinject` y `no-screenshot-main`, registrados en `settings.json`.
+- `rules/` folder with the method: plan → implement → audit flow, choosing the model, saving tokens, verifying before «done», worktrees and branches, and five more notes.
+- New hooks: `ctx-guard`, `compact-reinject` and `no-screenshot-main`, registered in `settings.json`.
 
 ## 1.1.0
 
-- Agente nuevo `buscador` (haiku, solo lectura) para localizar código sin llenar el contexto principal.
-- `mecanico` con `effort: low`, `maxTurns` y `omitClaudeMd`; `implementador` con `maxTurns`.
-- Regla: tests largos, logs y búsquedas amplias van a un subagente.
+- New `buscador` agent (haiku, read-only) to locate code without filling the main context.
+- `mecanico` with `effort: low`, `maxTurns` and `omitClaudeMd`; `implementador` with `maxTurns`.
+- Rule: long tests, logs and broad searches go to a subagent.
 
 ## 1.0.2
 
-- `claude-config update` rehace también los enlaces globales de `~/.claude`: enlaza las skills y agentes globales nuevos y quita los retirados, sin volver a ejecutar `install.sh`.
-- `claude-config update` funciona fuera de un proyecto: entonces solo actualiza lo global.
+- `claude-config update` also rebuilds the global links in `~/.claude`: links the new global skills and agents and removes the retired ones, without running `install.sh` again.
+- `claude-config update` works outside a project: then it only updates the global part.
 
 ## 1.0.1
 
-- `init`/`update` añaden `.claude/` al `.prettierignore` del proyecto (si lo tiene): lo instalado lo gestiona claude-config y el formateador del proyecto no debe reescribirlo.
-- El bloque del `CLAUDE.md` lleva las líneas en blanco que pide prettier.
+- `init`/`update` add `.claude/` to the project's `.prettierignore` (if it has one): what is installed is managed by claude-config and the project's formatter must not rewrite it.
+- The `CLAUDE.md` block has the blank lines prettier asks for.
 
 ## 1.0.0
 
-- Comando `claude-config` (`init`, `add`, `remove`, `update`, `status`, `list`, `version`) para instalar en cada proyecto los paquetes de su tecnología.
-- Paquetes: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vite`, `tailwind`, `nextjs`, `svelte`, `supabase`, `cloudflare-workers` e `indexeddb`.
-- Configuración global (`install.sh`): reglas en `CLAUDE.md`, agentes `implementador`, `mecanico` y `experto`, skills `grill-me` y `preparar-pr`, permisos, extras opcionales.
+- `claude-config` command (`init`, `add`, `remove`, `update`, `status`, `list`, `version`) to install in each project the packs for its tech stack.
+- Packs: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vite`, `tailwind`, `nextjs`, `svelte`, `supabase`, `cloudflare-workers` and `indexeddb`.
+- Global configuration (`install.sh`): rules in `CLAUDE.md`, agents `implementador`, `mecanico` and `experto`, skills `grill-me` and `preparar-pr`, permissions, optional extras.

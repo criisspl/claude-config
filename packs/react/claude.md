@@ -1,5 +1,5 @@
-- React 19: `ref` es una prop normal en componentes de función; no uses `forwardRef` en código nuevo. Usa `<Context value={...}>` en vez de `<Context.Provider>`.
-- Formularios: `<form action={fn}>` con `useActionState` (`[state, formAction, isPending]`; la acción recibe `(prevState, formData)`). Errores esperados se devuelven como estado, no se lanzan. `useFormStatus` se importa de `react-dom`.
-- No uses `useEffect` para derivar estado ni para reaccionar a clics: calcula en el render o usa el event handler. Effects solo para sincronizar con sistemas externos (red, DOM no-React, suscripciones), siempre con cleanup.
-- No añadas `useMemo`/`useCallback`/`React.memo` por defecto; solo si el proyecto no usa React Compiler y hay un problema de rendimiento medido, o necesitas una referencia estable concreta.
-- `key` estable y única por dato (id); nunca el índice en listas que se reordenan o editan. Para resetear el estado de un subárbol, cambia su `key`.
+- React 19: `ref` is a normal prop in function components; don't use `forwardRef` in new code. Use `<Context value={...}>` instead of `<Context.Provider>`.
+- Forms: `<form action={fn}>` with `useActionState` (`[state, formAction, isPending]`; the action receives `(prevState, formData)`). Expected errors are returned as state, not thrown. `useFormStatus` is imported from `react-dom`.
+- Don't use `useEffect` to derive state or react to clicks: compute during render or use the event handler. Effects only to sync with external systems (network, non-React DOM, subscriptions), always with cleanup.
+- Don't add `useMemo`/`useCallback`/`React.memo` by default; only if the project doesn't use React Compiler and there is a measured performance problem, or you need a specific stable reference.
+- Stable, unique `key` per data item (id); never the index in lists that are reordered or edited. To reset a subtree's state, change its `key`.

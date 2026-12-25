@@ -3,43 +3,43 @@ name: svelte
 description: Use when writing or reviewing Svelte components or reactive state in a project that uses Svelte 5 (with Vite, not necessarily SvelteKit).
 ---
 
-# Svelte 5 (runas)
+# Svelte 5 (runes)
 
-Código nuevo, siempre sintaxis de Svelte 5. Las runas (`$`-prefijo) son parte del lenguaje: no se importan, no son valores y solo valen en ciertas posiciones. Funcionan en `.svelte` y en `.svelte.js` / `.svelte.ts`.
+New code always uses Svelte 5 syntax. Runes (`$` prefix) are part of the language: they aren't imported, aren't values and are only valid in certain positions. They work in `.svelte` and in `.svelte.js` / `.svelte.ts`.
 
-## Errores típicos de LLM (Svelte 4)
+## Typical LLM mistakes (Svelte 4)
 
-| No | Sí |
+| No | Yes |
 |---|---|
-| `let n = 0` reactivo | `let n = $state(0)` |
+| reactive `let n = 0` | `let n = $state(0)` |
 | `$: doble = n * 2` | `let doble = $derived(n * 2)` |
-| `$: { efecto }` | `$effect(() => { ... })` |
+| `$: { effect }` | `$effect(() => { ... })` |
 | `export let name` | `let { name } = $props()` |
-| `on:click={f}`, `on:click\|preventDefault` | `onclick={f}`, y `e.preventDefault()` dentro |
-| `createEventDispatcher` | prop callback: `let { onsave } = $props()` |
-| `<slot />`, `<slot name="x">`, `let:` | `{@render children?.()}`, snippets con parámetros |
+| `on:click={f}`, `on:click\|preventDefault` | `onclick={f}`, and `e.preventDefault()` inside |
+| `createEventDispatcher` | callback prop: `let { onsave } = $props()` |
+| `<slot />`, `<slot name="x">`, `let:` | `{@render children?.()}`, snippets with parameters |
 | `new App({ target })`, `$set`, `$destroy`, `$on` | `mount(App, { target, props })`, `unmount(app)` |
-| `beforeUpdate` / `afterUpdate` | `$effect.pre` / `$effect` (no se permiten en modo runas) |
-| `<svelte:component this={C}>` | `<C />` (una variable con mayúscula ya es dinámica) |
+| `beforeUpdate` / `afterUpdate` | `$effect.pre` / `$effect` (not allowed in runes mode) |
+| `<svelte:component this={C}>` | `<C />` (a capitalized variable is already dynamic) |
 
-## Estado y derivados
+## State and derived values
 
 ```svelte
 <script lang="ts">
-  let items = $state<Item[]>([]);          // proxy profundo: items.push(x) reacciona
+  let items = $state<Item[]>([]);          // deep proxy: items.push(x) reacts
   let total = $derived(items.length);
-  let caro = $derived.by(() => items.filter((i) => i.precio > 100));
+  let expensive = $derived.by(() => items.filter((i) => i.price > 100));
 </script>
 ```
 
-- `$state` en arrays y objetos planos es profundamente reactivo; las instancias de clase no se proxean (usa campos `$state` en la clase).
-- Desestructurar un `$state` lee los valores una vez: pierdes reactividad.
-- `$state.raw` para datos grandes que solo se reasignan; `$state.snapshot(x)` para pasar una copia sin proxy a librerías o `structuredClone`.
-- `$derived` debe estar libre de efectos secundarios. Los derivados se pueden reasignar temporalmente (UI optimista) si no son `const`.
+- `$state` on arrays and plain objects is deeply reactive; class instances aren't proxied (use `$state` fields in the class).
+- Destructuring a `$state` reads the values once: you lose reactivity.
+- `$state.raw` for large data that is only reassigned; `$state.snapshot(x)` to pass a non-proxied copy to libraries or `structuredClone`.
+- `$derived` must be free of side effects. Derived values can be temporarily reassigned (optimistic UI) if they aren't `const`.
 
-## `$effect`: último recurso
+## `$effect`: last resort
 
-Para salir de Svelte: canvas, librerías de terceros, red, analítica. Solo corre en el navegador. Rastrea lo que se lee **de forma síncrona** (no tras un `await` ni en un `setTimeout`) y solo reacciona a reasignaciones, no a mutaciones internas de un objeto. Devuelve la limpieza:
+For stepping outside Svelte: canvas, third-party libraries, network, analytics. Runs only in the browser. It tracks what is read **synchronously** (not after an `await` or in a `setTimeout`) and only reacts to reassignments, not to internal mutations of an object. Return the cleanup:
 
 ```ts
 $effect(() => {
@@ -48,58 +48,58 @@ $effect(() => {
 });
 ```
 
-No sincronices estado con efectos: usa `$derived`, o un handler de evento.
+Don't sync state with effects: use `$derived`, or an event handler.
 
-## Props, `$bindable`, eventos, snippets
+## Props, `$bindable`, events, snippets
 
 ```svelte
 <script lang="ts">
   import type { Snippet } from 'svelte';
   interface Props {
-    titulo: string;
-    abierto?: boolean;
+    title: string;
+    open?: boolean;
     onclose?: () => void;
     children?: Snippet;
-    fila?: Snippet<[Item]>;
+    row?: Snippet<[Item]>;
   }
-  let { titulo, abierto = $bindable(false), onclose, children, fila }: Props = $props();
+  let { title, open = $bindable(false), onclose, children, row }: Props = $props();
 </script>
 
-<button onclick={() => onclose?.()}>{titulo}</button>
+<button onclick={() => onclose?.()}>{title}</button>
 {@render children?.()}
-{#snippet vacio()}<p>Sin datos</p>{/snippet}
+{#snippet empty()}<p>No data</p>{/snippet}
 ```
 
-- Un hijo no debe mutar sus props; si padre e hijo comparten un valor, `$bindable()` y `bind:abierto` en el padre. Úsalo con moderación. Si un `$bindable` tiene fallback, el padre que use `bind:` debe pasar un valor distinto de `undefined`.
-- Contenido dentro de las etiquetas del componente = snippet `children` implícito (no declares además una prop `children`). Los snippets declarados dentro también son props implícitas.
-- Los atributos de evento distinguen mayúsculas (`onclick`, no `onClick`) y admiten abreviatura `{onclick}` y spread. Para `preventDefault` en táctiles pasivos usa `on` de `svelte/events`.
-- `$props.id()` (5.20+) da un id único por instancia para `for`/`aria-labelledby`.
+- A child must not mutate its props; if parent and child share a value, `$bindable()` and `bind:open` in the parent. Use it sparingly. If a `$bindable` has a fallback, a parent using `bind:` must pass a value other than `undefined`.
+- Content inside the component's tags = implicit `children` snippet (don't also declare a `children` prop). Snippets declared inside are implicit props too.
+- Event attributes are case-sensitive (`onclick`, not `onClick`) and accept the `{onclick}` shorthand and spread. For `preventDefault` on passive touch events use `on` from `svelte/events`.
+- `$props.id()` (5.20+) gives a unique id per instance for `for`/`aria-labelledby`.
 
-## Estado compartido en `.svelte.ts`
+## Shared state in `.svelte.ts`
 
-No se puede exportar un `$state` que se reasigna directamente (los importadores no verían el cambio). Exporta un objeto y muta sus propiedades, o usa getters/setters:
+You can't export a `$state` that is reassigned directly (importers wouldn't see the change). Export an object and mutate its properties, or use getters/setters:
 
 ```ts
-// carrito.svelte.ts
-export const carrito = $state({ items: [] as Item[] });
-// o
+// cart.svelte.ts
+export const cart = $state({ items: [] as Item[] });
+// or
 let n = $state(0);
-export const contador = { get n() { return n; }, inc() { n++; } };
+export const counter = { get n() { return n; }, inc() { n++; } };
 ```
 
-## TypeScript y montaje
+## TypeScript and mounting
 
-- `<script lang="ts">`; solo funcionan características de solo-tipos (sin `enum`, ni parámetros-propiedad en constructores). Con Vite: `vitePreprocess`. `tsconfig`: `verbatimModuleSyntax` e `isolatedModules` a `true`.
-- Tipos útiles: `Component<Props>`, `ComponentProps<typeof X>`, `Snippet<[T]>`; envolviendo elementos HTML, extiende `HTMLButtonAttributes` etc. de `svelte/elements`.
-- Montaje: `mount(App, { target: document.getElementById('app')!, props })`. `mount` no ejecuta efectos de inmediato; en tests llama a `flushSync()` justo después. `unmount(app, { outro: true })` es asíncrono desde la 5.13.
+- `<script lang="ts">`; only type-only features work (no `enum`, no parameter properties in constructors). With Vite: `vitePreprocess`. `tsconfig`: `verbatimModuleSyntax` and `isolatedModules` set to `true`.
+- Useful types: `Component<Props>`, `ComponentProps<typeof X>`, `Snippet<[T]>`; when wrapping HTML elements, extend `HTMLButtonAttributes` etc. from `svelte/elements`.
+- Mounting: `mount(App, { target: document.getElementById('app')!, props })`. `mount` doesn't run effects immediately; in tests call `flushSync()` right after. `unmount(app, { outro: true })` is asynchronous since 5.13.
 
-## Verificar
+## Verify
 
-- `npx svelte-check` (tipos y avisos de Svelte) además de `tsc` y el linter del proyecto.
-- Tests y build del proyecto; en cambios de UI, abrir la pantalla en local.
-- Buscar restos de sintaxis vieja: `grep -rnE "export let|\$:|on:[a-z]+=|<slot|createEventDispatcher|new [A-Z][A-Za-z]*\(\{ *target" src`.
+- `npx svelte-check` (Svelte types and warnings) besides `tsc` and the project's linter.
+- The project's tests and build; for UI changes, open the screen locally.
+- Look for leftover old syntax: `grep -rnE "export let|\$:|on:[a-z]+=|<slot|createEventDispatcher|new [A-Z][A-Za-z]*\(\{ *target" src`.
 
-## Fuentes
+## Sources
 
 - https://svelte.dev/docs/svelte/what-are-runes
 - https://svelte.dev/docs/svelte/$state

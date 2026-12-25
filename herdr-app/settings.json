@@ -10,8 +10,8 @@
   "terminal_scroll_speed": 1,
   "minimum_contrast": 1,
   "theme": {
-    "light": "estilo-claro",
-    "dark": "estilo"
+    "light": "style-light",
+    "dark": "style"
   },
   "colors": {
     "accent": "#a67ff0"

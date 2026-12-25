@@ -1,16 +1,16 @@
 # REVIEW.md
 
-Lo que `/code-review` debe mirar en este repo, además de bugs y `CLAUDE.md`. Ajusta cada punto al proyecto y borra lo que no aplique.
+What `/code-review` should look at in this repo, besides bugs and `CLAUDE.md`. Adapt each point to the project and delete what doesn't apply.
 
-## Importante
+## Important
 
-- Estados de carga, vacío y error en todo lo que pide datos: ninguna pantalla se queda en blanco ni con un spinner infinito.
-- Accesibilidad: elementos interactivos accesibles por teclado, `alt` en las imágenes con contenido, `label` en los campos de formulario y contraste suficiente.
-- Textos visibles traducidos con el sistema de i18n del proyecto, sin cadenas sueltas en el JSX.
-- Nada de secretos, tokens ni URLs internas en el código del cliente.
-- Efectos con limpieza (listeners, timers, suscripciones) y sin dependencias que falten.
+- Loading, empty and error states in everything that fetches data: no screen is left blank or with an endless spinner.
+- Accessibility: interactive elements reachable by keyboard, `alt` on meaningful images, `label` on form fields and enough contrast.
+- Visible text translated with the project's i18n system, no loose strings in the JSX.
+- No secrets, tokens or internal URLs in client code.
+- Effects with cleanup (listeners, timers, subscriptions) and no missing dependencies.
 
-## No marcar
+## Don't flag
 
-- Estilo y formato: lo hacen el linter y prettier.
-- Nombres o pequeñas refactorizaciones: eso es para `/simplify`.
+- Style and formatting: the linter and prettier handle it.
+- Naming or small refactors: that's for `/simplify`.

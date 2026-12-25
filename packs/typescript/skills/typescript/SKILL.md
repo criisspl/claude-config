@@ -5,45 +5,45 @@ description: Use when writing or reviewing TypeScript code or tsconfig in a proj
 
 # TypeScript
 
-## Convenciones
-- `strict: true`. Sin `any`: usa `unknown` en bordes (JSON, `catch`, respuestas) y acótalo antes de usarlo.
-- Los tipos del dominio viven en un sitio (p. ej. `tipos.ts`); no los redeclares por fichero.
-- `satisfies` valida sin ensanchar el tipo; la anotación sí ensancha.
-- Preferir uniones discriminadas y `switch` exhaustivo antes que flags opcionales.
+## Conventions
+- `strict: true`. No `any`: use `unknown` at the edges (JSON, `catch`, responses) and narrow it before using it.
+- Domain types live in one place (e.g. `types.ts`); don't redeclare them per file.
+- `satisfies` validates without widening the type; an annotation does widen.
+- Prefer discriminated unions and exhaustive `switch` over optional flags.
 
-## Errores típicos de LLM
-- Importar tipos como valores. Con `verbatimModuleSyntax` todo import sin `type` se conserva tal cual en la salida, así que un tipo sin `type` da error.
-- Olvidar la extensión en imports relativos cuando el proyecto usa `allowImportingTsExtensions` (`./foo.ts`).
-- Silenciar errores con `as any`, `as unknown as X` o `@ts-ignore` en vez de arreglar el tipo.
-- Anotar una tabla de configuración y perder los literales (ver `satisfies`).
-- `catch (e)` y usar `e.message` sin comprobar: `e` es `unknown` (con `useUnknownInCatchVariables`, incluido en `strict`).
+## Typical LLM mistakes
+- Importing types as values. With `verbatimModuleSyntax` every import without `type` is kept as is in the output, so a type without `type` errors.
+- Forgetting the extension in relative imports when the project uses `allowImportingTsExtensions` (`./foo.ts`).
+- Silencing errors with `as any`, `as unknown as X` or `@ts-ignore` instead of fixing the type.
+- Annotating a configuration table and losing the literals (see `satisfies`).
+- `catch (e)` and using `e.message` without checking: `e` is `unknown` (with `useUnknownInCatchVariables`, included in `strict`).
 
-## Patrones
+## Patterns
 
-Imports de solo tipo (cualquiera de las dos formas):
+Type-only imports (either form):
 ```ts
-import type { Prenda } from "./tipos.ts";
-import { calcular, type Resultado } from "./calculo.ts";
+import type { Garment } from "./types.ts";
+import { calculate, type Result } from "./calculation.ts";
 ```
-Con `import { type X } from "m"` el import de `m` se queda como efecto lateral; si no lo quieres, usa `import type`.
+With `import { type X } from "m"` the import of `m` stays as a side effect; if you don't want it, use `import type`.
 
 `satisfies`:
 ```ts
-const paleta = {
-  rojo: [255, 0, 0],
-  verde: "#00ff00",
+const palette = {
+  red: [255, 0, 0],
+  green: "#00ff00",
 } satisfies Record<string, string | [number, number, number]>;
-paleta.verde.toUpperCase(); // sigue siendo string
+palette.green.toUpperCase(); // still a string
 ```
 
-Estrechar `unknown`:
+Narrowing `unknown`:
 ```ts
-function mensaje(e: unknown): string {
+function message(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 ```
 
-Exhaustividad:
+Exhaustiveness:
 ```ts
 function f(x: "a" | "b") {
   switch (x) {
@@ -55,17 +55,17 @@ function f(x: "a" | "b") {
 ```
 
 ## tsconfig
-- `allowImportingTsExtensions` solo se puede usar junto a `noEmit` o `emitDeclarationOnly` (el JS emitido no puede llevar imports `.ts`). Es lo normal si el bundler (Vite) compila.
-- `verbatimModuleSyntax` y `noEmit` conviven: el typecheck sigue exigiendo `type` donde toca.
+- `allowImportingTsExtensions` can only be used together with `noEmit` or `emitDeclarationOnly` (the emitted JS can't carry `.ts` imports). That is the usual case if the bundler (Vite) compiles.
+- `verbatimModuleSyntax` and `noEmit` coexist: the typecheck still requires `type` where needed.
 
-## Verificar
+## Verify
 ```sh
-npx tsc --noEmit        # o el script `typecheck` del repo
-npm run lint            # typescript-eslint, si está
+npx tsc --noEmit        # or the repo's `typecheck` script
+npm run lint            # typescript-eslint, if present
 ```
-Si el repo tiene `typecheck` en `package.json`, usa ese.
+If the repo has `typecheck` in `package.json`, use that one.
 
-## Fuentes
+## Sources
 - https://www.typescriptlang.org/tsconfig/verbatimModuleSyntax.html
 - https://www.typescriptlang.org/docs/handbook/release-notes/typescript-4-9.html (`satisfies`)
 - https://www.typescriptlang.org/tsconfig/

@@ -1,6 +1,6 @@
-- Lint con oxlint (`.oxlintrc.json`) y formato con oxfmt (`.oxfmtrc.json`, con las opciones de Prettier). No añadas ESLint, Prettier ni sus plugins, ni crees `eslint.config.*` o `.prettierrc`, salvo que el repo ya los use para lo que oxlint no cubre (p. ej. las reglas de Svelte).
-- oxlint respeta los comentarios `eslint-disable` y `oxlint-disable`: no los cambies ni los borres al migrar.
-- Una regla de un plugin activado en un `overrides` se apaga en ese mismo override: ponerla en `rules` de la raíz no tiene efecto.
-- Ficheros a ignorar en `ignorePatterns` de `.oxfmtrc.json` (oxfmt también lee `.prettierignore`, pero al migrar se pasa todo a `ignorePatterns`). Para migrar: `npx @oxlint/migrate` y `oxfmt --migrate prettier`.
-- oxfmt va por la 0.x: versión exacta en `package.json`; si al subirla cambia el formato, el reformateo va en un commit aparte.
-- No des un cambio por bueno sin pasar `oxlint` y `oxfmt --check` (o los scripts `lint` y `format:check` del repo).
+- Lint with oxlint (`.oxlintrc.json`) and format with oxfmt (`.oxfmtrc.json`, with Prettier's options). Don't add ESLint, Prettier or their plugins, or create `eslint.config.*` or `.prettierrc`, unless the repo already uses them for what oxlint doesn't cover (e.g. Svelte rules).
+- oxlint honors `eslint-disable` and `oxlint-disable` comments: don't change or delete them when migrating.
+- A rule from a plugin enabled in an `overrides` entry is turned off in that same override: putting it in the root `rules` has no effect.
+- Files to ignore go in `ignorePatterns` of `.oxfmtrc.json` (oxfmt also reads `.prettierignore`, but when migrating move everything to `ignorePatterns`). To migrate: `npx @oxlint/migrate` and `oxfmt --migrate prettier`.
+- oxfmt is on 0.x: exact version in `package.json`; if upgrading changes the formatting, the reformat goes in a separate commit.
+- Don't call a change good without running `oxlint` and `oxfmt --check` (or the repo's `lint` and `format:check` scripts).

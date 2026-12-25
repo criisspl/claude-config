@@ -5,16 +5,16 @@
 
 set -euo pipefail
 
-command -v jq >/dev/null 2>&1 || { echo "Bloqueado: falta jq, el hook no puede comprobar nada (instálalo: apt/brew install jq)" >&2; exit 2; }
+command -v jq >/dev/null 2>&1 || { echo "Blocked: jq is missing, the hook cannot check anything (install it: apt/brew install jq)" >&2; exit 2; }
 input=$(cat)
 command=$(echo "$input" | jq -r '.tool_input.command // ""')
 
 [[ -z "$command" ]] && exit 0
 
-# "git" + opciones globales (-C x, -c k=v, --no-pager, --git-dir x...) antes del subcomando
+# "git" + global options (-C x, -c k=v, --no-pager, --git-dir x...) before the subcommand
 G='git(\s+(-[Cc]\s+\S+|--(git-dir|work-tree|namespace|exec-path)(=\S+|\s+\S+)|--[a-z-]+(=\S+)?))*\s+'
 
-# Sin comillas: para no confundir mensajes de commit con opciones
+# Without quotes: so commit messages aren't mistaken for options
 bare=$(echo "$command" | sed -E "s/'[^']*'|\"[^\"]*\"//g")
 
 # Block force-push to protected branches
@@ -27,9 +27,9 @@ if echo "$command" | grep -qP "${G}push\\s+.*(-f|--force)"; then
   echo "Blocked: force push is not allowed" >&2
   exit 2
 fi
-# Block force push con refspec + (git push origin +main)
+# Block force push with a + refspec (git push origin +main)
 if echo "$command" | grep -qP "${G}push\\b[^;&|]*\\s[\"']?\\+[^\\s+]"; then
-  echo "Blocked: force push (refspec con +) is not allowed" >&2
+  echo "Blocked: force push (refspec with +) is not allowed" >&2
   exit 2
 fi
 
@@ -51,7 +51,7 @@ if echo "$bare" | grep -qP "${G}checkout\\s+(\\S+\\s+)?(--\\s+)?\\.(\\s|\$|[;&|]
   exit 2
 fi
 if echo "$bare" | grep -qP "${G}restore\\s+(-\\S+\\s+)*(--\\s+)?\\.(\\s|\$|[;&|])"; then
-  # restore --staged . solo saca del stage; con --worktree/-W sí descarta
+  # restore --staged . only unstages; with --worktree/-W it does discard
   if ! echo "$bare" | grep -qP "${G}restore\\s.*(--staged|\\s-S\\b)" || echo "$bare" | grep -qP "${G}restore\\s.*(--worktree|\\s-W\\b)"; then
     echo "Blocked: git restore . discards all changes" >&2
     exit 2
@@ -70,7 +70,7 @@ if echo "$command" | grep -qP "${G}branch\\s+.*-[Dd]\\s+\\b(main|master|develop)
   exit 2
 fi
 
-# Block commit --no-verify y su forma corta -n (solo flags sueltos; -m/-F/-C/-c/-t llevan argumento)
+# Block commit --no-verify and its short form -n (standalone flags only; -m/-F/-C/-c/-t take an argument)
 if echo "$bare" | grep -qP "${G}commit\\s+.*--no-verify"; then
   echo "Blocked: git commit --no-verify is not allowed" >&2
   exit 2
@@ -80,15 +80,15 @@ if echo "$bare" | grep -qP "${G}commit\\s+(.*\\s)?-[^\\s\\-mFCcSt]*n"; then
   exit 2
 fi
 
-# Cada push por separado (cortado en | & ;) para que un "git checkout main" posterior no cuente
+# Each push separately (cut at | & ;) so a later "git checkout main" doesn't count
 pushes=$(echo "$bare" | sed -E 's/[0-9]*>&[0-9-]+//g' | grep -oP "${G}push\\b[^|&;]*" || true)
 if [[ -n "$pushes" ]]; then
-  # Refspec explícito a main/master (origin main, HEAD:main, x:refs/heads/main)
+  # Explicit refspec to main/master (origin main, HEAD:main, x:refs/heads/main)
   if echo "$pushes" | grep -qP "${G}push\\b.*\\s([^\\s:]*:)?(refs/heads/)?(main|master)(\\s|\$)"; then
     echo "Blocked: direct push to main/master (use a branch and a PR)" >&2
     exit 2
   fi
-  # Sin refspec (git push, git push origin) o con HEAD/@: depende de la rama actual
+  # No refspec (git push, git push origin) or with HEAD/@: depends on the current branch
   need_branch=0
   while IFS= read -r seg; do
     args=$(echo "${seg#*push}" | tr ' ' '\n' | grep -v '^-' | grep . || true)
@@ -97,7 +97,7 @@ if [[ -n "$pushes" ]]; then
     if [[ "$pos" -le 1 || "$ref" == "HEAD" || "$ref" == "@" ]]; then need_branch=1; fi
   done <<< "$pushes"
   if [[ "$need_branch" -eq 1 ]]; then
-    # Rama del repo donde se hace el push de verdad: respeta "git -C <dir>" y "cd <dir> &&"
+    # Branch of the repo the push actually happens in: honors "git -C <dir>" and "cd <dir> &&"
     dir=$(echo "$bare" | grep -oP "${G}(?=push\\b)" | head -1 | sed -nE 's/.*\s-C\s+(\S+)\s.*/\1/p')
     [[ -z "$dir" ]] && dir=$(echo "$command" | sed -nE 's/.*\bcd\s+("([^"]*)"|'"'"'([^'"'"']*)'"'"'|([^[:space:];&|]+))\s*(&&|;).*push\b.*/\2\3\4/p')
     dir="${dir/#\~/$HOME}"

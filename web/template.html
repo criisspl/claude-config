@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>claude-config</title>
+<meta name="claude:search" content="Presentation page for claude-config, a Claude Code configuration. You pick a Git command and a barrier comes down if a hook blocks it. It includes the terminal interface running in the browser, the agents by model, the commands and how to install it.">
+<meta name="description" content="claude-config stops Claude Code's dangerous commands, installs each project's tech-stack rules and splits the work across models.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Overpass;src:url(__OVERPASS__) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Overpass Mono";src:url(__OVERPASS_MONO__) format("woff2");font-weight:400;font-display:swap}
+:root{color-scheme:light dark;--yellow:#ffc800;--ink:#2a1533;--cream:#fff6df;--red:#d9163a;--bg:light-dark(#fff,#1d0e24);--fg:light-dark(#2a1533,#fff6df);--rule:light-dark(#d9cfdf,#4b3357)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd,ul,pre,figure{margin:0}
+h2{font-weight:800;font-size:clamp(28px,4.4vw,42px);line-height:1.08;text-wrap:balance}
+h3{font-weight:700;font-size:20px;line-height:1.25}
+a{color:inherit;text-underline-offset:3px}
+code,pre,.mono,button,dt{font-variant-ligatures:none}
+code,pre,.mono{font-family:"Overpass Mono",ui-monospace,monospace}
+.nb{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button,.btn{font:700 16px/1.2 Overpass,system-ui,sans-serif;min-height:44px;padding:10px 16px;border:2px solid var(--ink);border-radius:4px;background:none;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding:clamp(48px,8vw,96px) clamp(16px,4vw,40px)}
+.lead{max-width:62ch;margin-top:14px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--yellow);color:var(--ink)}
+.hero .wrap{display:grid;gap:clamp(32px,5vw,64px);grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;padding-top:clamp(28px,5vw,64px)}
+.hero h1{font-weight:900;font-size:clamp(42px,6.4vw,76px);line-height:.98;letter-spacing:-.02em;text-wrap:balance}
+.hero .lead{font-size:19px}
+.brand{font-weight:800;margin-bottom:20px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn.filled{background:var(--ink);color:var(--cream)}
+.crossing{background:var(--ink);color:var(--cream);border-radius:6px;overflow:hidden}
+.road{position:relative;height:190px;border-bottom:2px dashed #7b6385;overflow:hidden}
+.post{position:absolute;right:26%;bottom:0;width:18px;height:112px;background:var(--cream)}
+.arm{position:absolute;right:calc(26% + 9px);bottom:84px;width:min(58%,340px);height:20px;transform-origin:100% 50%;transform:rotate(66deg);transition:transform .45s cubic-bezier(.5,0,.3,1.25);background:repeating-linear-gradient(115deg,var(--red) 0 26px,#fff 26px 52px)}
+.stopped .arm{transform:none}
+.car{position:absolute;left:16px;bottom:18px;padding:9px 12px;border-radius:4px;background:var(--yellow);color:var(--ink);font-size:13px;line-height:1.3;white-space:nowrap;transition:left .55s ease-out}
+.passes .car{left:101%;transition:left .9s .3s ease-in}
+.answer{padding:16px;font-size:14px;line-height:1.5;min-height:112px;overflow-wrap:anywhere}
+.answer b{display:block;font:800 18px/1.3 Overpass,system-ui,sans-serif;margin-bottom:4px}
+.stopped .answer b{color:#ff8ba0}.passes .answer b{color:#8fe3ab}
+.commands{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.commands button{font:400 14px/1.3 "Overpass Mono",ui-monospace,monospace;padding:8px 12px;text-align:left}
+.commands [aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.note{font-size:15px;margin-top:14px;max-width:62ch}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.road{height:160px}}
+</style>
+<header class="hero"><div class="wrap">
+  <div>
+    <p class="brand">claude-config</p>
+    <h1>Put guardrails on Claude Code</h1>
+    <p class="lead">It stops dangerous commands, installs each project's tech-stack rules and sends every task to the cheapest model that does it well.</p>
+    <p class="actions"><a class="btn filled" href="#install">Install</a><a class="btn" href="#interface">Try the interface</a></p>
+  </div>
+  <div>
+    <div class="crossing stopped" id="crossing">
+      <div class="road" aria-hidden="true"><span class="car mono" id="car"></span><span class="post"></span><span class="arm"></span></div>
+      <p class="answer mono" id="answer" role="status"></p>
+    </div>
+    <div class="commands" id="commands" role="group" aria-label="Choose what Claude tries to do"></div>
+    <p class="note">Choose what Claude tries to do. The answers come from the real hooks: this page is generated by running them. Every change tests them against __CASES__ cases.</p>
+  </div>
+</div></header>
+
+<style>
+.interface .wrap{display:grid;gap:28px}
+.projects,.keys{display:flex;flex-wrap:wrap;gap:8px}
+.interface button{border-color:var(--fg)}
+.projects [aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.terminal{background:var(--ink);color:var(--cream);border-radius:6px;padding:16px;font-size:14px;line-height:1.5;overflow:hidden;white-space:pre;cursor:default;border:1px solid #6d5479}
+.terminal i{font-style:normal;display:inline-block;width:1ch;text-align:center;overflow:visible;line-height:1}
+.terminal .dim{color:#bca9c6}.terminal .strong{font-weight:700;color:#fff}.terminal .ok{color:#8fe3ab}.terminal .bad{color:#ff8ba0}.terminal .warning{color:var(--yellow)}.terminal .accent{color:var(--yellow)}.terminal .active{background:var(--yellow);color:var(--ink)}
+.keys button{min-width:52px}
+@media(max-width:600px){.terminal{font-size:12.5px;padding:12px 10px}}
+</style>
+<section class="interface" id="interface"><div class="wrap">
+  <div><h2>Each project gets only what it needs</h2>
+  <p class="lead">Type <code>claude-config</code> in the project folder. It looks at which technologies the project uses and offers their rule and skill packs. Here is the same interface, with nothing to install.</p></div>
+  <div class="projects" id="projects" role="group" aria-label="Sample project"></div>
+  <div><div class="terminal mono" id="terminal" tabindex="0" role="group" aria-label="claude-config interface. Arrows to move, space to check, enter to apply"></div>
+  <p class="sr-only" id="announcement" role="status"></p>
+  <p class="note">Click the list or use the keyboard: arrows, space, enter and 1 to 4. The projects are samples and the demo writes no files.</p></div>
+  <div class="keys" id="keys" role="group" aria-label="Keys"></div>
+</div></section>
+
+<style>
+.guardrails{background:var(--ink);color:var(--cream)}
+.guardrails dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px;margin-top:36px}
+.guardrails dt{font-weight:800;font-size:20px;color:var(--yellow)}
+</style>
+<section class="guardrails"><div class="wrap">
+  <h2>What it doesn't let through</h2>
+  <dl>
+    <div><dt>Git</dt><dd>Force push, direct push to main, <span class="nb">reset --hard</span>, <span class="nb">clean -f</span> and skipping hooks with <span class="nb">--no-verify</span>.</dd></div>
+    <div><dt>Deletions</dt><dd><span class="nb">rm -rf</span> on your home folder or the system one, and DROP or TRUNCATE on databases.</dd></div>
+    <div><dt>Secrets</dt><dd>AWS, GitHub, Anthropic, OpenAI or Slack keys written to a file.</dd></div>
+    <div><dt>Configuration</dt><dd>Loosening the linter, types or tests to make something pass.</dd></div>
+    <div><dt>Wasted tokens</dt><dd>Reading lockfiles and generated folders, or carrying on with context above 140,000 tokens.</dd></div>
+    <div><dt>Leftovers</dt><dd>Finishing with a forgotten console.log or .only( in the diff.</dd></div>
+  </dl>
+</div></section>
+
+<style>
+.models ul{list-style:none;padding:0}
+.model{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:12px 40px;padding:28px 0;border-top:2px solid var(--rule)}
+.models .model:first-of-type{margin-top:36px}
+.model h3{font-weight:900;font-size:clamp(30px,5vw,52px);line-height:1}
+.model li{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 20px;padding:6px 0}
+.model li b{font-weight:700}
+@media(max-width:700px){.model,.model li{grid-template-columns:minmax(0,1fr)}.model li{padding:8px 0}}
+</style>
+<section class="models"><div class="wrap">
+  <h2>The right model for each task</h2>
+  <p class="lead">Opus thinks, Sonnet writes and Haiku runs the errands. Each agent already knows which model it uses.</p>
+  __MODELS__
+</div></section>
+
+<style>
+.daily{background:light-dark(#fff3c4,#2a1533)}
+.daily dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 48px;margin-top:36px}
+.daily dt{font:400 17px/1.4 "Overpass Mono",ui-monospace,monospace;font-weight:700}
+</style>
+<section class="daily"><div class="wrap">
+  <h2>Everyday commands</h2>
+  <dl>__COMMANDS__</dl>
+</div></section>
+
+<style>
+.install .option{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 40px;padding:28px 0;border-top:2px solid var(--rule)}
+.install .option:first-of-type{margin-top:36px}
+.install .option p{margin-top:6px}
+.code-block{background:var(--ink);color:var(--cream);border-radius:6px;padding:14px 16px;display:grid;gap:12px;justify-items:start;border:1px solid #6d5479}
+.code-block pre{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;width:100%}
+.code-block button{border-color:var(--cream);font-size:15px}
+@media(max-width:760px){.install .option{grid-template-columns:minmax(0,1fr)}}
+.site-footer{background:var(--yellow);color:var(--ink)}
+.site-footer .wrap{padding-block:28px;display:flex;flex-wrap:wrap;gap:8px 28px}
+</style>
+<section class="install" id="install"><div class="wrap">
+  <h2>Choose how much to install</h2>
+  <div class="option"><div><h3>Plugin only</h3><p>The hooks, agents and commands, from inside Claude Code. The quickest way to try it.</p></div>
+  <div class="code-block"><pre>/plugin marketplace add criisspl/claude-config
+/plugin install guards@criisspl
+/plugin install flow@criisspl</pre><button type="button">Copy</button></div></div>
+  <div class="option"><div><h3>Everything, on your machine</h3><p>Adds the global rules, the permissions and the claude-config command. Don't combine it with the guards plugin: the hooks would run twice. It needs bash; on Windows, use WSL.</p></div>
+  <div class="code-block"><pre>git clone https://github.com/criisspl/claude-config.git ~/projects/claude-config
+~/projects/claude-config/install.sh</pre><button type="button">Copy</button></div></div>
+  <div class="option"><div><h3>In each project</h3><p>Once the full install is done, open the interface in the project folder.</p></div>
+  <div class="code-block"><pre>cd my-project
+claude-config</pre><button type="button">Copy</button></div></div>
+</div></section>
+<footer class="site-footer"><div class="wrap"><span>claude-config v__VERSION__</span><a href="https://github.com/criisspl/claude-config">Code on GitHub</a><a href="https://github.com/criisspl/claude-config/blob/main/CHANGELOG.md">Changelog</a><span>MIT License</span></div></footer>
+<script type="module">
+__SCRIPT__
+</script>
+</body>
+</html>

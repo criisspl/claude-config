@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# cost-log.sh — Stop: guarda en ~/.cache/claude-guard/cost.jsonl los tokens acumulados de la sesión por modelo.
-# Una línea por Stop (acumulado); el informe se queda con la última por session_id. Nunca bloquea.
+# cost-log.sh — Stop: stores the session's accumulated tokens per model in ~/.cache/claude-guard/cost.jsonl.
+# One line per Stop (cumulative); the report keeps the last one per session_id. Never blocks.
 set -uo pipefail
 input=$(cat 2>/dev/null || true)
 tp=$(jq -r '.transcript_path // empty' <<<"$input" 2>/dev/null)

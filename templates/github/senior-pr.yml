@@ -1,6 +1,6 @@
-# Copia este fichero a .github/workflows/senior-pr.yml en cada repo.
-# Necesita el secreto CLAUDE_CODE_OAUTH_TOKEN (de `claude setup-token`); sin él, el job no hace nada.
-name: Revisión senior
+# Copy this file to .github/workflows/senior-pr.yml in each repo.
+# Needs the CLAUDE_CODE_OAUTH_TOKEN secret (from `claude setup-token`); without it, the job does nothing.
+name: Senior review
 
 on:
   pull_request:

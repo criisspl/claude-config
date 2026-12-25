@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# cw — abre un workspace de Herdr con un agente (Claude por defecto).
-# Los tickets salen en Spaces como worktree hijo de su repo, y Claude arranca leyendo el ticket.
+# cw — opens a Herdr workspace with an agent (Claude by default).
+# Tickets show up in Spaces as a child worktree of their repo, and Claude starts by reading the ticket.
 #
-#   cw                          # Claude aquí mismo, para consultar cualquier cosa
-#   cw tilt                     # Claude en ~/projects/tilt (sin worktree)
-#   cw PROJ-211                  # worktree feature/PROJ-211 del repo actual (o el repo por defecto)
-#   cw PROJ-211 -b               #   … con rama bugfix/PROJ-211
-#   cw PROJ-211 -r calendar-ui   #   … en otro repo
-#   cw -w prueba-fuente         # worktree con nombre libre (rama feature/prueba-fuente)
-#   cw tilt -a codex            # otro agente: claude, codex, gemini, cursor
-#   cw tilt -t                  # solo terminal, sin agente
-#   cw PROJ-211 -p               # solo crea el worktree e imprime su ruta
-#   cw mi-proyecto -P           # con la cuenta personal (workspace «me · …»: Claude y GitHub personales)
+#   cw                          # Claude right here, to ask about anything
+#   cw tilt                     # Claude in ~/projects/tilt (no worktree)
+#   cw PROJ-211                  # worktree feature/PROJ-211 of the current repo (or the default repo)
+#   cw PROJ-211 -b               #   … with branch bugfix/PROJ-211
+#   cw PROJ-211 -r calendar-ui   #   … in another repo
+#   cw -w font-test             # worktree with a free name (branch feature/font-test)
+#   cw tilt -a codex            # another agent: claude, codex, gemini, cursor
+#   cw tilt -t                  # terminal only, no agent
+#   cw PROJ-211 -p               # only creates the worktree and prints its path
+#   cw my-project -P            # with the personal account («me · …» workspace: personal Claude and GitHub)
 #
-# Los worktrees van en ~/projects/<repo>-<TICKET> (como mi-repo-PROJ-211).
-# Si la rama ya existe la reutiliza; si el worktree ya existe, solo lo abre.
+# Worktrees go in ~/projects/<repo>-<TICKET> (like my-repo-PROJ-211).
+# If the branch already exists it is reused; if the worktree already exists, it is just opened.
 set -euo pipefail
 
 usage() { awk 'NR>1 && !/^#/{exit} NR>1' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
@@ -36,7 +36,7 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
-# Un ticket (ABC-123) abre worktree; otro nombre se trata como repo o carpeta
+# A ticket (ABC-123) opens a worktree; any other name is treated as a repo or folder
 if [[ -n "$target" && "$target" =~ ^[A-Za-z][A-Za-z0-9]*-[0-9]+$ ]]; then
   wt="$target"
 elif [[ -n "$target" ]]; then
@@ -44,14 +44,14 @@ elif [[ -n "$target" ]]; then
 fi
 
 case "$agent" in cursor) agent=cursor-agent ;; esac
-[[ -z "$agent" ]] || command -v "$agent" >/dev/null || { echo "No tienes '$agent' instalado." >&2; exit 1; }
+[[ -z "$agent" ]] || command -v "$agent" >/dev/null || { echo "You don't have '$agent' installed." >&2; exit 1; }
 
-resolve_dir() {  # repo por nombre, ruta o el actual
+resolve_dir() {  # repo by name, path or the current one
   local r="$1"
   if [[ -z "$r" ]]; then pwd
   elif [[ -d "$r" ]]; then (cd "$r" && pwd)
   elif [[ -d "$HOME/projects/$r" ]]; then echo "$HOME/projects/$r"
-  else echo "No encuentro '$r' (ni como ruta ni en ~/projects)." >&2; exit 1
+  else echo "Can't find '$r' (neither as a path nor in ~/projects)." >&2; exit 1
   fi
 }
 
@@ -62,9 +62,9 @@ if [[ -n "$wt" ]]; then
   if common=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
     main=$(dirname "$common")
   elif [[ -z "$repo" ]]; then
-    main="$HOME/projects/mi-repo"
+    main="$HOME/projects/my-repo"
   else
-    echo "No es un repo git: $dir" >&2; exit 1
+    echo "Not a git repo: $dir" >&2; exit 1
   fi
 
   if [[ "$wt" =~ ^[A-Za-z][A-Za-z0-9]*-[0-9]+$ ]]; then
@@ -73,7 +73,7 @@ if [[ -n "$wt" ]]; then
     name="$wt"
   fi
   branch="$prefix/$name"
-  # Si la rama ya tiene worktree (con cualquier nombre de carpeta), se reutiliza
+  # If the branch already has a worktree (under any folder name), reuse it
   existing=$(git -C "$main" worktree list --porcelain | awk -v b="refs/heads/$branch" '/^worktree /{w=substr($0,10)} $0=="branch "b{print w}')
   dir=${existing:-"$(dirname "$main")/$(basename "$main")-$name"}
   title="$name"
@@ -88,13 +88,13 @@ if [[ -n "$wt" ]]; then
     else
       git -C "$main" worktree add --no-track -b "$branch" "$dir" "$base"
     fi
-    # .env* locales que no están en git
+    # local .env* files that are not in git
     for f in "$main"/.env*; do [[ -f "$f" && ! -e "$dir/$(basename "$f")" ]] && cp "$f" "$dir/"; done
     for f in .npmrc .claude/settings.local.json; do [[ -f "$main/$f" && ! -e "$dir/$f" ]] && mkdir -p "$(dirname "$dir/$f")" && cp "$main/$f" "$dir/$f"; done
     echo "Worktree: $dir ($branch)" >&2
   fi
 
-  # Dependencias propias del worktree, en segundo plano (pnpm enlaza desde su store, es rápido)
+  # The worktree's own dependencies, in the background (pnpm links from its store, it's fast)
   if [[ -f "$dir/package.json" && ! -d "$dir/node_modules" ]]; then
     if [[ -f "$dir/pnpm-lock.yaml" ]]; then pm="pnpm install --frozen-lockfile --prefer-offline"
     elif [[ -f "$dir/yarn.lock" ]]; then pm="yarn install --frozen-lockfile"
@@ -102,26 +102,26 @@ if [[ -n "$wt" ]]; then
     log="$HOME/.cache/cw/$(basename "$dir")-install.log"
     mkdir -p "${log%/*}"
     (cd "$dir" && nohup bash -lc "$pm" >"$log" 2>&1 &)
-    echo "Instalando dependencias en segundo plano ($pm) → $log" >&2
+    echo "Installing dependencies in the background ($pm) → $log" >&2
   fi
 fi
 
 [[ $print == 1 ]] && { echo "$dir"; exit 0; }
 
 [[ -n "$agent" && "$agent" != claude ]] && title="$title · ${agent%-agent}"
-# «me · …» hace que ~/.bashrc active la cuenta personal de Claude y GitHub en ese workspace
+# «me · …» makes ~/.bashrc activate the personal Claude and GitHub account in that workspace
 if [[ $personal == 1 ]]; then
   title="me · $title"
   export CLAUDE_CONFIG_DIR=$HOME/.claude-personal GH_CONFIG_DIR=$HOME/.config/gh-personal GIT_CONFIG_GLOBAL=$HOME/.gitconfig-personal
 else
-  # Sin -P, siempre trabajo, aunque se lance desde el workspace «me»
+  # Without -P, always work, even when launched from the «me» workspace
   unset CLAUDE_CONFIG_DIR GH_CONFIG_DIR GIT_CONFIG_GLOBAL
 fi
 
-# Marca la carpeta como de confianza para Claude (así no pregunta al abrir); respeta la cuenta personal
+# Marks the folder as trusted for Claude (so it doesn't ask on open); respects the personal account
 if [[ "$agent" == claude ]]; then
   cj="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
-  # (histórico) ccr-work usaba ~/.claude/.claude.json: se marca también ahí
+  # (historical) ccr-work used ~/.claude/.claude.json: mark it there too
   if [[ -z "${CLAUDE_CONFIG_DIR:-}" && -f "$HOME/.claude/.claude.json" ]]; then
     wj="$HOME/.claude/.claude.json"
     jq --arg d "$dir" '.projects[$d].hasTrustDialogAccepted = true' "$wj" >"$wj.cw.$$" && cat "$wj.cw.$$" >"$wj"; rm -f "$wj.cw.$$"
@@ -130,23 +130,23 @@ if [[ "$agent" == claude ]]; then
     && mv "$cj.cw.$$" "$cj" || rm -f "$cj.cw.$$"
 fi
 
-# Prompt inicial: con ticket, Claude empieza leyendo Jira y proponiendo plan
+# Initial prompt: with a ticket, Claude starts by reading Jira and proposing a plan
 prompt=""
 if [[ "$agent" == claude && -n "${name:-}" && "$name" =~ ^[A-Z][A-Z0-9]*-[0-9]+$ ]]; then
-  prompt="Ticket $name (rama $branch). Lee el ticket en Jira (descripción, criterios de aceptación, plan y comentarios) y dame un resumen corto y tu plan antes de tocar código."
+  prompt="Ticket $name (branch $branch). Read the ticket in Jira (description, acceptance criteria, plan and comments) and give me a short summary and your plan before touching code."
 fi
 
-prompt=${CW_PROMPT:-$prompt}  # el panel pasa su propio prompt
+prompt=${CW_PROMPT:-$prompt}  # the panel passes its own prompt
 
 if [[ -n "${HC_TERMINAL_ID:-}" && -z "${HERDR_ENV:-}" ]] && command -v herdr-app >/dev/null; then
-  # herdr-app: el space se crea con `space.new`; los worktrees los anida la app bajo su repo.
+  # herdr-app: the space is created with `space.new`; the app nests worktrees under their repo.
   sp=$(herdr-app ls 2>/dev/null | jq -r --arg n "$title" '.spaces[]|select(.name==$n)|.id' | head -1)
   if [[ -n "$sp" ]]; then
     herdr-app "do" space.select "$(jq -nc --arg id "$sp" '{id:$id}')" >/dev/null
-    echo "Ya estaba abierto: $title" >&2
+    echo "Already open: $title" >&2
   else
-    [[ -n "$agent" && -n "$prompt" ]] && prompt="$prompt Al terminar, avisa a la sesión de origen con: hc send $HC_TERMINAL_ID 'TERMINADO $title: <resumen corto>' SOLO si necesita algo (decisión, bloqueo, PR abierta, resultado del que dependa otro paso); si no, no avisas. Actualiza tú artifact/Jira/Confluence si hace falta. Usa el mínimo de agentes, uno por rol aunque toques varios repos."
-    # El space lo lanza la app (bash -lc, no interactivo): no hereda el export de arriba, así que la cuenta va en el propio comando
+    [[ -n "$agent" && -n "$prompt" ]] && prompt="$prompt When you finish, notify the source session with: hc send $HC_TERMINAL_ID 'DONE $title: <short summary>' ONLY if something is needed (a decision, a blocker, an open PR, a result another step depends on); otherwise do not notify. Update the artifact/Jira/Confluence yourself if needed. Use as few agents as possible, one per role even if you touch several repos."
+    # The app launches the space (bash -lc, non-interactive): it doesn't inherit the export above, so the account goes in the command itself
     envp=""
     [[ $personal == 1 ]] && envp="env CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR GH_CONFIG_DIR=$GH_CONFIG_DIR GIT_CONFIG_GLOBAL=$GIT_CONFIG_GLOBAL "
     cmd="${agent:+$envp$agent${prompt:+ $(printf '%q' "$prompt")}; }exec bash"
@@ -161,10 +161,10 @@ elif [[ -n "${HERDR_ENV:-}" ]] && command -v herdr >/dev/null; then
   pane=$(jq -r '.result.root_pane.pane_id // .result.workspace.active_tab_id // empty' <<<"$out")
   [[ "$pane" == *:t* ]] && pane=$(herdr pane list | jq -r --arg t "$pane" '.result.panes[]|select(.tab_id==$t)|.pane_id' | head -1)
   if [[ "$(jq -r '.result.already_open // false' <<<"$out")" == true ]]; then
-    echo "Ya estaba abierto: $title" >&2
+    echo "Already open: $title" >&2
   elif [[ -n "$agent" && -n "$pane" ]]; then
     kind=${agent%-agent}
-    # Claude tarda en arrancar con hooks y MCPs: margen amplio, y si ya está vivo no se reenvía nada
+    # Claude is slow to start with hooks and MCPs: wide margin, and if it is already alive nothing is resent
     pa=(); [[ -n "$prompt" ]] && pa=(-- "$prompt")
     herdr agent start "$kind" --kind "$kind" --pane "$pane" --timeout 120000 ${pa[@]+"${pa[@]}"} >/dev/null 2>&1 \
       || herdr pane get "$pane" | jq -e '.result.pane.agent' >/dev/null \

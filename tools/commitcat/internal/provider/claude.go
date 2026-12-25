@@ -11,16 +11,16 @@ import (
 )
 
 const (
-	// DefaultClaudeURL es la URL base de la API de Anthropic.
+	// DefaultClaudeURL is the base URL of the Anthropic API.
 	DefaultClaudeURL = "https://api.anthropic.com"
-	// DefaultClaudeModel es el modelo por defecto.
+	// DefaultClaudeModel is the default model.
 	DefaultClaudeModel = "claude-haiku-5-5"
 )
 
-// ErrNoAPIKey se devuelve si se pide Claude sin clave.
-var ErrNoAPIKey = errors.New("falta ANTHROPIC_API_KEY para usar el proveedor claude")
+// ErrNoAPIKey is returned if Claude is requested without a key.
+var ErrNoAPIKey = errors.New("ANTHROPIC_API_KEY is missing to use the claude provider")
 
-// Claude usa la API de Anthropic (opcional, requiere API key).
+// Claude uses the Anthropic API (optional, requires an API key).
 type Claude struct {
 	APIKey  string
 	BaseURL string
@@ -28,7 +28,7 @@ type Claude struct {
 	Client  *http.Client
 }
 
-// Generate implementa Provider.
+// Generate implements Provider.
 func (c *Claude) Generate(ctx context.Context, system, diff string) (string, error) {
 	if c.APIKey == "" {
 		return "", ErrNoAPIKey
@@ -67,7 +67,7 @@ func (c *Claude) Generate(ctx context.Context, system, diff string) (string, err
 		} `json:"content"`
 	}
 	if err := json.Unmarshal(body, &out); err != nil {
-		return "", fmt.Errorf("claude: respuesta inválida: %w", err)
+		return "", fmt.Errorf("claude: invalid response: %w", err)
 	}
 	var sb strings.Builder
 	for _, b := range out.Content {
@@ -76,7 +76,7 @@ func (c *Claude) Generate(ctx context.Context, system, diff string) (string, err
 		}
 	}
 	if strings.TrimSpace(sb.String()) == "" {
-		return "", fmt.Errorf("claude: respuesta vacía")
+		return "", fmt.Errorf("claude: empty response")
 	}
 	return sb.String(), nil
 }

@@ -5,37 +5,37 @@ description: Use when writing or reviewing database, auth or client code in a pr
 
 # Supabase (supabase-js v2)
 
-## Claves
-- `sb_publishable_...` (antes `anon`, JWT): pública, va en el cliente.
-- `sb_secret_...` (antes `service_role`, JWT): se salta RLS. Solo servidor (Edge Function, Worker, backend). Nunca en el bundle, `VITE_*`/`NEXT_PUBLIC_*`, ni en el repo.
-- Si el proyecto aún usa `anon`/`service_role`, mismas reglas; no migres las claves sin que lo pidan.
-- Un cliente con la secret key ignora RLS: si una petición lleva el token de un usuario, RLS sí se aplica.
+## Keys
+- `sb_publishable_...` (formerly `anon`, JWT): public, goes in the client.
+- `sb_secret_...` (formerly `service_role`, JWT): bypasses RLS. Server only (Edge Function, Worker, backend). Never in the bundle, `VITE_*`/`NEXT_PUBLIC_*`, or in the repo.
+- If the project still uses `anon`/`service_role`, same rules; don't migrate the keys unless asked.
+- A client with the secret key ignores RLS: if a request carries a user's token, RLS does apply.
 
 ## RLS
-- Actívalo en toda tabla de un esquema expuesto. Sin RLS, cualquier rol con grant lee y escribe.
-- Las políticas no quitan grants: revoca a `anon`/`authenticated` lo que no haga falta.
-- Una política por operación, siempre con `to authenticated` (o el rol que toque). Un `update` necesita también política de `select`.
-- `auth.uid()` es `null` sin sesión: comprueba también `is not null`.
-- Indexa las columnas que filtran las políticas.
-- Vistas: `with (security_invoker = true)` (Postgres 15+), o se saltan RLS.
+- Enable it on every table in an exposed schema. Without RLS, any role with a grant reads and writes.
+- Policies don't remove grants: revoke from `anon`/`authenticated` whatever isn't needed.
+- One policy per operation, always with `to authenticated` (or the relevant role). An `update` also needs a `select` policy.
+- `auth.uid()` is `null` without a session: also check `is not null`.
+- Index the columns the policies filter on.
+- Views: `with (security_invoker = true)` (Postgres 15+), or they bypass RLS.
 
 ```sql
-alter table public.prendas enable row level security;
+alter table public.garments enable row level security;
 
-create policy "prendas_select_propias" on public.prendas
+create policy "garments_select_own" on public.garments
   for select to authenticated
   using ((select auth.uid()) = user_id);
 
-create policy "prendas_insert_propias" on public.prendas
+create policy "garments_insert_own" on public.garments
   for insert to authenticated
   with check ((select auth.uid()) = user_id);
 ```
 
-## Migraciones y tipos
-- `supabase migration new <nombre>` crea `supabase/migrations/<timestamp>_<nombre>.sql`. Cada cambio, un fichero nuevo.
-- Nunca edites una migración aplicada: crea otra que corrija.
-- Local: `supabase db reset` reconstruye desde las migraciones y `seed.sql`. Remoto: `supabase db push`.
-- Tipos: `supabase gen types typescript --local > database.types.ts` (o `--project-id <ref>`). No los escribas a mano.
+## Migrations and types
+- `supabase migration new <name>` creates `supabase/migrations/<timestamp>_<name>.sql`. Each change, a new file.
+- Never edit an applied migration: create another one that fixes it.
+- Local: `supabase db reset` rebuilds from the migrations and `seed.sql`. Remote: `supabase db push`.
+- Types: `supabase gen types typescript --local > database.types.ts` (or `--project-id <ref>`). Don't write them by hand.
 
 ```ts
 import { createClient } from '@supabase/supabase-js'
@@ -43,32 +43,32 @@ import type { Database } from './database.types'
 const supabase = createClient<Database>(url, publishableKey)
 ```
 
-## Auth con enlace mágico
+## Magic link auth
 ```ts
 const { error } = await supabase.auth.signInWithOtp({
   email,
-  options: { emailRedirectTo: 'https://miapp.com/', shouldCreateUser: false },
+  options: { emailRedirectTo: 'https://myapp.com/', shouldCreateUser: false },
 })
 ```
-- `signInWithOtp` manda enlace mágico por defecto. Caduca en 1 h y se pide como mucho 1 vez por minuto.
-- `emailRedirectTo` debe estar en la lista de redirect URLs del proyecto (Site URL + adicionales).
-- Con PKCE, la plantilla del email apunta a un endpoint que llama a `verifyOtp` con `token_hash` y `type: 'email'`.
+- `signInWithOtp` sends a magic link by default. It expires in 1 h and can be requested at most once a minute.
+- `emailRedirectTo` must be in the project's redirect URL list (Site URL + additional ones).
+- With PKCE, the email template points to an endpoint that calls `verifyOtp` with `token_hash` and `type: 'email'`.
 
-## Errores típicos de LLM
-- Usar `data` sin mirar `error`: supabase-js no lanza, devuelve `{ data, error }`.
-- Crear tabla sin RLS "para probar" y dejarla así.
-- Usar la secret key en el cliente porque "así funciona".
-- Escribir políticas con `auth.uid()` sin `select` (más lento: se evalúa por fila).
-- Editar una migración vieja en vez de crear una nueva.
-- Inventar tipos a mano en vez de regenerarlos.
+## Typical LLM mistakes
+- Using `data` without looking at `error`: supabase-js doesn't throw, it returns `{ data, error }`.
+- Creating a table without RLS "to try it out" and leaving it that way.
+- Using the secret key in the client because "it works that way".
+- Writing policies with `auth.uid()` without `select` (slower: evaluated per row).
+- Editing an old migration instead of creating a new one.
+- Making up types by hand instead of regenerating them.
 
-## Verificar
-- `supabase db lint --local` (usa `--fail-on error` en CI).
-- Advisors de seguridad del panel, si el proyecto está enlazado.
-- Tests pgTAP con `supabase test db`: caso permitido y denegado por operación y rol.
-- Comprueba con un usuario normal que no ve filas de otro.
+## Verify
+- `supabase db lint --local` (use `--fail-on error` in CI).
+- Security advisors in the dashboard, if the project is linked.
+- pgTAP tests with `supabase test db`: an allowed and a denied case per operation and role.
+- Check with a normal user that they don't see someone else's rows.
 
-## Fuentes
+## Sources
 - https://supabase.com/docs/guides/api/api-keys
 - https://supabase.com/docs/guides/database/postgres/row-level-security
 - https://supabase.com/docs/guides/local-development/overview

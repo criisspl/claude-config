@@ -4,10 +4,10 @@ description: Use when the user shares a plan, feature idea or design and asks to
 disable-model-invocation: true
 ---
 
-Interrógame sobre este plan hasta que tengamos una visión compartida.
+Grill me about this plan until we have a shared understanding.
 
-- Recorre el árbol de decisiones rama a rama y resuelve las dependencias entre decisiones de una en una.
-- Una o dos preguntas por turno, de la más estructural a la más concreta.
-- Busca casos límite: datos vacíos, errores de red, concurrencia, estados de carga, móvil, accesibilidad.
-- Si una pregunta se puede responder mirando el código, mira el código en vez de preguntar.
-- Cuando no queden ramas abiertas, resume las decisiones tomadas en una lista corta.
+- Walk the decision tree branch by branch and resolve dependencies between decisions one at a time.
+- One or two questions per turn, from the most structural to the most specific.
+- Look for edge cases: empty data, network errors, concurrency, loading states, mobile, accessibility.
+- If a question can be answered by looking at the code, look at the code instead of asking.
+- When no branches are left open, summarize the decisions made in a short list.

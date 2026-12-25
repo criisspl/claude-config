@@ -3,61 +3,61 @@ name: indexeddb
 description: Use when writing or reviewing client-side storage code in a project that uses IndexedDB (Dexie, idb or the native API).
 ---
 
-# IndexedDB (Dexie 4, idb o API nativa)
+# IndexedDB (Dexie 4, idb or native API)
 
-## Esquema y versiones
-- Cada cambio de esquema es una versión nueva. Una versión con `upgrade` que haya llegado a usuarios no se toca.
-- En Dexie 3+ solo hace falta conservar las versiones con `upgrade` mientras haya usuarios en versiones anteriores.
-- Dexie solo declara índices en `stores()`; no hace falta listar todos los campos.
+## Schema and versions
+- Each schema change is a new version. A version with `upgrade` that has reached users is not touched.
+- In Dexie 3+ you only need to keep the versions with `upgrade` while there are users on earlier versions.
+- Dexie only declares indexes in `stores()`; there's no need to list every field.
 
 ```ts
-db.version(1).stores({ prendas: '++id, categoria' })
+db.version(1).stores({ garments: '++id, category' })
 db.version(2)
-  .stores({ prendas: '++id, categoria, color' })
+  .stores({ garments: '++id, category, color' })
   .upgrade((tx) =>
-    tx.table('prendas').toCollection().modify((p) => { p.color ??= 'sin-definir' }),
+    tx.table('garments').toCollection().modify((p) => { p.color ??= 'unset' }),
   )
 ```
-- Con API nativa o `idb`: `openDB(nombre, version, { upgrade(db, oldVersion) { ... } })`, migrando por `oldVersion`.
-- Cambiar el formato de lo guardado sin migración rompe los datos de quien ya usa la app.
+- With the native API or `idb`: `openDB(name, version, { upgrade(db, oldVersion) { ... } })`, migrating by `oldVersion`.
+- Changing the format of stored data without a migration breaks the data of people already using the app.
 
-## Transacciones
-- Se auto-confirman cuando no quedan peticiones pendientes. Un `await` de algo ajeno a IndexedDB (`fetch`, `setTimeout`, WebCrypto) las cierra y la siguiente escritura falla (`TransactionInactiveError`).
-- Haz lo asíncrono antes y abre la transacción después. Si no hay más remedio, `Dexie.waitFor()`.
-- Agrupa lecturas y escrituras relacionadas en una sola transacción (`db.transaction('rw', db.prendas, async () => { ... })`).
+## Transactions
+- They auto-commit when no requests are pending. An `await` of something unrelated to IndexedDB (`fetch`, `setTimeout`, WebCrypto) closes them and the next write fails (`TransactionInactiveError`).
+- Do the async work before and open the transaction afterwards. If there is no other way, `Dexie.waitFor()`.
+- Group related reads and writes in a single transaction (`db.transaction('rw', db.garments, async () => { ... })`).
 
-## Persistencia y Safari
-- Safari borra el almacenamiento escribible por scripts (IndexedDB incluido) tras 7 días de uso de Safari sin interacción con el sitio. Las web apps añadidas a la pantalla de inicio llevan su propio recuento y no se espera que se borren.
-- `navigator.storage.persist()` pide almacenamiento persistente; el navegador puede decir que no (`false`) y no hay garantía. Solo en HTTPS, no en workers.
-- Por eso: pídelo y ofrece exportar/importar una copia de seguridad (y avisa al usuario). No lo vendas como fiable.
-- Captura los errores de apertura/escritura (cuota llena, modo privado, conexión cerrada) y enséñalos.
+## Persistence and Safari
+- Safari deletes script-writable storage (IndexedDB included) after 7 days of Safari use without interaction with the site. Web apps added to the home screen have their own count and aren't expected to be deleted.
+- `navigator.storage.persist()` asks for persistent storage; the browser may say no (`false`) and there's no guarantee. HTTPS only, not in workers.
+- So: request it and offer export/import of a backup (and tell the user). Don't sell it as reliable.
+- Catch open/write errors (quota full, private mode, closed connection) and show them.
 
 ```ts
-const persistente = await navigator.storage?.persist?.()
+const persistent = await navigator.storage?.persist?.()
 ```
 
-## UI reactiva (Dexie)
-- `liveQuery(() => db.prendas.toArray())` devuelve un observable que se reejecuta cuando cambian los datos, incluso desde otra pestaña.
-- Svelte: es un store válido (`$prendas`). React: `useLiveQuery` de `dexie-react-hooks` (empieza en `undefined`).
-- Dentro del querier no hagas llamadas asíncronas ajenas a Dexie sin `Dexie.waitFor()`.
+## Reactive UI (Dexie)
+- `liveQuery(() => db.garments.toArray())` returns an observable that reruns when the data changes, even from another tab.
+- Svelte: it is a valid store (`$garments`). React: `useLiveQuery` from `dexie-react-hooks` (starts as `undefined`).
+- Inside the querier don't make async calls unrelated to Dexie without `Dexie.waitFor()`.
 
 ## Tests
-- `fake-indexeddb`: `import 'fake-indexeddb/auto'` (o pasar `IDBFactory` a Dexie). Base nueva por test para no arrastrar datos.
-- Prueba la migración: crea la base en la versión anterior, mete datos, ábrela con la nueva y comprueba el resultado.
+- `fake-indexeddb`: `import 'fake-indexeddb/auto'` (or pass `IDBFactory` to Dexie). New database per test so data isn't carried over.
+- Test the migration: create the database at the previous version, insert data, open it with the new one and check the result.
 
-## Errores típicos de LLM
-- Editar `version(1)` en vez de añadir `version(2)`.
-- `await fetch()` dentro de una transacción.
-- Dar por hecho que los datos son permanentes.
-- Guardar datos sensibles sin pensar en cifrado ni en la copia en la nube.
-- Dejar abierta una suscripción de `liveQuery` sin cancelar (en JS plano, `unsubscribe()`).
+## Typical LLM mistakes
+- Editing `version(1)` instead of adding `version(2)`.
+- `await fetch()` inside a transaction.
+- Assuming the data is permanent.
+- Storing sensitive data without thinking about encryption or cloud backup.
+- Leaving a `liveQuery` subscription open without cancelling (in plain JS, `unsubscribe()`).
 
-## Verificar
-- Tests con `fake-indexeddb` (incluida la migración).
-- Abrir la app en local con datos de una versión anterior y comprobar que migran.
-- Probar a mano en Safari si el flujo depende de persistencia.
+## Verify
+- Tests with `fake-indexeddb` (including the migration).
+- Open the app locally with data from a previous version and check it migrates.
+- Test by hand in Safari if the flow depends on persistence.
 
-## Fuentes
+## Sources
 - https://dexie.org/docs/Version/Version.upgrade()
 - https://dexie.org/docs/Tutorial/Design
 - https://dexie.org/docs/liveQuery()

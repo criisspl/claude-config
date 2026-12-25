@@ -1,4 +1,4 @@
-"""CLI de pixelalt."""
+"""pixelalt CLI."""
 
 from __future__ import annotations
 
@@ -9,83 +9,89 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from pixelalt.auditoria import MENSAJES, Hallazgo, auditar
-from pixelalt.proveedores import ErrorProveedor, ProveedorVision, crear_proveedor
-from pixelalt.scraper import Imagen, descargar_html, descargar_imagen, extraer_imagenes
+from pixelalt.audit import MESSAGES, Finding, audit
+from pixelalt.providers import ProviderError, VisionProvider, create_provider
+from pixelalt.scraper import Image, download_html, download_image, extract_images
 
-app = typer.Typer(help="Genera texto alt y audita la accesibilidad de las imágenes de una web.")
-consola = Console()
+app = typer.Typer(help="Generates alt text and audits the accessibility of a website's images.")
+console = Console()
 
-ProveedorOpt = Annotated[
-    str, typer.Option("--proveedor", "-p", help="ollama, claude, falso o auto.")
+ProviderOpt = Annotated[
+    str, typer.Option("--provider", "--proveedor", "-p", help="ollama, claude, fake or auto.")
 ]
-ModeloOpt = Annotated[str | None, typer.Option("--modelo", "-m", help="Modelo de visión.")]
+ModelOpt = Annotated[str | None, typer.Option("--model", "--modelo", "-m", help="Vision model.")]
 
 
-def crear_cliente() -> httpx.Client:
+def create_client() -> httpx.Client:
     return httpx.Client(timeout=30, headers={"User-Agent": "pixelalt/0.1"})
 
 
-def _obtener_imagenes(url: str, cliente: httpx.Client) -> list[Imagen]:
+def _get_images(url: str, client: httpx.Client) -> list[Image]:
     try:
-        html = descargar_html(url, cliente)
+        html = download_html(url, client)
     except httpx.HTTPError as e:
-        consola.print(f"[red]No se pudo descargar {url}: {e}[/red]")
+        console.print(f"[red]Could not download {url}: {e}[/red]")
         raise typer.Exit(2) from e
-    return extraer_imagenes(html, url)
+    return extract_images(html, url)
 
 
-def _describir(imagen: Imagen, proveedor: ProveedorVision, cliente: httpx.Client) -> str | None:
+def _describe(image: Image, provider: VisionProvider, client: httpx.Client) -> str | None:
     try:
-        datos, tipo = descargar_imagen(imagen.url, cliente)
-        return proveedor.describir(datos, tipo)
-    except (httpx.HTTPError, ErrorProveedor) as e:
-        consola.print(f"[yellow]Sin descripción para {imagen.url}: {e}[/yellow]")
+        data, mime_type = download_image(image.url, client)
+        return provider.describe(data, mime_type, image.language)
+    except (httpx.HTTPError, ProviderError) as e:
+        console.print(f"[yellow]No description for {image.url}: {e}[/yellow]")
         return None
 
 
-def _proveedor(nombre: str, modelo: str | None) -> ProveedorVision:
+def _provider(name: str, model: str | None) -> VisionProvider:
     try:
-        return crear_proveedor(nombre, modelo)
-    except ErrorProveedor as e:
-        consola.print(f"[red]{e}[/red]")
+        return create_provider(name, model)
+    except ProviderError as e:
+        console.print(f"[red]{e}[/red]")
         raise typer.Exit(2) from e
 
 
 @app.command()
-def generar(url: str, proveedor: ProveedorOpt = "auto", modelo: ModeloOpt = None) -> None:
-    """Genera un texto alt para cada imagen de la URL."""
-    prov = _proveedor(proveedor, modelo)
-    with crear_cliente() as cliente:
-        imagenes = _obtener_imagenes(url, cliente)
-        tabla = Table("Imagen", "Alt sugerido")
-        for imagen in imagenes:
-            tabla.add_row(imagen.url, _describir(imagen, prov, cliente) or "—")
-    consola.print(tabla)
+def generate(url: str, provider: ProviderOpt = "auto", model: ModelOpt = None) -> None:
+    """Generates alt text for each image on the URL."""
+    prov = _provider(provider, model)
+    with create_client() as client:
+        images = _get_images(url, client)
+        table = Table("Image", "Suggested alt")
+        for image in images:
+            table.add_row(image.url, _describe(image, prov, client) or "—")
+    console.print(table)
 
 
-@app.command("auditar")
-def auditar_cmd(
+@app.command("audit")
+def audit_cmd(
     url: str,
-    sugerir: Annotated[
-        bool, typer.Option("--sugerir", help="Sugiere alt para las imágenes con problemas.")
+    suggest: Annotated[
+        bool,
+        typer.Option("--suggest", "--sugerir", help="Suggest alt for the images with problems."),
     ] = False,
-    proveedor: ProveedorOpt = "auto",
-    modelo: ModeloOpt = None,
+    provider: ProviderOpt = "auto",
+    model: ModelOpt = None,
 ) -> None:
-    """Audita las imágenes de la URL. Sale con código 1 si hay problemas."""
-    prov = _proveedor(proveedor, modelo) if sugerir else None
-    with crear_cliente() as cliente:
-        imagenes = _obtener_imagenes(url, cliente)
-        hallazgos: list[Hallazgo] = auditar(imagenes)
-        tabla = Table("Problema", "Imagen", "Alt sugerido")
-        for h in hallazgos:
-            sugerido = _describir(h.imagen, prov, cliente) if prov else None
-            tabla.add_row(MENSAJES[h.tipo], h.imagen.url, sugerido or "")
-    consola.print(f"{len(imagenes)} imágenes, {len(hallazgos)} con problemas.")
-    if hallazgos:
-        consola.print(tabla)
+    """Audits the images on the URL. Exits with code 1 if there are problems."""
+    prov = _provider(provider, model) if suggest else None
+    with create_client() as client:
+        images = _get_images(url, client)
+        findings: list[Finding] = audit(images)
+        table = Table("Problem", "Image", "Suggested alt")
+        for h in findings:
+            suggested = _describe(h.image, prov, client) if prov else None
+            table.add_row(MESSAGES[h.type], h.image.url, suggested or "")
+    console.print(f"{len(images)} images, {len(findings)} with problems.")
+    if findings:
+        console.print(table)
         raise typer.Exit(1)
+
+
+# 0.1 command names, still accepted.
+app.command("generar", hidden=True)(generate)
+app.command("auditar", hidden=True)(audit_cmd)
 
 
 if __name__ == "__main__":

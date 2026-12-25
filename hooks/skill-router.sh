@@ -9,15 +9,15 @@ prompt=$(jq -r '.prompt // .userPrompt // empty' 2>/dev/null)
 # Columns, tab-separated: regex (verb + object, case-insensitive)  skill  agent  auto|manual. Skill "-" = agent only.
 table() {
   cat <<'TSV'
-(refina|refinar|refine)\b.*([a-z]+-[0-9]+|ticket|historia|issue)	refine	planificador	manual
-(descompon|descompón|descomponer|decompose|divide|dividir)\b.*([a-z]+-[0-9]+|epica|épica|ticket|historia)	decompose	planificador	manual
-(planifica|prepara|haz)\b.*delivery	delivery	planificador	manual
-(planifica|planificar|diseña)\b.*(feature|cambio|tarea|implementacion|implementación|[a-z]+-[0-9]+)	plan	planificador	auto
-(implementa|implementar|desarrolla|programa)\b.*(feature|cambio|plan|componente|endpoint|[a-z]+-[0-9]+)	implement	implementador	auto
-(audita|auditar|audit)\b.*(pr|rama|cambio|diff|[a-z]+-[0-9]+)	audit	revisor-pr	auto
-(haz qa|qa de|prueba|testea|valida)\b.*(pr|rama|pantalla|flujo|[a-z]+-[0-9]+)	qa	revisor-pr	auto
-(compara|revisa|implementa)\b.*(figma|diseño|mockup)	civitatis-ds	visual	auto
-(actualiza|mueve|resume|resumen)\b.*(ticket|jira|issue|hilo|[a-z]+-[0-9]+)	-	mecanico	auto
+\b(refina|refinar|refine)\b.*\b([a-z]+-[0-9]+|ticket|historia|story|issue)	refine	planner	manual
+\b(descompon|descompón|descomponer|decompose|divide|dividir|break down|split)\b.*(\b([a-z]+-[0-9]+|epic|epica|ticket|historia|story)|épica)	decompose	planner	manual
+(planifica|prepara|haz|(^|[,.;:] *|\bplease |\bto |\byou |\blet'?s )(plan|prepare|make))\b.*delivery	delivery	planner	manual
+(planifica|planificar|diseña|(^|[,.;:] *|\bplease |\bto |\byou |\blet'?s )(plan|design))\b.*(feature|cambio|change|tarea|task|implementacion|implementación|implementation|[a-z]+-[0-9]+)	plan	planner	auto
+(\b(implementa|implementar|implement|desarrolla|develop|programa)|(^|[,.;:] *|\bplease |\bto |\byou |\blet'?s )build)\b.*\b(feature|cambio|change|plan\b|componente|component|endpoint|[a-z]+-[0-9]+)	implement	implementer	auto
+\b(audita|auditar|audit)\b.*\b(pr\b|rama|branch|cambio|change|diff|[a-z]+-[0-9]+)	audit	pr-reviewer	auto
+(\b(haz qa|qa de|qa (of|on|for)|do qa|prueba|testea|valida|validate)|(^|[,.;:] *|\bplease |\bto |\byou |\blet'?s )test)\b.*\b(pr\b|rama|branch|pantalla|screen|flujo|flow|[a-z]+-[0-9]+)	qa	pr-reviewer	auto
+\b((compara|compare|revisa|review|implementa|implement)\b.*\b(figma|diseño|mockup)|(compare|implement)\b.*\bdesign\b)	civitatis-ds	visual	auto
+\b(actualiza|update|mueve|move|resume|resumen|summarize|summarise|summary)\b.*\b(ticket|jira|issue|hilo|thread|[a-z]+-[0-9]+)	-	mechanic	auto
 TSV
 }
 
@@ -25,11 +25,11 @@ n=0
 while IFS=$'\t' read -r re skill agent mode && ((n < 2)); do
   grep -Eiq -- "$re" <<<"$prompt" || continue
   if [[ $skill == - ]]; then
-    echo "Oficina: rol -> agente $agent"
+    echo "Office: role -> agent $agent"
   elif [[ $mode == manual ]]; then
-    echo "Oficina: propón la skill /$skill a la usuaria, no la ejecutes; rol -> agente $agent"
+    echo "Office: suggest the /$skill skill to the user, don't run it; role -> agent $agent"
   else
-    echo "Oficina: usa skill $skill, rol -> agente $agent"
+    echo "Office: use skill $skill, role -> agent $agent"
   fi
   n=$((n + 1))
 done < <(table)

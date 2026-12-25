@@ -1,6 +1,6 @@
-- Toda tabla de un esquema expuesto (`public`) lleva RLS activado (`alter table ... enable row level security`) y políticas por operación con `to authenticated`; en ellas usa `(select auth.uid())`, nunca `auth.uid()` a pelo. Las vistas llevan `security_invoker = true`.
-- La clave publishable (`sb_publishable_...`, antes `anon`) es pública. La secret (`sb_secret_...`, antes `service_role`) se salta RLS y nunca va al cliente, al bundle ni al repo.
-- Cambios de esquema: `supabase migration new <nombre>` y SQL nuevo; nunca edites una migración ya aplicada.
-- Tipos con `supabase gen types typescript` (no a mano) y `createClient<Database>(...)`; regenéralos tras cada migración.
-- Comprueba `error` en cada llamada: `const { data, error } = await ...`; no uses `data` sin mirarlo.
-- Tras tocar esquema o políticas, pasa `supabase db lint` y los advisors de seguridad si el proyecto los tiene.
+- Every table in an exposed schema (`public`) has RLS enabled (`alter table ... enable row level security`) and per-operation policies with `to authenticated`; in them use `(select auth.uid())`, never a bare `auth.uid()`. Views have `security_invoker = true`.
+- The publishable key (`sb_publishable_...`, formerly `anon`) is public. The secret one (`sb_secret_...`, formerly `service_role`) bypasses RLS and never goes to the client, the bundle or the repo.
+- Schema changes: `supabase migration new <name>` and new SQL; never edit an already applied migration.
+- Types with `supabase gen types typescript` (not by hand) and `createClient<Database>(...)`; regenerate them after each migration.
+- Check `error` on every call: `const { data, error } = await ...`; don't use `data` without looking at it.
+- After touching schema or policies, run `supabase db lint` and the security advisors if the project has them.

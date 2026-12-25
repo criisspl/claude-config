@@ -1,70 +1,70 @@
 # commitcat 🐱
 
-CLI en Go que lee `git diff --staged` y propone un mensaje en formato [Conventional Commits](https://www.conventionalcommits.org/es/).
+Go CLI that reads `git diff --staged` and proposes a message in the [Conventional Commits](https://www.conventionalcommits.org/en/) format.
 
-Dos proveedores:
+Two providers:
 
-- **Ollama** (por defecto): modelo en local, sin enviar código fuera de tu máquina.
-- **Claude** (opcional): API de Anthropic, solo si defines `ANTHROPIC_API_KEY`.
+- **Ollama** (default): a local model, without sending code outside your machine.
+- **Claude** (optional): Anthropic API, only if you set `ANTHROPIC_API_KEY`.
 
-## Instalación
+## Installation
 
-Con Go:
+With Go:
 
 ```sh
 go install github.com/criisspl/claude-config/tools/commitcat@latest
 ```
 
-Desde el código fuente:
+From source:
 
 ```sh
 git clone https://github.com/criisspl/claude-config && cd claude-config/tools/commitcat
 go build -o commitcat .
 ```
 
-## Uso
+## Usage
 
 ```sh
 git add .
-commitcat                 # imprime el mensaje propuesto
-commitcat --commit        # además crea el commit
-commitcat -m qwen2.5-coder   # otro modelo de Ollama
+commitcat                 # prints the proposed message
+commitcat --commit        # also creates the commit
+commitcat -m qwen2.5-coder   # another Ollama model
 ```
 
-Con Claude:
+With Claude:
 
 ```sh
 export ANTHROPIC_API_KEY=...
 commitcat --provider claude
 ```
 
-> Con `--provider claude` el diff staged se envía a la API de Anthropic.
+> With `--provider claude` the staged diff is sent to the Anthropic API.
 
 ### Flags
 
-| Flag | Descripción | Por defecto |
+| Flag | Description | Default |
 |---|---|---|
-| `-p, --provider` | `ollama` o `claude` | `ollama` |
-| `-m, --model` | modelo | `llama3.2` (Ollama) / `claude-haiku-5-5` (Claude) |
-| `--ollama-url` | URL del servidor Ollama | `http://localhost:11434` |
-| `-c, --commit` | crear el commit | `false` |
-| `--dir` | directorio del repo | actual |
+| `-p, --provider` | `ollama` or `claude` | `ollama` |
+| `-m, --model` | model | `llama3.2` (Ollama) / `claude-haiku-5-5` (Claude) |
+| `--ollama-url` | Ollama server URL | `http://localhost:11434` |
+| `-c, --commit` | create the commit | `false` |
+| `--dir` | repo directory | current |
 
-Variables: `ANTHROPIC_API_KEY` (clave), `ANTHROPIC_BASE_URL` (opcional, para proxies).
+Variables: `ANTHROPIC_API_KEY` (key), `ANTHROPIC_BASE_URL` (optional, for proxies).
 
-Antes de usar Ollama: instálalo, arranca `ollama serve` y descarga el modelo (`ollama pull llama3.2`).
+Before using Ollama: install it, start `ollama serve` and download the model (`ollama pull llama3.2`).
 
-## Desarrollo
+## Development
 
 ```sh
 go vet ./...
-go test ./...   # usa un proveedor falso: no necesita red ni Ollama
+go test ./...   # uses a fake provider: no network or Ollama needed
 ```
 
-Arquitectura: la interfaz `Provider` (`internal/provider`) tiene las implementaciones `Ollama` y `Claude`; `internal/message` construye el prompt y valida el formato; `internal/git` envuelve git.
+Architecture: the `Provider` interface (`internal/provider`) has the `Ollama` and `Claude` implementations; `internal/message` builds the prompt and validates the format; `internal/git` wraps git.
 
-Ramas `feature/<nombre>`, Conventional Commits y una PR por cambio. Releases con [goreleaser](https://goreleaser.com) al subir un tag `v*`.
+`feature/<name>` branches, Conventional Commits and one PR per change. Releases with [goreleaser](https://goreleaser.com) when a `v*` tag is pushed.
 
-## Licencia
+## License
 
-Pendiente de definir.
+To be decided.

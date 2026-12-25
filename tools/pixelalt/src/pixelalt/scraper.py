@@ -1,7 +1,8 @@
-"""Descarga de páginas e imágenes y extracción de etiquetas <img>."""
+"""Page and image download and extraction of <img> tags."""
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from urllib.parse import urljoin
 
@@ -10,47 +11,61 @@ from bs4 import BeautifulSoup
 
 
 @dataclass(frozen=True)
-class Imagen:
-    """Imagen encontrada en una página."""
+class Image:
+    """Image found on a page."""
 
     url: str
-    alt: str | None  # None = atributo ausente
-    decorativa: bool = False  # role=presentation/none o aria-hidden
+    alt: str | None  # None = attribute missing
+    decorative: bool = False  # role=presentation/none or aria-hidden
+    language: str = "en"  # from <html lang>
 
 
-def descargar_html(url: str, cliente: httpx.Client) -> str:
-    respuesta = cliente.get(url, follow_redirects=True)
-    respuesta.raise_for_status()
-    return respuesta.text
+def download_html(url: str, client: httpx.Client) -> str:
+    response = client.get(url, follow_redirects=True)
+    response.raise_for_status()
+    return response.text
 
 
-def extraer_imagenes(html: str, url_base: str) -> list[Imagen]:
-    """Devuelve las imágenes únicas del HTML con URL absoluta."""
-    sopa = BeautifulSoup(html, "html.parser")
-    vistas: set[str] = set()
-    imagenes: list[Imagen] = []
-    for etiqueta in sopa.find_all("img"):
-        src = etiqueta.get("src")
+def page_language(soup: BeautifulSoup) -> str:
+    """`<html lang>` of the page; English if it is missing or is not a language tag."""
+    root = soup.find("html")
+    lang = str(root.get("lang", "")).strip() if root else ""
+    return lang if re.fullmatch(r"[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*", lang) else "en"
+
+
+def extract_images(html: str, base_url: str) -> list[Image]:
+    """Returns the unique images in the HTML with an absolute URL."""
+    soup = BeautifulSoup(html, "html.parser")
+    language = page_language(soup)
+    seen: set[str] = set()
+    images: list[Image] = []
+    for tag in soup.find_all("img"):
+        src = tag.get("src")
         if not src or str(src).startswith("data:"):
             continue
-        url = urljoin(url_base, str(src))
-        if url in vistas:
+        url = urljoin(base_url, str(src))
+        if url in seen:
             continue
-        vistas.add(url)
-        alt = etiqueta.get("alt")
-        decorativa = (
-            str(etiqueta.get("role", "")).lower() in {"presentation", "none"}
-            or str(etiqueta.get("aria-hidden", "")).lower() == "true"
+        seen.add(url)
+        alt = tag.get("alt")
+        decorative = (
+            str(tag.get("role", "")).lower() in {"presentation", "none"}
+            or str(tag.get("aria-hidden", "")).lower() == "true"
         )
-        imagenes.append(
-            Imagen(url=url, alt=None if alt is None else str(alt), decorativa=decorativa)
+        images.append(
+            Image(
+                url=url,
+                alt=None if alt is None else str(alt),
+                decorative=decorative,
+                language=language,
+            )
         )
-    return imagenes
+    return images
 
 
-def descargar_imagen(url: str, cliente: httpx.Client) -> tuple[bytes, str]:
-    """Descarga una imagen y devuelve (bytes, tipo MIME)."""
-    respuesta = cliente.get(url, follow_redirects=True)
-    respuesta.raise_for_status()
-    tipo = respuesta.headers.get("content-type", "image/jpeg").split(";")[0].strip()
-    return respuesta.content, tipo
+def download_image(url: str, client: httpx.Client) -> tuple[bytes, str]:
+    """Downloads an image and returns (bytes, MIME type)."""
+    response = client.get(url, follow_redirects=True)
+    response.raise_for_status()
+    type = response.headers.get("content-type", "image/jpeg").split(";")[0].strip()
+    return response.content, type

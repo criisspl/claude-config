@@ -5,9 +5,9 @@ description: Use when writing or reviewing Tailwind CSS classes, theme config or
 
 # Tailwind CSS 4
 
-Soporta Safari 16.4+, Chrome 111+, Firefox 128+. Para navegadores más antiguos hay que quedarse en la 3.4.
+Supports Safari 16.4+, Chrome 111+, Firefox 128+. For older browsers you have to stay on 3.4.
 
-## Configuración CSS-first
+## CSS-first configuration
 
 ```css
 @import "tailwindcss";
@@ -19,23 +19,23 @@ Soporta Safari 16.4+, Chrome 111+, Firefox 128+. Para navegadores más antiguos 
 }
 ```
 
-- Un solo `@import "tailwindcss";` sustituye a `@tailwind base/components/utilities`.
-- El tema se define con `@theme` y genera variables CSS (`var(--color-brand)`) y utilidades (`bg-brand`). No uses `theme()` ni `resolveConfig`; usa las variables.
-- No hay `tailwind.config.js` por defecto ni se detecta solo. Si hace falta uno antiguo: `@config "../tailwind.config.js";`. `corePlugins`, `safelist` y `separator` no existen; para safelist usa `@source inline()`.
-- Prefijo: `@import "tailwindcss" prefix(tw);` y clases `tw:flex tw:hover:bg-red-600`.
+- A single `@import "tailwindcss";` replaces `@tailwind base/components/utilities`.
+- The theme is defined with `@theme` and generates CSS variables (`var(--color-brand)`) and utilities (`bg-brand`). Don't use `theme()` or `resolveConfig`; use the variables.
+- There is no `tailwind.config.js` by default and it isn't auto-detected. If an old one is needed: `@config "../tailwind.config.js";`. `corePlugins`, `safelist` and `separator` don't exist; to safelist use `@source inline()`.
+- Prefix: `@import "tailwindcss" prefix(tw);` and classes `tw:flex tw:hover:bg-red-600`.
 
-## Instalación
+## Installation
 
-Vite (recomendado):
+Vite (recommended):
 
 ```ts
 import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({ plugins: [tailwindcss()] });
 ```
 
-PostCSS: plugin `@tailwindcss/postcss` en `postcss.config.mjs`; ya no hacen falta `postcss-import` ni `autoprefixer`. CLI: `@tailwindcss/cli`.
+PostCSS: `@tailwindcss/postcss` plugin in `postcss.config.mjs`; `postcss-import` and `autoprefixer` are no longer needed. CLI: `@tailwindcss/cli`.
 
-## Clases que cambiaron respecto a la v3
+## Classes that changed since v3
 
 | v3 | v4 |
 |---|---|
@@ -51,16 +51,16 @@ PostCSS: plugin `@tailwindcss/postcss` en `postcss.config.mjs`; ya no hacen falt
 | `!flex` | `flex!` |
 | `bg-[--marca]` | `bg-(--marca)` |
 
-- Variantes apiladas se aplican de izquierda a derecha: `*:first:pt-0` (antes `first:*:pt-0`).
+- Stacked variants apply left to right: `*:first:pt-0` (previously `first:*:pt-0`).
 
-## Cambios de valores por defecto
+## Changed defaults
 
-- Color de borde (`border`, `divide`) = `currentColor`, ya no `gray-200`: pon el color siempre (`border border-gray-200`).
-- `ring` por defecto 1px y `currentColor`.
-- El placeholder usa el color del texto al 50%.
-- `hover:` solo aplica si el dispositivo soporta hover; para el comportamiento viejo: `@custom-variant hover (&:hover);`.
+- Border color (`border`, `divide`) = `currentColor`, no longer `gray-200`: always set the color (`border border-gray-200`).
+- `ring` defaults to 1px and `currentColor`.
+- The placeholder uses the text color at 50%.
+- `hover:` only applies if the device supports hover; for the old behavior: `@custom-variant hover (&:hover);`.
 
-## Utilidades y variantes propias
+## Custom utilities and variants
 
 ```css
 @utility tab-4 {
@@ -68,30 +68,30 @@ PostCSS: plugin `@tailwindcss/postcss` en `postcss.config.mjs`; ya no hacen falt
 }
 ```
 
-Usa `@utility` en vez de clases en `@layer utilities`/`@layer components`; así funcionan con variantes (`hover:tab-4`).
+Use `@utility` instead of classes in `@layer utilities`/`@layer components`; that way they work with variants (`hover:tab-4`).
 
-## Buenas prácticas
+## Good practices
 
-- Clases completas en el código; no construyas nombres dinámicos (`bg-${color}-500`), no se detectan. Mapea a clases literales.
-- Extrae componentes (React, Svelte...) antes que `@apply`.
-- Usa tokens del tema, no valores arbitrarios repetidos (`w-[137px]`).
+- Full class names in the code; don't build dynamic names (`bg-${color}-500`), they aren't detected. Map to literal classes.
+- Extract components (React, Svelte...) rather than `@apply`.
+- Use theme tokens, not repeated arbitrary values (`w-[137px]`).
 
-## Accesibilidad
+## Accessibility
 
-- No quites el foco: sustituye `outline-none` por `outline-hidden` y añade un `focus-visible:` visible (`focus-visible:outline-2`).
-- Comprueba contraste de texto sobre fondos del tema, también en modo oscuro (`dark:`).
-- `sr-only` para texto solo de lectores de pantalla; `motion-reduce:` para animaciones.
+- Don't remove focus: replace `outline-none` with `outline-hidden` and add a visible `focus-visible:` (`focus-visible:outline-2`).
+- Check text contrast on theme backgrounds, in dark mode too (`dark:`).
+- `sr-only` for screen-reader-only text; `motion-reduce:` for animations.
 
-## Verificar
+## Verify
 
 ```bash
-npx @tailwindcss/upgrade   # migrar desde v3, en una rama nueva (Node 20+)
+npx @tailwindcss/upgrade   # migrate from v3, on a new branch (Node 20+)
 npm run build
 ```
 
-Abre la página en el navegador y mira que las clases salen: una clase inexistente falla en silencio.
+Open the page in the browser and check the classes come out: a non-existent class fails silently.
 
-## Fuentes
+## Sources
 
 - https://tailwindcss.com/docs/upgrade-guide
 - https://tailwindcss.com/docs/installation/using-vite

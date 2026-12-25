@@ -1,1 +1,1 @@
-{"nombre": "typescript", "descripcion": "TypeScript estricto: sin any, import type, satisfies y extensiones .ts explícitas.", "detecta": [{"npm": "typescript"}, {"fichero": "tsconfig.json"}], "requiere": []}
+{"nombre": "typescript", "descripcion": "Strict TypeScript: no any, import type, satisfies and explicit .ts extensions.", "detecta": [{"npm": "typescript"}, {"fichero": "tsconfig.json"}], "requiere": []}

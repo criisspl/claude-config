@@ -1,2 +1,2 @@
-- Toda imagen con contenido lleva un `alt` que diga lo que aporta en ese contexto, no "imagen de" ni el nombre del fichero. Las decorativas, `alt=""`.
-- Para revisar las imágenes de una página publicada o en local: `/alt <url>`.
+- Every image with content has an `alt` that says what it adds in that context, not "image of" or the file name. Decorative ones, `alt=""`.
+- To review the images of a published or local page: `/alt <url>`.

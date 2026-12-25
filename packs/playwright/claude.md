@@ -1,5 +1,5 @@
-- Localiza por lo que ve el usuario: `page.getByRole('button', { name: ... })`, `getByLabel`, `getByText`; `getByTestId` si no hay otra. Nada de selectores CSS/XPath frágiles.
-- Aserciones web-first con auto-wait: `await expect(locator).toBeVisible()`. No uses `expect(await locator.isVisible())` ni `waitForTimeout`.
-- Cada test es independiente: su propio estado, sin depender del orden ni de datos de otro test.
-- No dependas de servicios externos: intercepta con `page.route` y responde con datos inventados.
-- Un fallo se depura con `npx playwright test --debug` o el trace (`--trace on`), no añadiendo esperas.
+- Locate by what the user sees: `page.getByRole('button', { name: ... })`, `getByLabel`, `getByText`; `getByTestId` if there's no other way. No brittle CSS/XPath selectors.
+- Web-first assertions with auto-wait: `await expect(locator).toBeVisible()`. Don't use `expect(await locator.isVisible())` or `waitForTimeout`.
+- Each test is independent: its own state, without depending on order or on another test's data.
+- Don't depend on external services: intercept with `page.route` and respond with made-up data.
+- A failure is debugged with `npx playwright test --debug` or the trace (`--trace on`), not by adding waits.

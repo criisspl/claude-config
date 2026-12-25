@@ -3,14 +3,14 @@ name: alt
 description: Use when the user asks to audit image accessibility or missing/generic alt text on a page (for example /alt http://localhost:5173), or to suggest alt texts for its images.
 argument-hint: "<url>"
 disable-model-invocation: true
-allowed-tools: Bash(pixelalt auditar:*), Bash(command -v pixelalt)
+allowed-tools: Bash(pixelalt audit:*), Bash(command -v pixelalt)
 ---
 
-Audita las imágenes de una página con [pixelalt](https://github.com/criisspl/claude-config/tree/main/tools/pixelalt) y propone los `alt` en el código del proyecto. No edites nada sin que te diga que sí.
+Audit a page's images with [pixelalt](https://github.com/criisspl/claude-config/tree/main/tools/pixelalt) and propose the `alt` texts in the project code. Edit nothing unless told to.
 
-1. URL: el argumento (`$ARGUMENTS`). Si no hay, pregunta cuál (la app en local, p. ej. `http://localhost:5173`, o la publicada).
-2. `command -v pixelalt`. Si no está, dilo con la instalación y para: `uv tool install "git+https://github.com/criisspl/claude-config#subdirectory=tools/pixelalt"` (y `ollama pull moondream` para generar texto en local; con `ANTHROPIC_API_KEY` usa Claude).
-3. `pixelalt auditar <url> --sugerir`. Sale con 1 si hay problemas: eso no es un error. Si falla de verdad (sin red, Ollama apagado), enseña el mensaje y para.
-4. Para cada imagen con problema, busca en el código dónde se pinta (por `src`, nombre de fichero o componente) y propone el cambio: el `alt` sugerido revisado para que diga lo que aporta en esa pantalla, o `alt=""` si es decorativa. Si el texto viene de datos o de i18n, propón la clave, no el texto suelto.
+1. URL: the argument (`$ARGUMENTS`). If there is none, ask which (the local app, e.g. `http://localhost:5173`, or the published one).
+2. `command -v pixelalt`. If it isn't there, say so with the install command and stop: `uv tool install "git+https://github.com/criisspl/claude-config#subdirectory=tools/pixelalt"` (and `ollama pull moondream` to generate text locally; with `ANTHROPIC_API_KEY` it uses Claude).
+3. `pixelalt audit <url> --suggest`. It exits 1 if there are problems: that isn't an error. If it really fails (no network, Ollama off), show the message and stop.
+4. For each image with a problem, find in the code where it is rendered (by `src`, file name or component) and propose the change: the suggested `alt` (in the page's language) revised so it says what it adds on that screen, or `alt=""` if it is decorative. If the text comes from data or i18n, propose the key, not the loose text.
 
-Formato: tabla `imagen · problema · fichero:línea · alt propuesto`, y debajo las imágenes que no encuentres en el código. Termina preguntando cuáles aplicar.
+Format: table `image · problem · file:line · proposed alt`, and below it the images you can't find in the code. End by asking which to apply.

@@ -1,4 +1,4 @@
-name: Revisión senior
+name: Senior review
 
 on:
   pull_request:

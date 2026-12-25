@@ -1,7 +1,7 @@
 [project]
 name = "pixelalt"
 version = "0.1.0"
-description = "CLI que genera texto alt y audita la accesibilidad de las imágenes de una web con modelos de visión locales."
+description = "CLI that generates alt text and audits the accessibility of a website's images with local vision models."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

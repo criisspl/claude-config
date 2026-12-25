@@ -1,1 +1,1 @@
-{"nombre": "vite", "descripcion": "Vite 6–8: variables VITE_ públicas, vite.config.ts, build y preview.", "detecta": [{"npm": "vite"}], "requiere": []}
+{"nombre": "vite", "descripcion": "Vite 6–8: public VITE_ variables, vite.config.ts, build and preview.", "detecta": [{"npm": "vite"}], "requiere": []}
