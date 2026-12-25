@@ -63,7 +63,8 @@ Cómo trabajar con IA: pocas reglas, cada una en su nota.
 
 ```bash
 cd ~/projects/gestor-finanzas
-claude-config init      # detecta: react, supabase, typescript, vite, vitest → los instala
+claude-config           # interfaz en la terminal: paquetes, estado, biblioteca y novedades
+claude-config init      # o directo; detecta: react, supabase, typescript, vite, vitest → los instala
 claude-config update    # más adelante: baja la última versión y actualiza
 ```
 
