@@ -97,3 +97,21 @@ test("para-que.json explica cada skill y agente del repo, y ninguno que ya no ex
   const paraQue = JSON.parse(fs.readFileSync(path.join(repo, "lib", "para-que.json"), "utf8"));
   assert.deepEqual(biblioteca(repo).map((b) => b.nombre).sort(), Object.keys(paraQue).sort());
 });
+
+test("biblioteca y novedades: en una terminal estrecha se llega al final y ↑ responde a la primera", () => {
+  const largas = Array.from({ length: 10 }, (_, i) => ({ tipo: "Comandos", nombre: `/c${i}`, texto: "palabra ".repeat(20) + `fin${i}` }));
+  const tam = { cols: 50, filas: 12 };
+  let e = tecla(crearEstado(datos({ biblioteca: largas })), "3", tam)[0];
+  for (let i = 0; i < 200; i++) [e] = tecla(e, "down", tam);
+  const abajo = texto(e, tam.cols, tam.filas);
+  assert.match(abajo, /fin9/);
+  assert.notEqual(texto(tecla(e, "up", tam)[0], tam.cols, tam.filas), abajo);
+});
+
+test("actualizar con cambios sin aplicar pide confirmación", () => {
+  const [e, a] = pulsar(crearEstado(conLock(["react"])), "space", "u");
+  assert.equal(a, null);
+  assert.match(texto(e), /sin aplicar los cambios/);
+  assert.equal(pulsar(e, "enter")[1].tipo, "actualizar");
+  assert.equal(pulsar(e, "esc")[0].confirmar, false);
+});
