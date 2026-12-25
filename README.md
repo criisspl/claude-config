@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/criisspl/claude-config/actions/workflows/ci.yml/badge.svg)](https://github.com/criisspl/claude-config/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/criisspl/claude-config)](https://github.com/criisspl/claude-config/releases) ![Red-team](https://img.shields.io/badge/red--team-309%20casos%2C%200%20fugas-brightgreen)
 
+**Pruébalo sin instalar nada:** <https://criisspl.github.io/claude-config/>
+
 Claude Code más seguro, más barato y más fácil de seguir:
 
 - **Seguro:** 16 hooks frenan force push, push a `main`, `rm -rf` peligrosos, secretos en el código y ediciones de configuración. Probados en CI contra un corpus de 309 casos.
@@ -77,6 +79,10 @@ Paquetes disponibles: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vit
 - `/retro`: retrospectiva semanal del gasto, los bloqueos y las peticiones repetidas, con 3-5 cambios propuestos.
 - `/plan-check [plan]`: el agente `revisor-pr`, sin la conversación, compara el diff con el plan (hecho, parcial, falta, fuera de plan).
 - Revisión senior en GitHub: el agente `senior` (Opus) revisa cada PR al abrirla y cuando comentas `/senior`, con comentarios en línea y un veredicto. Workflow reutilizable `.github/workflows/senior.yml`; cada repo lo llama con [`templates/github/senior-pr.yml`](templates/github/senior-pr.yml) y el secreto `CLAUDE_CODE_OAUTH_TOKEN` (ver [`docs/plantillas.md`](docs/plantillas.md)).
+
+## Página de presentación
+
+`web/` genera <https://criisspl.github.io/claude-config/>: `node web/construir.mjs` deja un solo HTML en `web/dist/`. Los paquetes, agentes y comandos salen del repo, la portada ejecuta los hooks y la interfaz es la misma `lib/tui.mjs` de la consola. Se publica al llegar a `main` (Settings → Pages → Source: GitHub Actions).
 
 ## Versiones
 
