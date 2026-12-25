@@ -6,6 +6,7 @@ Un paquete es lo que Claude necesita saber de una tecnología: reglas para el `C
 
 ```bash
 cd ~/projects/gestor-finanzas
+claude-config               # interfaz: marca paquetes con espacio y aplica con enter
 claude-config init          # detecta la tecnología e instala sus paquetes
 claude-config list          # catálogo: ✓ instalado · detectado
 claude-config add zod       # añadir

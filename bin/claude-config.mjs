@@ -4,11 +4,13 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { aplicar, cambiosEntre, catalogo, detectar, leerLock, modificados, version } from "../lib/paquetes.mjs";
+import { aplicar, biblioteca, cambiosEntre, catalogo, detectar, leerLock, modificados, version } from "../lib/paquetes.mjs";
+import { abrir } from "../lib/terminal.mjs";
 
 const LIB = path.resolve(path.dirname(fs.realpathSync(fileURLToPath(import.meta.url))), "..");
 const AYUDA = `Uso: claude-config <comando> [opciones]
 
+  ui                  Interfaz interactiva (también sin comando): paquetes, estado, biblioteca y novedades
   init [--solo a,b]   Detecta la tecnología del proyecto e instala sus paquetes
   add <paquete...>    Añade paquetes
   remove <paquete...> Quita paquetes (no borra lo que hayas modificado)
@@ -28,15 +30,25 @@ if (iC !== -1) {
   proyecto = path.resolve(args[iC + 1] ?? ".");
   args.splice(iC, 2);
 }
-const [cmd, ...resto] = args;
+// Sin comando y en una terminal, la interfaz; en scripts y tuberías, la ayuda.
+const [cmd = process.stdin.isTTY && process.stdout.isTTY ? "ui" : undefined, ...resto] = args;
 
-function informar(r) {
-  console.log(`✓ claude-config v${r.version} · paquetes: ${r.paquetes.join(", ") || "ninguno"}`);
-  for (const f of r.escritos) console.log(`  + ${f}`);
-  for (const f of r.borrados) console.log(`  - ${f}`);
-  for (const f of r.conflictos) console.log(`  ⚠ ${f} lo has cambiado: la versión nueva está en ${f}.nuevo`);
-  for (const f of r.conservados) console.log(`  ⚠ ${f} ya no es de ningún paquete, pero lo has cambiado: no lo borro`);
-  console.log("  CLAUDE.md actualizado (bloque de claude-config). Revisa y commitea los cambios.");
+const lineasInforme = (r) => [
+  `✓ claude-config v${r.version} · paquetes: ${r.paquetes.join(", ") || "ninguno"}`,
+  ...r.escritos.map((f) => `  + ${f}`),
+  ...r.borrados.map((f) => `  - ${f}`),
+  ...r.conflictos.map((f) => `  ⚠ ${f} lo has cambiado: la versión nueva está en ${f}.nuevo`),
+  ...r.conservados.map((f) => `  ⚠ ${f} ya no es de ningún paquete, pero lo has cambiado: no lo borro`),
+  "  CLAUDE.md actualizado (bloque de claude-config). Revisa y commitea los cambios.",
+];
+const informar = (r) => console.log(lineasInforme(r).join("\n"));
+
+/** REVIEW.md: guía para /code-review; se copia una vez y es del proyecto (no lo gestiona claude-config). */
+function copiarReview() {
+  const review = path.join(proyecto, "REVIEW.md");
+  if (fs.existsSync(review)) return [];
+  fs.copyFileSync(path.join(LIB, "templates", "REVIEW.md"), review);
+  return ["+ REVIEW.md (lo sigue /code-review: ajústalo al proyecto)"];
 }
 
 function sinLock() {
@@ -57,6 +69,27 @@ function actualizarLibreria() {
 try {
   const cat = catalogo(LIB);
   switch (cmd) {
+    case "ui": {
+      if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error("`claude-config ui` necesita una terminal interactiva.");
+      const leer = () => ({
+        proyecto,
+        version: version(LIB),
+        cat,
+        lock: leerLock(proyecto),
+        detectados: detectar(proyecto, cat),
+        modificados: modificados(proyecto),
+        biblioteca: biblioteca(LIB),
+        novedades: cambiosEntre(LIB, "", version(LIB)).split("\n").filter(Boolean),
+      });
+      const instalar = (ids) => {
+        const nuevo = !leerLock(proyecto);
+        return [...lineasInforme(aplicar(proyecto, LIB, ids)), ...(nuevo ? copiarReview() : [])];
+      };
+      if ((await abrir({ leer, instalar })) === "actualizar") {
+        execFileSync(process.execPath, [path.join(LIB, "bin", "claude-config.mjs"), "-C", proyecto, "update"], { stdio: "inherit" });
+      }
+      break;
+    }
     case "init": {
       if (leerLock(proyecto)) {
         console.log("Ya usa claude-config: usa `claude-config add`, `remove` o `update`.");
@@ -66,12 +99,7 @@ try {
       const ids = iSolo !== -1 ? (resto[iSolo + 1] ?? "").split(",").filter(Boolean) : detectar(proyecto, cat);
       console.log(ids.length ? `Detectado: ${ids.join(", ")}` : "No he detectado ninguna tecnología del catálogo (`claude-config list`).");
       informar(aplicar(proyecto, LIB, ids));
-      // REVIEW.md: guía para /code-review; se copia una vez y es del proyecto (no lo gestiona claude-config)
-      const review = path.join(proyecto, "REVIEW.md");
-      if (!fs.existsSync(review)) {
-        fs.copyFileSync(path.join(LIB, "templates", "REVIEW.md"), review);
-        console.log("+ REVIEW.md (lo sigue /code-review: ajústalo al proyecto)");
-      }
+      for (const l of copiarReview()) console.log(l);
       break;
     }
     case "add":
