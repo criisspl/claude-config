@@ -98,7 +98,7 @@ terminal.addEventListener("keydown", (ev) => {
   press(t);
 });
 terminal.addEventListener("click", (ev) => {
-  const row = ev.target.closest("[data-fila]");
+  const row = ev.target.closest("[data-row]");
   if (!row) return;
   const tab = TABS.findIndex((p) => ev.target.closest("span")?.textContent.includes(p));
   if (row.dataset.row === "1" && tab !== -1) return press(String(tab + 1));

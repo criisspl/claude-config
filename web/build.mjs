@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { library, changesBetween, catalog, detect, filesOf, version } from "../lib/packs.mjs";
+import { figure, JOBS } from "./crew.mjs";
 
 const WEB = path.dirname(fileURLToPath(import.meta.url));
 const LIB = path.join(WEB, "..");
@@ -50,6 +51,7 @@ const entries = library(LIB);
 const cases = ["commands.tsv", "secrets.tsv"].flatMap((f) => read(LIB, "tests", "redteam", f).split("\n")).filter((l) => l && !l.startsWith("#")).length;
 const data = {
   checks: CHECKS.map(runHook),
+  jobs: JOBS,
   examples: Object.entries(EXAMPLES).map(example),
   common: {
     version: ver,
@@ -61,21 +63,27 @@ const data = {
 };
 fs.rmSync(tmp, { recursive: true, force: true });
 
-const models = ["opus", "sonnet", "haiku"].map((m) => {
-  const agents = entries.filter((c) => c.type === "Agents" && c.model === m);
-  return `<div class="model"><h3>${m[0].toUpperCase()}${m.slice(1)}</h3><ul>${agents.map((a) => `<li><b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.text)}</span></li>`).join("")}</ul></div>`;
-}).join("\n  ");
+// How tall each figure is, in units of its drawing: the parcel rests on top.
+const TALL = { opus: 72, sonnet: 66, haiku: 60 };
+const byModel = ["opus", "sonnet", "haiku"].map((m) => ({ m, title: m[0].toUpperCase() + m.slice(1), agents: entries.filter((c) => c.type === "Agents" && c.model === m) }));
+const models = byModel.map(({ title, agents }) =>
+  `<div class="model"><h3>${title}</h3><ul>${agents.map((a) => `<li>${figure(a)}<b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.text)}</span></li>`).join("")}</ul></div>`).join("\n  ");
+const lanes = byModel.map(({ m, title, agents }) =>
+  `<div class="lane"><span class="paint">${title}</span>${agents.map((a) => `<div class="agent" data-name="${a.name}" data-model="${title}" data-tall="${TALL[m]}">${figure(a)}<span class="name">${a.name}</span></div>`).join("")}</div>`).join("");
+const known = byModel.flatMap(({ agents }) => agents.map((a) => a.name));
+const missing = JOBS.flatMap((j) => j.steps.map(([name]) => name)).find((name) => !known.includes(name));
+if (missing) throw new Error(`web/crew.mjs gives work to ${missing}, which is not an agent`);
 const commands = entries.filter((c) => c.type === "Commands").map((c) => `<div><dt>${escapeHtml(c.name)}</dt><dd>${escapeHtml(c.text)}</dd></div>`).join("");
 
 // The modules are inlined, without import/export; "<" is escaped so no text can close the <script>.
 const inline = (f) => read(LIB, "lib", f).replace(/^import .*\n/gm, "").replace(/^export /gm, "");
-const script = [inline("requirements.mjs"), inline("tui.mjs"), `const DATA = ${JSON.stringify(data).replace(/</g, "\\u003c")};`, read(WEB, "page.js")].join("\n");
+const script = [inline("requirements.mjs"), inline("tui.mjs"), `const DATA = ${JSON.stringify(data).replace(/</g, "\\u003c")};`, read(WEB, "page.js"), read(WEB, "crew-stage.js")].join("\n");
 // Fail here, not in the browser, if joining the files leaves something broken or a duplicated name.
 const syntaxCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: script, encoding: "utf8" });
 if (syntaxCheck.status !== 0) throw new Error(`The page script does not compile:\n${syntaxCheck.stderr}`);
 const font = (f) => `data:font/woff2;base64,${fs.readFileSync(path.join(WEB, "fonts", f)).toString("base64")}`;
 
-const placeholders = { OVERPASS_MONO: font("overpass-mono.woff2"), OVERPASS: font("overpass.woff2"), CASES: String(cases), MODELS: models, COMMANDS: commands, VERSION: ver, SCRIPT: script };
+const placeholders = { OVERPASS_MONO: font("overpass-mono.woff2"), OVERPASS: font("overpass.woff2"), CASES: String(cases), LANES: lanes, MODELS: models, COMMANDS: commands, VERSION: ver, SCRIPT: script };
 const html = read(WEB, "template.html").replace(/__([A-Z_]+)__/g, (_, k) => {
   if (!(k in placeholders)) throw new Error(`Placeholder without data: ${k}`);
   return placeholders[k];
