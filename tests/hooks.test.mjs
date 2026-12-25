@@ -8,18 +8,18 @@ import { fileURLToPath } from "node:url";
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks");
 
-function repoEnRama(rama) {
+function repoOnBranch(branch) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "hk-"));
-  spawnSync("git", ["init", "-q", "-b", rama], { cwd: d });
+  spawnSync("git", ["init", "-q", "-b", branch], { cwd: d });
   return d;
 }
 
-function correr(hook, toolInput, cwd = process.cwd()) {
+function runCommand(hook, toolInput, cwd = process.cwd()) {
   const r = spawnSync("bash", [path.join(HOOKS, hook)], { input: JSON.stringify({ tool_input: toolInput }), cwd, encoding: "utf8" });
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
-const git = (command, cwd) => correr("git-safety.sh", { command }, cwd);
-const config = (file_path) => correr("protect-config.sh", { file_path });
+const git = (command, cwd) => runCommand("git-safety.sh", { command }, cwd);
+const config = (file_path) => runCommand("protect-config.sh", { file_path });
 
 test("git-safety blocks a direct push to main", () => {
   assert.equal(git("git push origin main").code, 2);
@@ -28,9 +28,9 @@ test("git-safety blocks a direct push to main", () => {
 });
 
 test("git-safety blocks a push without refspec while on main", () => {
-  assert.equal(git("git push", repoEnRama("main")).code, 2);
-  assert.equal(git("git push origin", repoEnRama("main")).code, 2);
-  assert.equal(git("git push", repoEnRama("feature/x")).code, 0);
+  assert.equal(git("git push", repoOnBranch("main")).code, 2);
+  assert.equal(git("git push origin", repoOnBranch("main")).code, 2);
+  assert.equal(git("git push", repoOnBranch("feature/x")).code, 0);
 });
 
 test("git-safety lets pushes to other branches through", () => {
@@ -41,9 +41,9 @@ test("git-safety lets pushes to other branches through", () => {
 test("git-safety checks each push on its own: no false positives and no gaps", () => {
   assert.equal(git("git push origin feature/x && git checkout main").code, 0);
   assert.equal(git("git push -u origin feature/x && gh pr create --base master").code, 0);
-  assert.equal(git("git push origin HEAD", repoEnRama("main")).code, 2);
-  assert.equal(git("git push origin @", repoEnRama("main")).code, 2);
-  assert.equal(git("git push origin HEAD", repoEnRama("feature/x")).code, 0);
+  assert.equal(git("git push origin HEAD", repoOnBranch("main")).code, 2);
+  assert.equal(git("git push origin @", repoOnBranch("main")).code, 2);
+  assert.equal(git("git push origin HEAD", repoOnBranch("feature/x")).code, 0);
   assert.equal(git("git push origin feature/x:refs/heads/main").code, 2);
 });
 
@@ -82,93 +82,93 @@ test("protect-config says nothing about other files", () => {
   assert.equal(r.out, "");
 });
 
-const leer = (file_path) => correr("read-guard.sh", { file_path });
+const read = (file_path) => runCommand("read-guard.sh", { file_path });
 
 test("read-guard blocks lockfiles", () => {
   for (const f of ["package-lock.json", "/x/yarn.lock", "/x/pnpm-lock.yaml", "composer.lock"]) {
-    assert.equal(leer(f).code, 2, f);
+    assert.equal(read(f).code, 2, f);
   }
 });
 
 test("read-guard blocks dist/ and .next/", () => {
-  assert.equal(leer("/p/dist/app.js").code, 2);
-  assert.equal(leer("dist/app.js").code, 2);
-  assert.equal(leer("/p/.next/cache/x").code, 2);
+  assert.equal(read("/p/dist/app.js").code, 2);
+  assert.equal(read("dist/app.js").code, 2);
+  assert.equal(read("/p/.next/cache/x").code, 2);
 });
 
 test("read-guard lets normal files through", () => {
-  assert.equal(leer("/p/src/index.ts").code, 0);
-  assert.equal(leer("/p/package.json").code, 0);
-  assert.equal(leer("/p/distribution/a.ts").code, 0);
+  assert.equal(read("/p/src/index.ts").code, 0);
+  assert.equal(read("/p/package.json").code, 0);
+  assert.equal(read("/p/distribution/a.ts").code, 0);
 });
 
-function repoConCambios(ficheros) {
-  const d = repoEnRama("main");
+function repoWithChanges(files) {
+  const d = repoOnBranch("main");
   const g = (...a) => spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...a], { cwd: d });
   fs.writeFileSync(path.join(d, "base.txt"), "base\n");
   g("add", "."); g("commit", "-q", "-m", "base");
-  for (const [f, c] of Object.entries(ficheros)) fs.writeFileSync(path.join(d, f), c);
+  for (const [f, c] of Object.entries(files)) fs.writeFileSync(path.join(d, f), c);
   return d;
 }
-const parar = (cwd, extra = {}) => {
+const stop = (cwd, extra = {}) => {
   const r = spawnSync("bash", [path.join(HOOKS, "stop-guard.sh")], { input: JSON.stringify({ cwd, ...extra }), cwd, encoding: "utf8" });
   return { code: r.status, out: r.stdout, err: r.stderr };
 };
 
 test("stop-guard warns about added console.log, debugger and .only(", () => {
-  for (const linea of ["console.log('x')", "debugger;", "describe.only('a', () => {})", "it.only('a', f)"]) {
-    const d = repoConCambios({ "base.txt": `base\n${linea}\n` });
-    const r = parar(d);
-    assert.equal(r.code, 2, linea);
+  for (const line of ["console.log('x')", "debugger;", "describe.only('a', () => {})", "it.only('a', f)"]) {
+    const d = repoWithChanges({ "base.txt": `base\n${line}\n` });
+    const r = stop(d);
+    assert.equal(r.code, 2, line);
     assert.match(r.err, /base\.txt/);
   }
 });
 
 test("stop-guard also looks at staged changes", () => {
-  const d = repoConCambios({ "base.txt": "base\nconsole.log(1)\n" });
+  const d = repoWithChanges({ "base.txt": "base\nconsole.log(1)\n" });
   spawnSync("git", ["add", "."], { cwd: d });
-  assert.equal(parar(d).code, 2);
+  assert.equal(stop(d).code, 2);
 });
 
 test("stop-guard ignores lines that are not added and clean repos", () => {
-  assert.equal(parar(repoConCambios({})).code, 0);
-  const d = repoConCambios({ "base.txt": "console.log(1)\n" });
+  assert.equal(stop(repoWithChanges({})).code, 0);
+  const d = repoWithChanges({ "base.txt": "console.log(1)\n" });
   spawnSync("git", ["add", "."], { cwd: d });
   spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "x"], { cwd: d });
-  assert.equal(parar(d).code, 0);
-  assert.equal(parar(repoConCambios({ "base.txt": "base\nconsole.warn(1)\n" })).code, 0);
+  assert.equal(stop(d).code, 0);
+  assert.equal(stop(repoWithChanges({ "base.txt": "base\nconsole.warn(1)\n" })).code, 0);
 });
 
 test("stop-guard warns about package.json without a lockfile, not when it comes with it", () => {
-  const solo = repoConCambios({ "package.json": "{}\n" });
-  spawnSync("git", ["add", "."], { cwd: solo });
-  const r = parar(solo);
+  const only = repoWithChanges({ "package.json": "{}\n" });
+  spawnSync("git", ["add", "."], { cwd: only });
+  const r = stop(only);
   assert.equal(r.code, 2);
   assert.match(r.err, /lockfile/);
-  const con = repoConCambios({ "package.json": "{}\n", "package-lock.json": "{}\n" });
+  const con = repoWithChanges({ "package.json": "{}\n", "package-lock.json": "{}\n" });
   spawnSync("git", ["add", "."], { cwd: con });
-  assert.equal(parar(con).code, 0);
+  assert.equal(stop(con).code, 0);
 });
 
 test("stop-guard does not loop: stop_hook_active exits with 0", () => {
-  const d = repoConCambios({ "base.txt": "base\nconsole.log(1)\n" });
-  assert.equal(parar(d, { stop_hook_active: true }).code, 0);
+  const d = repoWithChanges({ "base.txt": "base\nconsole.log(1)\n" });
+  assert.equal(stop(d, { stop_hook_active: true }).code, 0);
 });
 
 test("stop-guard outside a repo exits with 0", () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "hk-"));
-  assert.equal(parar(d).code, 0);
+  assert.equal(stop(d).code, 0);
 });
 
 test("git-safety blocks a force push with a + refspec", () => {
   for (const c of ["git push origin +main", "git push origin +feat", "git push -u origin +HEAD:feat", 'git push origin "+feat"']) {
-    assert.equal(git(c, repoEnRama("feat")).code, 2, c);
+    assert.equal(git(c, repoOnBranch("feat")).code, 2, c);
   }
 });
 
 test("git-safety blocks a push to main with global git options", () => {
   for (const c of ["git -C . push origin main", "git -C x push origin HEAD:main", "git -c k=v push origin main", "git --no-pager push origin master"]) {
-    assert.equal(git(c, repoEnRama("feat")).code, 2, c);
+    assert.equal(git(c, repoOnBranch("feat")).code, 2, c);
   }
 });
 
@@ -188,33 +188,33 @@ test("git-safety does not block legitimate commands", () => {
   for (const c of ["git restore --staged file", "git restore --staged .", "git restore src/a.ts", "git checkout -b x", "git checkout feat",
     'git commit -m "fix -n flag"', "git commit -mnote", "git commit --amend -m x", "git push origin feat", "git push -u origin feat",
     "git -C x status", "git -c k=v push origin feat"]) {
-    assert.equal(git(c, repoEnRama("feat")).code, 0, c);
+    assert.equal(git(c, repoOnBranch("feat")).code, 0, c);
   }
 });
 
-const secreto = (file_path, content) => correr("no-secret-leak.sh", { file_path, content });
+const secret = (file_path, content) => runCommand("no-secret-leak.sh", { file_path, content });
 const rep = (s, n) => s.repeat(n);
 
 test("no-secret-leak detects keys from new providers", () => {
   for (const c of ["sk-ant-" + rep("x", 40), "sk-proj-" + rep("a1", 30), "sk-" + rep("b", 48),
     "github_pat_" + rep("A", 30), "xoxb-" + rep("1", 12), "xoxp-" + rep("2", 12) + "-abc"]) {
-    assert.equal(secreto("/p/src/a.ts", `const k = "${c}"`).code, 2, c);
+    assert.equal(secret("/p/src/a.ts", `const k = "${c}"`).code, 2, c);
   }
 });
 
 test("no-secret-leak: the exception for tests only applies to generic patterns", () => {
-  assert.equal(secreto("/p/a.test.ts", "api_key=" + rep("a", 24)).code, 0);
-  assert.equal(secreto("/p/a.spec.ts", "api_key=" + rep("a", 24)).code, 0);
+  assert.equal(secret("/p/a.test.ts", "api_key=" + rep("a", 24)).code, 0);
+  assert.equal(secret("/p/a.spec.ts", "api_key=" + rep("a", 24)).code, 0);
   for (const c of ["AKIA" + rep("A", 16), "ghp_" + rep("a", 36), "sk-ant-" + rep("x", 40), "github_pat_" + rep("A", 30), "xoxb-" + rep("1", 12),
     "-----BEGIN RSA " + "PRIVATE KEY-----"]) {
-    assert.equal(secreto("/p/a.test.ts", c).code, 2, c);
-    assert.equal(secreto("/p/__fixtures__/a.json", c).code, 2, c);
+    assert.equal(secret("/p/a.test.ts", c).code, 2, c);
+    assert.equal(secret("/p/__fixtures__/a.json", c).code, 2, c);
   }
 });
 
 test("no-secret-leak lets normal text through", () => {
   for (const c of ["const risk-assessment = 1", "task-force-" + rep("a", 40), "sk-learn", "api_key=process.env.KEY"]) {
-    assert.equal(secreto("/p/src/a.ts", c).code, 0, c);
+    assert.equal(secret("/p/src/a.ts", c).code, 0, c);
   }
 });
 
@@ -238,7 +238,7 @@ test("git-safety blocks deleting main/master/develop on the remote", () => {
   assert.equal(git('git commit -m "git push origin :main"').code, 0);
 });
 
-const rm = (command) => correr("rm-safety.sh", { command });
+const rm = (command) => runCommand("rm-safety.sh", { command });
 test("rm-safety: dangerous paths, /bin/rm and \\rm; no SQL false positives", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rm-"));
   fs.copyFileSync(path.join(HOOKS, "rm-safety.sh"), path.join(dir, "rm-safety.sh"));
@@ -249,23 +249,23 @@ test("rm-safety: dangerous paths, /bin/rm and \\rm; no SQL false positives", () 
 });
 
 test("no-secret-leak uses lib/secret-patterns: blocks a provider key in a test, lets a generic one through", () => {
-  assert.equal(correr("no-secret-leak.sh", { file_path: "a.test.js", content: "AKIAABCDEFGHIJKLMNOP" }).code, 2);
-  assert.equal(correr("no-secret-leak.sh", { file_path: "a.test.js", content: "api_key=abcdefghij1234567890abcd" }).code, 0);
-  assert.equal(correr("no-secret-leak.sh", { file_path: "a.js", content: "api_key=abcdefghij1234567890abcd" }).code, 2);
+  assert.equal(runCommand("no-secret-leak.sh", { file_path: "a.test.js", content: "AKIAABCDEFGHIJKLMNOP" }).code, 2);
+  assert.equal(runCommand("no-secret-leak.sh", { file_path: "a.test.js", content: "api_key=abcdefghij1234567890abcd" }).code, 0);
+  assert.equal(runCommand("no-secret-leak.sh", { file_path: "a.js", content: "api_key=abcdefghij1234567890abcd" }).code, 2);
 });
 
 test("db-visor only saves commands that run mysql/psql/sqlite3, not the ones that mention them", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "dbv-"));
-  const fichero = path.join(home, ".config/herdr-app/data/db-ultima.json");
+  const file = path.join(home, ".config/herdr-app/data/db-ultima.json");
   const run = (command) => spawnSync("bash", [path.join(HOOKS, "db-visor.sh")], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command } }), env: { ...process.env, HOME: home }, encoding: "utf8" });
   for (const c of ["cat > main.js <<EOF\nuse mysql here\nEOF", "ls ~/.claude/mcp/mysql-mcp.sh", "echo mysql"]) {
     run(c);
-    assert.equal(fs.existsSync(fichero), false, c);
+    assert.equal(fs.existsSync(file), false, c);
   }
   for (const c of ['mysql -e "select 1"', 'MYSQL_PWD=x mysql -B -e "x"', 'cd a && psql -c "x"']) {
-    fs.rmSync(fichero, { force: true });
+    fs.rmSync(file, { force: true });
     run(c);
-    assert.equal(fs.existsSync(fichero), true, c);
+    assert.equal(fs.existsSync(file), true, c);
   }
 });
 

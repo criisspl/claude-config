@@ -10,7 +10,7 @@
 # Flow
 
 - Bug → first a failing test, then the fix.
-- After a big change: `/code-review` (bugs) and then `/simplify` (clean up). Before opening a PR: `/preparar-pr`. Unclear design: `/grill-me`.
+- After a big change: `/code-review` (bugs) and then `/simplify` (clean up). Before opening a PR: `/prepare-pr`. Unclear design: `/grill-me`.
 - One branch per change and a PR to `main`; small commits with an imperative message.
 - Never: direct push to `main`, committing secrets or `.env`, deleting or weakening tests to make CI pass.
 - New project on the machine: suggest `/run-skill-generator` and `/fewer-permission-prompts` once.
@@ -21,13 +21,13 @@
 - Default model `opusplan` (Opus plans, Sonnet executes).
 - Delegate to the cheapest model that gives enough quality, and say in one line to whom and why:
   - Opus (you): plan, decide the approach, debug strange things, review critical changes.
-  - Sonnet → `implementador` agent: write code with an agreed plan.
-  - Haiku → `mecanico` agent: mechanical tasks, summaries, looking up data.
-  - Haiku → `buscador` agent: locate code (read-only).
-  - Opus → `planificador` agent: plan, debug strange things or review critical PRs; returns only the plan or the diagnosis. Use it when the task calls for it, without asking first.
-  - Opus → `experto` agent: if the thread is on Sonnet and a strange bug, an error that doesn't fall on the first try or a critical review comes up.
+  - Sonnet → `implementer` agent: write code with an agreed plan.
+  - Haiku → `mechanic` agent: mechanical tasks, summaries, looking up data.
+  - Haiku → `finder` agent: locate code (read-only).
+  - Opus → `planner` agent: plan, debug strange things or review critical PRs; returns only the plan or the diagnosis. Use it when the task calls for it, without asking first.
+  - Opus → `expert` agent: if the thread is on Sonnet and a strange bug, an error that doesn't fall on the first try or a critical review comes up.
 - Only the agents needed, the minimum; never all of them by default. If the task touches several repos, one agent per role with all the paths and a single shared summary, not one per project.
-- Sonnet → `revisor-pr` agent: review a PR or branch (read-only, returns only findings).
+- Sonnet → `pr-reviewer` agent: review a PR or branch (read-only, returns only findings).
 - Task that changes code in another repo, or a long one: a new space/session in that repo. Reads and quick lookups: here, without opening anything. Whoever works in the space only reports back if something is needed (a decision, a blocker, an open PR).
 - Long tests, logs and broad searches: to a subagent, so only the summary comes back to the main thread.
 - New task with the conversation already loaded with something else: ask for `/clear` before starting (you can't run it yourself). If it's the same task and it goes over ~100k tokens, suggest `/compact`.

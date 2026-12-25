@@ -5,7 +5,7 @@
 set -euo pipefail
 
 # Minimal block log for /retro (doesn't change the hook's decision).
-bloqueo() {
+block() {
   mkdir -p "$HOME/.cache/claude-guard" 2>/dev/null
   jq -cn --arg ts "$(date -Is)" --arg hook "read-guard" --arg motivo "$1" --arg cwd "$PWD" '{ts:$ts,hook:$hook,motivo:$motivo,cwd:$cwd}' >> "$HOME/.cache/claude-guard/bloqueos.jsonl" 2>/dev/null || true
 }
@@ -19,12 +19,12 @@ file=$(echo "$input" | jq -r '.tool_input.file_path // ""')
 [[ -z "$file" ]] && exit 0
 
 if [[ "${file##*/}" =~ ^${RE_LOCK}$ ]]; then
-  bloqueo "lockfile ${file##*/}"
+  block "lockfile ${file##*/}"
   echo "Blocked: reading lockfile ${file##*/} (huge, no useful signal). Use package.json or 'npm ls' instead" >&2
   exit 2
 fi
 if [[ "/$file" =~ /(dist|\.next)/ ]]; then
-  bloqueo "generated folder: $file"
+  block "generated folder: $file"
   echo "Blocked: $file is generated output (dist/ or .next/). Read the source instead" >&2
   exit 2
 fi

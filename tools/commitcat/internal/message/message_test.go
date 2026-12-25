@@ -6,7 +6,7 @@ import (
 )
 
 func TestNormalize(t *testing.T) {
-	casos := []struct {
+	cases := []struct {
 		nombre, in, want string
 		wantErr          bool
 	}{
@@ -20,7 +20,7 @@ func TestNormalize(t *testing.T) {
 		{"empty", "  ", "", true},
 		{"prose", "Here is the message: feat: x", "", true},
 	}
-	for _, c := range casos {
+	for _, c := range cases {
 		t.Run(c.nombre, func(t *testing.T) {
 			got, err := Normalize(c.in)
 			if (err != nil) != c.wantErr {

@@ -25,30 +25,34 @@ ollama pull moondream   # or llava
 
 ```bash
 # Audit (exit code 1 if there are problems)
-uv run pixelalt auditar https://criisspl.github.io/portfolio/
+uv run pixelalt audit https://criisspl.github.io/portfolio/
 
 # Audit and suggest alt for the images with problems
-uv run pixelalt auditar https://criisspl.github.io/portfolio/ --sugerir
+uv run pixelalt audit https://criisspl.github.io/portfolio/ --suggest
 
 # Generate alt for every image
-uv run pixelalt generar https://criisspl.github.io/portfolio/ -p ollama -m llava
+uv run pixelalt generate https://criisspl.github.io/portfolio/ -p ollama -m llava
 ```
 
 Common options:
 
 | Option | Description |
 | --- | --- |
-| `-p, --proveedor` | `ollama`, `claude`, `falso` or `auto` (default: Claude if `ANTHROPIC_API_KEY` exists, otherwise Ollama) |
-| `-m, --modelo` | Vision model (default `moondream` on Ollama, `claude-haiku-5-5` on Claude) |
+| `-p, --provider` | `ollama`, `claude`, `fake` or `auto` (default: Claude if `ANTHROPIC_API_KEY` exists, otherwise Ollama) |
+| `-m, --model` | Vision model (default `moondream` on Ollama, `claude-haiku-5-5` on Claude) |
+
+The alt text is written in the language of the page (`<html lang>`, English if missing). Small local models may ignore it.
+
+The 0.1 names (`auditar`, `generar`, `--sugerir`, `--proveedor`, `--modelo`, `falso`) still work.
 
 Environment variables: `OLLAMA_HOST` (default `http://localhost:11434`) and `ANTHROPIC_API_KEY`
 (only for Claude; never store it in repo files).
 
 ## Audit rules
 
-- **sin-alt**: the image has no `alt` attribute.
-- **alt-vacio**: `alt=""` on an image that is not decorative (without `role="presentation"`, `role="none"` or `aria-hidden="true"`).
-- **alt-generico**: `image`, `photo`, `logo`, `IMG_2041.jpg`, etc. (Spanish ones such as `imagen` or `foto` too).
+- **missing-alt**: the image has no `alt` attribute.
+- **empty-alt**: `alt=""` on an image that is not decorative (without `role="presentation"`, `role="none"` or `aria-hidden="true"`).
+- **generic-alt**: `image`, `photo`, `logo`, `IMG_2041.jpg`, etc. (Spanish ones such as `imagen` or `foto` too).
 
 ## Development
 

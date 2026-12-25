@@ -46,7 +46,7 @@ func TestClaudeGenerate(t *testing.T) {
 	}
 }
 
-func TestClaudeSinKey(t *testing.T) {
+func TestClaudeWithoutKey(t *testing.T) {
 	_, err := (&Claude{}).Generate(context.Background(), "s", "d")
 	if !errors.Is(err, ErrNoAPIKey) {
 		t.Fatalf("err = %v", err)

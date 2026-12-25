@@ -13,7 +13,7 @@
 #   cw PROJ-211 -p               # only creates the worktree and prints its path
 #   cw my-project -P            # with the personal account («me · …» workspace: personal Claude and GitHub)
 #
-# Worktrees go in ~/projects/<repo>-<TICKET> (like mi-repo-PROJ-211).
+# Worktrees go in ~/projects/<repo>-<TICKET> (like my-repo-PROJ-211).
 # If the branch already exists it is reused; if the worktree already exists, it is just opened.
 set -euo pipefail
 
@@ -62,7 +62,7 @@ if [[ -n "$wt" ]]; then
   if common=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
     main=$(dirname "$common")
   elif [[ -z "$repo" ]]; then
-    main="$HOME/projects/mi-repo"
+    main="$HOME/projects/my-repo"
   else
     echo "Not a git repo: $dir" >&2; exit 1
   fi

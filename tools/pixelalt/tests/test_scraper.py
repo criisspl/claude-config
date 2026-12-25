@@ -1,4 +1,4 @@
-from pixelalt.scraper import extraer_imagenes
+from pixelalt.scraper import extract_images
 
 HTML = """
 <img src="/a.png" alt="One">
@@ -10,17 +10,17 @@ HTML = """
 """
 
 
-def test_extrae_urls_absolutas_sin_duplicados_ni_data():
-    imagenes = extraer_imagenes(HTML, "https://example.test/dir/")
-    assert [i.url for i in imagenes] == [
+def test_extracts_absolute_urls_without_duplicates_or_data():
+    images = extract_images(HTML, "https://example.test/dir/")
+    assert [i.url for i in images] == [
         "https://example.test/a.png",
         "https://example.test/dir/b.png",
         "https://cdn.test/c.png",
     ]
 
 
-def test_alt_y_decorativa():
-    a, b, c = extraer_imagenes(HTML, "https://example.test/dir/")
+def test_alt_and_decorative():
+    a, b, c = extract_images(HTML, "https://example.test/dir/")
     assert a.alt == "One"
     assert b.alt is None
-    assert c.alt == "" and c.decorativa
+    assert c.alt == "" and c.decorative

@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  comprobaciones:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - run: shellcheck -S warning hooks/*.sh herdr-app/cw install.sh tests/check.sh templates/git/prepare-commit-msg
       - run: bash tests/check.sh
-      - run: node web/construir.mjs
+      - run: node web/build.mjs
       - run: npx -y agnix@0.59.0 . --target claude-code
 
   pixelalt:

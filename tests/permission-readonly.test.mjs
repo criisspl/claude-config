@@ -6,14 +6,14 @@ import { fileURLToPath } from "node:url";
 
 const HOOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks", "permission-readonly.sh");
 
-const correr = (input) => {
+const runCommand = (input) => {
   const r = spawnSync("bash", [HOOK], { input: JSON.stringify(input), encoding: "utf8" });
   return { code: r.status, out: r.stdout };
 };
-const permiso = (command) =>
-  correr({ hook_event_name: "PermissionRequest", tool_name: "Bash", tool_input: { command } });
-const aprobado = (c) => {
-  const r = permiso(c);
+const permission = (command) =>
+  runCommand({ hook_event_name: "PermissionRequest", tool_name: "Bash", tool_input: { command } });
+const approved = (c) => {
+  const r = permission(c);
   if (r.code !== 0 || r.out === "") return false;
   assert.deepEqual(JSON.parse(r.out), {
     hookSpecificOutput: { hookEventName: "PermissionRequest", decision: { behavior: "allow" } },
@@ -29,7 +29,7 @@ test("permission-readonly approves read-only commands and their pipes", () => {
     "gh repo view", "gh auth status", "gh api repos/o/r/pulls/1", "gh api -X GET repos/o/r", "gh api --method=GET repos/o/r",
     "jq -r '.a' f.json", "rg -n 'a|b' src", "wc -l a.txt",
     "git diff | wc -l", "gh pr view 1 --json files | jq '.files'", "git log --oneline | rg fix | wc -l",
-  ]) assert.ok(aprobado(c), c);
+  ]) assert.ok(approved(c), c);
 });
 
 test("permission-readonly does not approve chains, redirections or substitutions", () => {
@@ -37,7 +37,7 @@ test("permission-readonly does not approve chains, redirections or substitutions
     "git status; rm -rf x", "git status && git push", "git status || true", "git status > out.txt", "git log >> out.txt",
     "git log $(rm x)", "git log `rm x`", "git status &", "git status\nrm x", 'rg "$(rm x)"', "jq . < f.json",
     "git log ${HOME}", "git diff | tee f", "git diff |", "| git diff",
-  ]) assert.ok(!aprobado(c), JSON.stringify(c));
+  ]) assert.ok(!approved(c), JSON.stringify(c));
 });
 
 test("permission-readonly does not approve write subcommands", () => {
@@ -55,17 +55,17 @@ test("permission-readonly does not approve write subcommands", () => {
     "rg --pre ./x foo", "rg --pre=./x foo", "rg --hostname-bin x foo",
     "rm -rf x", "ls", "cat f", "curl x", "bash -c 'git status'", "sh x", "env git status", "FOO=1 git status", "xargs git", "sed -i s/a/b/ f", "tee f",
     "", "   ",
-  ]) assert.ok(!aprobado(c), JSON.stringify(c));
+  ]) assert.ok(!approved(c), JSON.stringify(c));
 });
 
 test("permission-readonly: no output and exit 0 when it does not apply", () => {
-  const r = permiso("git push");
+  const r = permission("git push");
   assert.equal(r.code, 0);
   assert.equal(r.out, "");
 });
 
 test("permission-readonly ignores inputs that are not Bash", () => {
-  const r = correr({ tool_name: "Edit", tool_input: { file_path: "/x" } });
+  const r = runCommand({ tool_name: "Edit", tool_input: { file_path: "/x" } });
   assert.equal(r.code, 0);
   assert.equal(r.out, "");
 });

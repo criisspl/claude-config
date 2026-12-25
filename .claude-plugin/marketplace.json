@@ -2,18 +2,18 @@
   "name": "criisspl",
   "owner": { "name": "criisspl" },
   "metadata": {
-    "description": "criisspl's Claude Code config: guardas (safety hooks) and flujo (agents and skills)."
+    "description": "criisspl's Claude Code config: guards (safety hooks) and flow (agents and skills)."
   },
   "plugins": [
     {
-      "name": "guardas",
-      "source": "./plugins/guardas",
+      "name": "guards",
+      "source": "./plugins/guards",
       "description": "Safety and control hooks: git, rm, secrets, protected config, reads, context, cost."
     },
     {
-      "name": "flujo",
-      "source": "./plugins/flujo",
-      "description": "Agents (mecanico, buscador, implementador, revisor-pr, visual, experto, planificador) and workflow skills."
+      "name": "flow",
+      "source": "./plugins/flow",
+      "description": "Agents (mechanic, finder, implementer, pr-reviewer, visual, expert, planner) and workflow skills."
     }
   ]
 }

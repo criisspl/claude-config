@@ -6,7 +6,7 @@ set -uo pipefail
 
 command -v jq >/dev/null 2>&1 || { echo "Blocked: jq is missing, the hook cannot check anything (install it: apt/brew install jq)" >&2; exit 2; }
 # Minimal block log for /retro (doesn't change the hook's decision).
-bloqueo() {
+block() {
   mkdir -p "$HOME/.cache/claude-guard" 2>/dev/null
   jq -cn --arg ts "$(date -Is)" --arg hook "rm-safety" --arg motivo "$1" --arg cwd "$PWD" '{ts:$ts,hook:$hook,motivo:$motivo,cwd:$cwd}' >> "$HOME/.cache/claude-guard/bloqueos.jsonl" 2>/dev/null || true
 }
@@ -42,7 +42,7 @@ mkdir -p "$HOME/.cache/claude-guard"
 printf '%s\t%s\t%s\t%s\n' "$(date -Is)" "$mode" "$reason" "${command:0:300}" >> "$HOME/.cache/claude-guard/observe.log"
 
 if [[ "$mode" == block ]]; then
-  bloqueo "$reason"
+  block "$reason"
   echo "Blocked (rm-safety): $reason. If it is intentional, Cristina should run it by hand or set rm-safety.mode to observe." >&2
   exit 2
 fi

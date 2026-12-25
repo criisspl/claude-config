@@ -10,7 +10,7 @@ Reply in informal Spanish, short and to the point. No introductions, no repeatin
 ```
 
 ## 2. Account skills
-The chat has `grill-me` and `preparar-pr` (the ones in `skills/`), plus `revisar`, `limpiar`, `plan` and `caveman`, which aren't needed in Claude Code because `/code-review`, `/simplify`, plan mode and the caveman plugin already exist.
+The chat has `grill-me` and `prepare-pr` (the ones in `skills/`), plus `revisar`, `limpiar`, `plan` and `caveman`, which aren't needed in Claude Code because `/code-review`, `/simplify`, plan mode and the caveman plugin already exist.
 
 To upload a new skill to the chat, leave only `name`, `description`, `allowed-tools`, `license`, `compatibility` and `metadata` in the frontmatter. claude.ai rejects the rest (`model`, `effort`, `argument-hint`, `disable-model-invocation`…) instead of ignoring it.
 

@@ -1,23 +1,24 @@
 #!/usr/bin/env bash
 # Installs the generic Claude Code configuration (token saving) into
 # $CLAUDE_CONFIG_DIR or, if unset, into ~/.claude. Safe to repeat.
-# Optional extras (see README): ./install.sh agent-skills tdd-guard ...  |  ./install.sh todo
-# ./install.sh --solo-enlaces: only rebuilds the links (used by `claude-config update`).
+# Optional extras (see README): ./install.sh agent-skills tdd-guard ...  |  ./install.sh all
+# ./install.sh --links-only: only rebuilds the links (used by `claude-config update`).
+# The 1.x names `todo` and `--solo-enlaces` still work.
 set -euo pipefail
-SOLO_ENLACES=""
-if [ "${1:-}" = "--solo-enlaces" ]; then SOLO_ENLACES=1; shift; fi
+LINKS_ONLY=""
+case "${1:-}" in --links-only | --solo-enlaces) LINKS_ONLY=1; shift ;; esac
 EXTRAS=("$@")
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CFG="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 STAMP="$(date +%Y%m%d%H%M%S)"
 mkdir -p "$CFG/agents" "$CFG/skills" "$CFG/hooks"
-[ -n "$SOLO_ENLACES" ] || echo "→ Configuration in $CFG"
+[ -n "$LINKS_ONLY" ] || echo "→ Configuration in $CFG"
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # 1. Tools
-if [ -z "$SOLO_ENLACES" ]; then
+if [ -z "$LINKS_ONLY" ]; then
   if ! have rtk; then
     if have brew; then brew install rtk; else echo "⚠ rtk is missing: https://www.rtk-ai.app/"; fi
   fi
@@ -48,14 +49,14 @@ for d in "$REPO"/skills/*/; do d="${d%/}"; link "$d" "$CFG/skills/$(basename "$d
 BIN="${CLAUDE_CONFIG_BIN:-$HOME/.local/bin}"
 mkdir -p "$BIN"
 link "$REPO/bin/claude-config.mjs" "$BIN/claude-config"
-[ -n "$SOLO_ENLACES" ] || case ":$PATH:" in *":$BIN:"*) ;; *) echo "⚠ Add $BIN to your PATH to use the claude-config command" ;; esac
+[ -n "$LINKS_ONLY" ] || case ":$PATH:" in *":$BIN:"*) ;; *) echo "⚠ Add $BIN to your PATH to use the claude-config command" ;; esac
 # Links to things no longer in the repo (e.g. retired skills)
 for l in "$CFG"/skills/* "$CFG"/agents/*; do
   if [ -L "$l" ] && [ ! -e "$l" ]; then
     case "$(readlink "$l")" in "$REPO"/*) rm "$l"; echo "  removed: $l" ;; esac
   fi
 done
-[ -z "$SOLO_ENLACES" ] || exit 0
+[ -z "$LINKS_ONLY" ] || exit 0
 
 # 3. settings.json: merges without overwriting what's already there
 [ -f "$CFG/settings.json" ] && cp "$CFG/settings.json" "$CFG/settings.json.bak-$STAMP"
@@ -110,34 +111,34 @@ if have claude; then
   plugin DietrichGebert/ponytail ponytail@ponytail
 
   # 6. Optional extras: only the ones requested (each installed skill takes up context)
-  quiero() { local e; for e in ${EXTRAS[@]+"${EXTRAS[@]}"}; do if [ "$e" = "$1" ] || [ "$e" = todo ]; then return 0; fi; done; return 1; }
-  if quiero agent-skills; then plugin addyosmani/agent-skills agent-skills@addy-agent-skills; fi
-  if quiero anthropic-skills; then
+  wants() { local e; for e in ${EXTRAS[@]+"${EXTRAS[@]}"}; do if [ "$e" = "$1" ] || [ "$e" = all ] || [ "$e" = todo ]; then return 0; fi; done; return 1; }
+  if wants agent-skills; then plugin addyosmani/agent-skills agent-skills@addy-agent-skills; fi
+  if wants anthropic-skills; then
     plugin anthropics/skills document-skills@anthropic-agent-skills
   fi
-  if quiero ui-ux; then plugin nextlevelbuilder/ui-ux-pro-max-skill ui-ux-pro-max@ui-ux-pro-max-skill; fi
-  if quiero tdd-guard; then
+  if wants ui-ux; then plugin nextlevelbuilder/ui-ux-pro-max-skill ui-ux-pro-max@ui-ux-pro-max-skill; fi
+  if wants tdd-guard; then
     plugin nizos/tdd-guard tdd-guard@tdd-guard
     echo "  tdd-guard: run /tdd-guard:setup in every project where you want it"
   fi
-  if quiero claude-security; then
+  if wants claude-security; then
     plugin anthropics/claude-plugins-official claude-security@claude-plugins-official
   fi
-  if quiero trailofbits; then
+  if wants trailofbits; then
     plugin trailofbits/skills static-analysis@trailofbits
     plugin trailofbits/skills insecure-defaults@trailofbits
     echo "  trailofbits: there are more plugins (sharp-edges, fp-check...) in /plugin"
   fi
-  if quiero mobile-mcp; then
+  if wants mobile-mcp; then
     claude mcp get mobile-mcp >/dev/null 2>&1 ||
       claude mcp add -e MOBILEMCP_DISABLE_TELEMETRY=1 -s user mobile-mcp -- npx -y @mobilenext/mobile-mcp@1.0.11
   fi
-  if quiero dev-browser; then
+  if wants dev-browser; then
     have dev-browser || npm install -g dev-browser@0.2.9 || echo "⚠ Could not install dev-browser"
     claude mcp get dev-browser >/dev/null 2>&1 ||
       claude mcp add -s user dev-browser -- dev-browser mcp --headless
   fi
-  if quiero vercel; then npx -y skills add vercel-labs/agent-skills || echo "⚠ Could not add the Vercel skills"; fi
+  if wants vercel; then npx -y skills add vercel-labs/agent-skills || echo "⚠ Could not add the Vercel skills"; fi
 else
   echo "⚠ Can't find the claude command: add the MCP servers and plugins by hand"
 fi

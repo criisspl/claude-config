@@ -6,7 +6,7 @@ set -euo pipefail
 
 command -v jq >/dev/null 2>&1 || { echo "Blocked: jq is missing, the hook cannot check anything (install it: apt/brew install jq)" >&2; exit 2; }
 # Minimal block log for /retro (doesn't change the hook's decision).
-bloqueo() {
+block() {
   mkdir -p "$HOME/.cache/claude-guard" 2>/dev/null
   jq -cn --arg ts "$(date -Is)" --arg hook "protect-config" --arg motivo "$1" --arg cwd "$PWD" '{ts:$ts,hook:$hook,motivo:$motivo,cwd:$cwd}' >> "$HOME/.cache/claude-guard/bloqueos.jsonl" 2>/dev/null || true
 }
@@ -18,7 +18,7 @@ file=$(echo "$input" | jq -r '.tool_input.file_path // ""')
 name=$(basename "$file")
 
 if [[ "$name" =~ ^(\.eslintrc(\..+)?|\.oxlintrc\.jsonc?|tsconfig(\..+)?\.json|jest\.config\..+|vitest\.config\..+)$ ]]; then
-  bloqueo "$name"
+  block "$name"
   echo "Blocked: $name is lint/type/test config; it is not edited to make CI pass" >&2
   exit 2
 fi

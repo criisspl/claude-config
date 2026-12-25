@@ -14,19 +14,19 @@ import (
 	"github.com/criisspl/claude-config/tools/commitcat/internal/provider"
 )
 
-// fake implements provider.Provider without network.
-type falso struct {
+// fakeProvider implements provider.Provider without network.
+type fakeProvider struct {
 	resp string
 	err  error
 	diff string
 }
 
-func (f *falso) Generate(_ context.Context, _, diff string) (string, error) {
+func (f *fakeProvider) Generate(_ context.Context, _, diff string) (string, error) {
 	f.diff = diff
 	return f.resp, f.err
 }
 
-func repoTemporal(t *testing.T, staged bool) string {
+func tempRepo(t *testing.T, staged bool) string {
 	t.Helper()
 	dir := t.TempDir()
 	for _, args := range [][]string{
@@ -50,9 +50,9 @@ func repoTemporal(t *testing.T, staged bool) string {
 	return dir
 }
 
-func TestRunImprimeMensaje(t *testing.T) {
-	dir := repoTemporal(t, true)
-	f := &falso{resp: "feat: add a.txt"}
+func TestRunPrintsMessage(t *testing.T) {
+	dir := tempRepo(t, true)
+	f := &fakeProvider{resp: "feat: add a.txt"}
 	var out bytes.Buffer
 	if err := run(context.Background(), &options{dir: dir}, f, &out); err != nil {
 		t.Fatal(err)
@@ -66,8 +66,8 @@ func TestRunImprimeMensaje(t *testing.T) {
 }
 
 func TestRunCommit(t *testing.T) {
-	dir := repoTemporal(t, true)
-	if err := run(context.Background(), &options{dir: dir, commit: true}, &falso{resp: "feat: add a.txt"}, &bytes.Buffer{}); err != nil {
+	dir := tempRepo(t, true)
+	if err := run(context.Background(), &options{dir: dir, commit: true}, &fakeProvider{resp: "feat: add a.txt"}, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
 	out, err := exec.Command("git", "-C", dir, "log", "-1", "--format=%s").Output()
@@ -76,17 +76,17 @@ func TestRunCommit(t *testing.T) {
 	}
 }
 
-func TestRunSinStaged(t *testing.T) {
-	dir := repoTemporal(t, false)
-	err := run(context.Background(), &options{dir: dir}, &falso{resp: "feat: x"}, &bytes.Buffer{})
+func TestRunNothingStaged(t *testing.T) {
+	dir := tempRepo(t, false)
+	err := run(context.Background(), &options{dir: dir}, &fakeProvider{resp: "feat: x"}, &bytes.Buffer{})
 	if !errors.Is(err, git.ErrNoStaged) {
 		t.Fatalf("err = %v", err)
 	}
 }
 
-func TestRunRespuestaInvalida(t *testing.T) {
-	dir := repoTemporal(t, true)
-	if err := run(context.Background(), &options{dir: dir}, &falso{resp: "hello world"}, &bytes.Buffer{}); err == nil {
+func TestRunInvalidReply(t *testing.T) {
+	dir := tempRepo(t, true)
+	if err := run(context.Background(), &options{dir: dir}, &fakeProvider{resp: "hello world"}, &bytes.Buffer{}); err == nil {
 		t.Fatal("expected an error")
 	}
 }

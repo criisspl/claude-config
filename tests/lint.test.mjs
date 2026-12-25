@@ -8,16 +8,16 @@ import { lint } from "./lint.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Minimal repo in a temporary folder: `ficheros` is { path: content }. */
-function repo(ficheros) {
+/** Minimal repo in a temporary folder: `files` is { path: content }. */
+function repo(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lint-"));
-  for (const [rel, texto] of Object.entries(ficheros)) {
+  for (const [rel, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
-    fs.writeFileSync(path.join(dir, rel), texto);
+    fs.writeFileSync(path.join(dir, rel), text);
   }
   return dir;
 }
-const pack = (requiere = []) => JSON.stringify({ nombre: "a", descripcion: "x", detecta: [{ npm: "a" }], requiere });
+const pack = (requires = []) => JSON.stringify({ nombre: "a", descripcion: "x", detecta: [{ npm: "a" }], requiere: requires });
 
 test("the real repo passes the lint", () => {
   assert.deepEqual(lint(REPO), []);
@@ -57,10 +57,10 @@ test("relative link broken or outside the pack", () => {
     "packs/a/other.md": "x",
     "packs/b/pack.json": pack(),
   });
-  const salida = lint(dir);
-  assert.equal(salida.length, 2);
-  assert.match(salida.join("\n"), /nothing\.md/);
-  assert.match(salida.join("\n"), /\.\.\/b\/pack\.json/);
+  const output = lint(dir);
+  assert.equal(output.length, 2);
+  assert.match(output.join("\n"), /nothing\.md/);
+  assert.match(output.join("\n"), /\.\.\/b\/pack\.json/);
 });
 
 test("hook that uses an optional tool without command -v", () => {
@@ -68,7 +68,7 @@ test("hook that uses an optional tool without command -v", () => {
     "hooks/bad.sh": "#!/bin/bash\n# node in a comment\nexec python3 -c 'x'\n",
     "hooks/good.sh": "#!/bin/bash\ncommand -v python3 >/dev/null || exit 0\npython3 -c 'x'\n",
   });
-  const salida = lint(dir);
-  assert.equal(salida.length, 1);
-  assert.match(salida[0], /bad\.sh.*python3/);
+  const output = lint(dir);
+  assert.equal(output.length, 1);
+  assert.match(output[0], /bad\.sh.*python3/);
 });

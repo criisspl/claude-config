@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PostToolUse: saves the last SQL query (DB MCP or mysql/psql/sqlite3 via Bash) for the herdr-app mi-db mod.
+# PostToolUse: saves the last SQL query (DB MCP or mysql/psql/sqlite3 via Bash) for the herdr-app my-db mod.
 # Also saves the terminal (HC_TERMINAL_ID) so the panel only shows in its tab. Writes ~/.config/herdr-app/data/db-ultima.json. Never blocks (exit 0).
 command -v python3 >/dev/null 2>&1 || exit 0
 exec python3 -c '

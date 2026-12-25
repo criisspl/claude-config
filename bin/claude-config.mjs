@@ -4,14 +4,14 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { aplicar, biblioteca, cambiosEntre, catalogo, detectar, leerLock, modificados, version } from "../lib/paquetes.mjs";
-import { abrir } from "../lib/terminal.mjs";
+import { apply, library, changesBetween, catalog, detect, readLock, modified, version } from "../lib/packs.mjs";
+import { open } from "../lib/terminal.mjs";
 
 const LIB = path.resolve(path.dirname(fs.realpathSync(fileURLToPath(import.meta.url))), "..");
-const AYUDA = `Usage: claude-config <command> [options]
+const HELP = `Usage: claude-config <command> [options]
 
   ui                  Interactive interface (also with no command): packs, status, library and what's new
-  init [--solo a,b]   Detects the project's tech stack and installs its packs
+  init [--only a,b]   Detects the project's tech stack and installs its packs
   add <pack...>       Adds packs
   remove <pack...>    Removes packs (never deletes what you have modified)
   update              Downloads the latest published version, updates the global setup (~/.claude)
@@ -24,34 +24,34 @@ const AYUDA = `Usage: claude-config <command> [options]
 Options: -C <dir> to work on another project (defaults to the current folder).`;
 
 const args = process.argv.slice(2);
-let proyecto = process.cwd();
+let project = process.cwd();
 const iC = args.indexOf("-C");
 if (iC !== -1) {
-  proyecto = path.resolve(args[iC + 1] ?? ".");
+  project = path.resolve(args[iC + 1] ?? ".");
   args.splice(iC, 2);
 }
 // With no command in a terminal, the interface; in scripts and pipes, the help.
-const [cmd = process.stdin.isTTY && process.stdout.isTTY ? "ui" : undefined, ...resto] = args;
+const [cmd = process.stdin.isTTY && process.stdout.isTTY ? "ui" : undefined, ...rest] = args;
 
-const lineasInforme = (r) => [
+const reportLines = (r) => [
   `✓ claude-config v${r.version} · packs: ${r.paquetes.join(", ") || "none"}`,
-  ...r.escritos.map((f) => `  + ${f}`),
-  ...r.borrados.map((f) => `  - ${f}`),
-  ...r.conflictos.map((f) => `  ⚠ you changed ${f}: the new version is in ${f}.nuevo`),
-  ...r.conservados.map((f) => `  ⚠ ${f} no longer belongs to any pack, but you changed it: not deleting it`),
+  ...r.written.map((f) => `  + ${f}`),
+  ...r.deleted.map((f) => `  - ${f}`),
+  ...r.conflicts.map((f) => `  ⚠ you changed ${f}: the new version is in ${f}.nuevo`),
+  ...r.kept.map((f) => `  ⚠ ${f} no longer belongs to any pack, but you changed it: not deleting it`),
   "  CLAUDE.md updated (claude-config block). Review and commit the changes.",
 ];
-const informar = (r) => console.log(lineasInforme(r).join("\n"));
+const report = (r) => console.log(reportLines(r).join("\n"));
 
 /** REVIEW.md: guide for /code-review; copied once and owned by the project (claude-config does not manage it). */
-function copiarReview() {
-  const review = path.join(proyecto, "REVIEW.md");
+function copyReview() {
+  const review = path.join(project, "REVIEW.md");
   if (fs.existsSync(review)) return [];
   fs.copyFileSync(path.join(LIB, "templates", "REVIEW.md"), review);
   return ["+ REVIEW.md (followed by /code-review: adapt it to the project)"];
 }
 
-function sinLock() {
+function noLock() {
   console.error("This project doesn't use claude-config yet: run `claude-config init`.");
   process.exit(1);
 }
@@ -59,7 +59,7 @@ function sinLock() {
 const git = (...a) => execFileSync("git", ["-C", LIB, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
 /** Moves the library to the latest published version (vX.Y.Z tag); with no tags, to the tip of main. */
-function actualizarLibreria() {
+function updateLibrary() {
   git("fetch", "--tags", "--quiet", "origin");
   const tags = git("tag", "-l", "v*", "--sort=-v:refname").split("\n").filter(Boolean);
   if (tags.length) git("-c", "advice.detachedHead=false", "checkout", "--quiet", tags[0]);
@@ -67,117 +67,118 @@ function actualizarLibreria() {
 }
 
 try {
-  const cat = catalogo(LIB);
+  const cat = catalog(LIB);
   switch (cmd) {
     case "ui": {
       if (!process.stdin.isTTY || !process.stdout.isTTY) throw new Error("`claude-config ui` needs an interactive terminal.");
-      const leer = () => ({
-        proyecto,
+      const read = () => ({
+        project: project,
         version: version(LIB),
         cat,
-        lock: leerLock(proyecto),
-        detectados: detectar(proyecto, cat),
-        modificados: modificados(proyecto),
-        biblioteca: biblioteca(LIB),
-        novedades: cambiosEntre(LIB, "", version(LIB)).split("\n").filter(Boolean),
+        lock: readLock(project),
+        detected: detect(project, cat),
+        modified: modified(project),
+        library: library(LIB),
+        news: changesBetween(LIB, "", version(LIB)).split("\n").filter(Boolean),
       });
-      const instalar = (ids) => {
-        const nuevo = !leerLock(proyecto);
-        return [...lineasInforme(aplicar(proyecto, LIB, ids)), ...(nuevo ? copiarReview() : [])];
+      const install = (ids) => {
+        const fresh = !readLock(project);
+        return [...reportLines(apply(project, LIB, ids)), ...(fresh ? copyReview() : [])];
       };
-      if ((await abrir({ leer, instalar })) === "actualizar") {
-        execFileSync(process.execPath, [path.join(LIB, "bin", "claude-config.mjs"), "-C", proyecto, "update"], { stdio: "inherit" });
+      if ((await open({ read, install })) === "update") {
+        execFileSync(process.execPath, [path.join(LIB, "bin", "claude-config.mjs"), "-C", project, "update"], { stdio: "inherit" });
       }
       break;
     }
     case "init": {
-      if (leerLock(proyecto)) {
+      if (readLock(project)) {
         console.log("It already uses claude-config: use `claude-config add`, `remove` or `update`.");
         break;
       }
-      const iSolo = resto.indexOf("--solo");
-      const ids = iSolo !== -1 ? (resto[iSolo + 1] ?? "").split(",").filter(Boolean) : detectar(proyecto, cat);
+      const iOnly = rest.findIndex((a) => a === "--only" || a === "--solo");
+      const ids = iOnly !== -1 ? (rest[iOnly + 1] ?? "").split(",").filter(Boolean) : detect(project, cat);
       console.log(ids.length ? `Detected: ${ids.join(", ")}` : "No technology from the catalog detected (`claude-config list`).");
-      informar(aplicar(proyecto, LIB, ids));
-      for (const l of copiarReview()) console.log(l);
+      report(apply(project, LIB, ids));
+      for (const l of copyReview()) console.log(l);
       break;
     }
     case "add":
     case "remove": {
-      const lock = leerLock(proyecto) ?? sinLock();
-      if (!resto.length) throw new Error(`Say which packs: claude-config ${cmd} <pack...>`);
-      const ids = cmd === "add" ? [...lock.paquetes, ...resto] : lock.paquetes.filter((p) => !resto.includes(p));
-      informar(aplicar(proyecto, LIB, ids));
+      const lock = readLock(project) ?? noLock();
+      if (!rest.length) throw new Error(`Say which packs: claude-config ${cmd} <pack...>`);
+      const ids = cmd === "add" ? [...lock.paquetes, ...rest] : lock.paquetes.filter((p) => !rest.includes(p));
+      report(apply(project, LIB, ids));
       // The lock moves to the library version: if it was behind, show what changed.
-      if (lock.version !== version(LIB)) console.log(`\nWhat's new since v${lock.version}:\n\n${cambiosEntre(LIB, lock.version, version(LIB))}`);
+      if (lock.version !== version(LIB)) console.log(`\nWhat's new since v${lock.version}:\n\n${changesBetween(LIB, lock.version, version(LIB))}`);
       break;
     }
     case "update": {
-      const lock = leerLock(proyecto);
-      const antes = version(LIB);
-      actualizarLibreria();
+      const lock = readLock(project);
+      const before = version(LIB);
+      updateLibrary();
       // The global setup (~/.claude): links new skills and agents and removes retired ones.
       console.log("Global:");
-      execFileSync("bash", [path.join(LIB, "install.sh"), "--solo-enlaces"], { stdio: "inherit" });
+      execFileSync("bash", [path.join(LIB, "install.sh"), "--links-only"], { stdio: "inherit" });
       if (!lock) {
-        const ahora = version(LIB);
-        console.log(ahora === antes ? `✓ You already had the latest version (v${ahora}).` : `✓ claude-config v${antes} → v${ahora}\n\n${cambiosEntre(LIB, antes, ahora)}`);
+        const now = version(LIB);
+        console.log(now === before ? `✓ You already had the latest version (v${now}).` : `✓ claude-config v${before} → v${now}\n\n${changesBetween(LIB, before, now)}`);
         console.log("(Outside a claude-config project only the global setup is updated.)");
         break;
       }
       // Applied with the freshly downloaded code, in case the command itself changed.
-      execFileSync(process.execPath, [path.join(LIB, "bin", "claude-config.mjs"), "-C", proyecto, "aplicar"], { stdio: "inherit" });
-      const nueva = version(LIB);
-      if (nueva !== lock.version) console.log(`\nWhat's new since v${lock.version}:\n\n${cambiosEntre(LIB, lock.version, nueva)}`);
+      execFileSync(process.execPath, [path.join(LIB, "bin", "claude-config.mjs"), "-C", project, "apply"], { stdio: "inherit" });
+      const latest = version(LIB);
+      if (latest !== lock.version) console.log(`\nWhat's new since v${lock.version}:\n\n${changesBetween(LIB, lock.version, latest)}`);
       else console.log("You already had the latest version.");
       break;
     }
-    case "aplicar": {
-      const lock = leerLock(proyecto) ?? sinLock();
-      informar(aplicar(proyecto, LIB, lock.paquetes.filter((p) => cat[p])));
-      const sugeridos = detectar(proyecto, cat).filter((p) => !lock.paquetes.includes(p));
-      if (sugeridos.length) console.log(`  Detected and not installed: ${sugeridos.join(", ")} (claude-config add ...)`);
+    case "apply":
+    case "aplicar": { // 1.x name, still called by the `update` of 1.x installs
+      const lock = readLock(project) ?? noLock();
+      report(apply(project, LIB, lock.paquetes.filter((p) => cat[p])));
+      const suggested = detect(project, cat).filter((p) => !lock.paquetes.includes(p));
+      if (suggested.length) console.log(`  Detected and not installed: ${suggested.join(", ")} (claude-config add ...)`);
       break;
     }
     case "status": {
-      const lock = leerLock(proyecto) ?? sinLock();
-      let publicada = "";
+      const lock = readLock(project) ?? noLock();
+      let published = "";
       try {
         const tags = git("ls-remote", "--tags", "--refs", "origin", "v*").match(/v\d+\.\d+\.\d+/g) ?? [];
         const num = (t) => t.slice(1).split(".").map(Number);
         tags.sort((a, b) => num(b).reduce((r, x, i) => r || x - num(a)[i], 0));
-        if (tags[0]) publicada = ` · latest published: ${tags[0]}`;
-        if (tags[0] && tags[0] !== `v${lock.version}`) publicada += " (run `claude-config update`)";
+        if (tags[0]) published = ` · latest published: ${tags[0]}`;
+        if (tags[0] && tags[0] !== `v${lock.version}`) published += " (run `claude-config update`)";
       } catch {
         // No network or no remote: report only local information.
       }
-      console.log(`Project: v${lock.version} · library: v${version(LIB)}${publicada}`);
+      console.log(`Project: v${lock.version} · library: v${version(LIB)}${published}`);
       console.log(`Packs: ${lock.paquetes.join(", ") || "none"}`);
-      const mod = modificados(proyecto);
+      const mod = modified(project);
       if (mod.length) console.log(`Modified by hand: ${mod.join(", ")}`);
-      const sugeridos = detectar(proyecto, cat).filter((p) => !lock.paquetes.includes(p));
-      if (sugeridos.length) console.log(`Detected and not installed: ${sugeridos.join(", ")}`);
+      const suggested = detect(project, cat).filter((p) => !lock.paquetes.includes(p));
+      if (suggested.length) console.log(`Detected and not installed: ${suggested.join(", ")}`);
       break;
     }
     case "check": {
-      const lock = leerLock(proyecto) ?? sinLock();
-      const problemas = modificados(proyecto).map((f) => `modified by hand: ${f}`);
-      if (lock.version !== version(LIB)) problemas.push(`the project is on v${lock.version} and the library on v${version(LIB)} (claude-config aplicar)`);
-      const sugeridos = detectar(proyecto, cat).filter((p) => !lock.paquetes.includes(p));
-      if (sugeridos.length) console.log(`  Note: detected and not installed: ${sugeridos.join(", ")} (claude-config add ...)`);
-      if (problemas.length) {
-        console.error(problemas.map((p) => `✗ ${p}`).join("\n"));
+      const lock = readLock(project) ?? noLock();
+      const problems = modified(project).map((f) => `modified by hand: ${f}`);
+      if (lock.version !== version(LIB)) problems.push(`the project is on v${lock.version} and the library on v${version(LIB)} (claude-config apply)`);
+      const suggested = detect(project, cat).filter((p) => !lock.paquetes.includes(p));
+      if (suggested.length) console.log(`  Note: detected and not installed: ${suggested.join(", ")} (claude-config add ...)`);
+      if (problems.length) {
+        console.error(problems.map((p) => `✗ ${p}`).join("\n"));
         process.exit(1);
       }
       console.log("✓ claude-config up to date");
       break;
     }
     case "list": {
-      const instalados = leerLock(proyecto)?.paquetes ?? [];
-      const detectados = detectar(proyecto, cat);
+      const installed = readLock(project)?.paquetes ?? [];
+      const detected = detect(project, cat);
       for (const p of Object.values(cat)) {
-        const marca = instalados.includes(p.id) ? "✓" : detectados.includes(p.id) ? "·" : " ";
-        console.log(`${marca} ${p.id.padEnd(20)} ${p.descripcion}`);
+        const mark = installed.includes(p.id) ? "✓" : detected.includes(p.id) ? "·" : " ";
+        console.log(`${mark} ${p.id.padEnd(20)} ${p.descripcion}`);
       }
       break;
     }
@@ -186,7 +187,7 @@ try {
       console.log(version(LIB));
       break;
     default:
-      console.log(AYUDA);
+      console.log(HELP);
       if (cmd && cmd !== "help" && cmd !== "--help") process.exit(1);
   }
 } catch (e) {

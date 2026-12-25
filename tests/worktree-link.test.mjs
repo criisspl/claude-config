@@ -11,7 +11,7 @@ const HOOK = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hook
 const git = (cwd, ...a) =>
   spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...a], { cwd, encoding: "utf8" });
 
-function escenario() {
+function scenario() {
   const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "wt-")));
   const main = path.join(base, "main");
   fs.mkdirSync(main);
@@ -27,12 +27,12 @@ function escenario() {
   return { main, wt };
 }
 
-const correr = (cwd, input = { cwd }) =>
+const runCommand = (cwd, input = { cwd }) =>
   spawnSync("bash", [HOOK], { input: JSON.stringify(input), cwd, encoding: "utf8" });
 
 test("worktree-link links settings.local.json and .env.local from the main repo", () => {
-  const { main, wt } = escenario();
-  assert.equal(correr(wt).status, 0);
+  const { main, wt } = scenario();
+  assert.equal(runCommand(wt).status, 0);
   for (const f of [".claude/settings.local.json", ".env.local"]) {
     const p = path.join(wt, f);
     assert.ok(fs.lstatSync(p).isSymbolicLink(), f);
@@ -41,39 +41,39 @@ test("worktree-link links settings.local.json and .env.local from the main repo"
 });
 
 test("worktree-link is idempotent", () => {
-  const { wt } = escenario();
-  correr(wt);
-  assert.equal(correr(wt).status, 0);
+  const { wt } = scenario();
+  runCommand(wt);
+  assert.equal(runCommand(wt).status, 0);
   assert.ok(fs.lstatSync(path.join(wt, ".env.local")).isSymbolicLink());
 });
 
 test("worktree-link does not overwrite what already exists in the worktree", () => {
-  const { wt } = escenario();
+  const { wt } = scenario();
   fs.writeFileSync(path.join(wt, ".env.local"), "OWN=1\n");
-  correr(wt);
+  runCommand(wt);
   assert.equal(fs.readFileSync(path.join(wt, ".env.local"), "utf8"), "OWN=1\n");
   assert.ok(!fs.lstatSync(path.join(wt, ".env.local")).isSymbolicLink());
   assert.ok(fs.lstatSync(path.join(wt, ".claude", "settings.local.json")).isSymbolicLink());
 });
 
 test("worktree-link creates nothing if the main repo lacks the file", () => {
-  const { main, wt } = escenario();
+  const { main, wt } = scenario();
   fs.rmSync(path.join(main, ".env.local"));
-  correr(wt);
+  runCommand(wt);
   assert.ok(!fs.existsSync(path.join(wt, ".env.local")));
 });
 
 test("worktree-link does nothing in the main repo or outside a repo", () => {
-  const { main } = escenario();
-  assert.equal(correr(main).status, 0);
+  const { main } = scenario();
+  assert.equal(runCommand(main).status, 0);
   assert.ok(!fs.lstatSync(path.join(main, ".env.local")).isSymbolicLink());
-  const fuera = fs.mkdtempSync(path.join(os.tmpdir(), "wt-"));
-  assert.equal(correr(fuera).status, 0);
-  assert.deepEqual(fs.readdirSync(fuera), []);
+  const removed = fs.mkdtempSync(path.join(os.tmpdir(), "wt-"));
+  assert.equal(runCommand(removed).status, 0);
+  assert.deepEqual(fs.readdirSync(removed), []);
 });
 
 test("worktree-link uses the cwd from the hook input", () => {
-  const { wt } = escenario();
-  assert.equal(correr(os.tmpdir(), { cwd: wt }).status, 0);
+  const { wt } = scenario();
+  assert.equal(runCommand(os.tmpdir(), { cwd: wt }).status, 0);
   assert.ok(fs.lstatSync(path.join(wt, ".env.local")).isSymbolicLink());
 });

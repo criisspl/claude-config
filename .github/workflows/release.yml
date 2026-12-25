@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  publicar:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,5 +24,5 @@ jobs:
           if git rev-parse -q --verify "refs/tags/$v" >/dev/null; then
             echo "$v already exists"; exit 0
           fi
-          awk -v ver="## ${v#v}" '$0 == ver {dentro=1; next} /^## / && dentro {exit} dentro' CHANGELOG.md > notas.md
-          gh release create "$v" --title "$v" --notes-file notas.md --target "$GITHUB_SHA"
+          awk -v ver="## ${v#v}" '$0 == ver {inside=1; next} /^## / && inside {exit} inside' CHANGELOG.md > notes.md
+          gh release create "$v" --title "$v" --notes-file notes.md --target "$GITHUB_SHA"

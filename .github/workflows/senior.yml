@@ -23,20 +23,20 @@ jobs:
       PR: ${{ github.event.pull_request.number || github.event.issue.number }}
     steps:
       - name: Check secret
-        id: secreto
+        id: secret
         run: |
-          echo "hay=${TOKEN:+si}" >> "$GITHUB_OUTPUT"
+          echo "present=${TOKEN:+yes}" >> "$GITHUB_OUTPUT"
           [ -n "$TOKEN" ] || echo "::notice::The CLAUDE_CODE_OAUTH_TOKEN secret is missing: no review"
       - uses: actions/checkout@v6
-        if: steps.secreto.outputs.hay == 'si'
+        if: steps.secret.outputs.present == 'yes'
         with:
           ref: refs/pull/${{ env.PR }}/head
           fetch-depth: 1
       - name: Senior agent instructions
-        if: steps.secreto.outputs.hay == 'si'
+        if: steps.secret.outputs.present == 'yes'
         run: curl -fsSL https://raw.githubusercontent.com/criisspl/claude-config/main/agents/senior.md -o "$RUNNER_TEMP/senior.md"
       - uses: anthropics/claude-code-action@v1
-        if: steps.secreto.outputs.hay == 'si'
+        if: steps.secret.outputs.present == 'yes'
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
