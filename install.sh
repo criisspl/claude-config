@@ -120,9 +120,13 @@ if have claude; then
     plugin nizos/tdd-guard tdd-guard@tdd-guard
     echo "  tdd-guard: ejecuta /tdd-guard:setup en cada proyecto donde lo quieras"
   fi
+  if quiero claude-security; then
+    plugin anthropics/claude-plugins-official claude-security@claude-plugins-official
+  fi
   if quiero trailofbits; then
-    plugin trailofbits/skills
-    echo "  trailofbits: elige los plugins que quieras con /plugin"
+    plugin trailofbits/skills static-analysis@trailofbits
+    plugin trailofbits/skills insecure-defaults@trailofbits
+    echo "  trailofbits: hay más plugins (sharp-edges, fp-check...) en /plugin"
   fi
   if quiero mobile-mcp; then
     claude mcp get mobile-mcp >/dev/null 2>&1 ||

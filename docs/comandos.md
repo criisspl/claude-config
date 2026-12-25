@@ -29,8 +29,14 @@ Vienen con Claude Code; no hay que instalar nada. Lista completa: <https://code.
 | Comando | Para qué |
 | --- | --- |
 | `/auditar` | Audita el proyecto con los escáneres instalados (`npm audit`, `osv-scanner`, `semgrep`, `gitleaks`), resume por severidad y propone el arreglo de lo crítico y alto. Deja `.claude/auditoria/ultima.json` y `historial.jsonl` (ignorados por git) para el panel de Herdr. `/auditar arreglar <id>` o `arreglar criticos` aplica los arreglos y vuelve a auditar. Sin los escáneres, los marca `no-disponible` y dice cómo instalarlos; no instala nada. |
+| `/security-review` | De serie: revisa los cambios pendientes de la rama. Para antes de abrir una PR. |
+| `/claude-security` | Escaneo a fondo del repo, o solo de la rama con `/claude-security scan my branch`. Los parches no se aplican solos. Extra `claude-security` de `install.sh`. |
 
-El script también se puede lanzar suelto en la raíz de un proyecto: `skills/auditar/auditar.sh [--ci]`. Con `--ci` sale con 1 si hay críticos nuevos respecto a la ejecución anterior.
+De menos a más gasto: `/auditar` (dependencias, secretos y Semgrep) → `/security-review` (los cambios) → `/claude-security` (a fondo, de vez en cuando).
+
+Para auditar un repo entero en un contenedor está [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill). No va en `install.sh`: según su README, un repo mediano cuesta entre 17 y 51 $.
+
+El script de `/auditar` también se puede lanzar suelto en la raíz de un proyecto: `skills/auditar/auditar.sh [--ci]`. Con `--ci` sale con 1 si hay críticos nuevos respecto a la ejecución anterior.
 
 ## Tokens y contexto
 

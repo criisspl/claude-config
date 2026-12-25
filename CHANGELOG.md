@@ -6,6 +6,12 @@ Cada versión publicada tiene su sección `## X.Y.Z`. Al subir `VERSION` en `mai
 - **Menor** (1.1.0): paquetes o skills nuevos, reglas nuevas.
 - **Parche** (1.0.1): correcciones de texto o de errores.
 
+## 1.15.0
+
+- Extra `claude-security` en `install.sh`: plugin oficial de Anthropic para escanear el repo o la rama.
+- El extra `trailofbits` instala `static-analysis` e `insecure-defaults`; antes solo añadía el marketplace.
+- `docs/comandos.md`: `/security-review`, `/claude-security` y cuándo usar cada uno.
+
 ## 1.14.1
 
 - `protect-config` bloquea editar `.oxlintrc.json(c)`, como ya hacía con `.eslintrc`, y pide confirmación para `.oxfmtrc.json(c)`.
