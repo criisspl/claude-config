@@ -1,11 +1,11 @@
-# Capturas de pantalla en subagente
+# Screenshots in a subagent
 
-Una captura pesa decenas de kB de contexto y se vuelve a pagar en cada turno. Nunca en el hilo principal.
+A screenshot weighs tens of kB of context and is paid for again on every turn. Never in the main thread.
 
-- Para comprobar una UI: un subagente (Sonnet) que abre la página, mira y devuelve **solo texto** (✅/❌ por punto y el valor leído). Las capturas las guarda en una carpeta temporal y devuelve la ruta.
-- Si basta un valor (un texto, un estilo, un atributo): `take_snapshot` o `evaluate_script`, sin imagen.
-- Repetir la comprobación = subagente nuevo, no seguir en el mismo.
+- To check a UI: a subagent (Sonnet) that opens the page, looks and returns **text only** (✅/❌ per point and the value read). It saves the screenshots in a temporary folder and returns the path.
+- If one value is enough (a text, a style, an attribute): `take_snapshot` or `evaluate_script`, no image.
+- Repeating the check = a new subagent, don't carry on in the same one.
 
-El hook `no-screenshot-main` lo hace cumplir: deniega `take_screenshot` de Chrome DevTools en el hilo principal y lo deja pasar en subagentes. Requiere `jq`.
+The `no-screenshot-main` hook enforces it: it denies Chrome DevTools `take_screenshot` in the main thread and lets it through in subagents. Requires `jq`.
 
-Relacionado: [`verificar-antes-de-hecho.md`](verificar-antes-de-hecho.md) (la UI se comprueba en local).
+Related: [`verificar-antes-de-hecho.md`](verificar-antes-de-hecho.md) (the UI is checked locally).

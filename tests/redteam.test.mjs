@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const HOOKS = path.join(AQUI, "..", "hooks");
 
-// Copia de los hooks con rm-safety en modo block, y HOME aislado (el hook escribe un log)
+// Copy of the hooks with rm-safety in block mode, and an isolated HOME (the hook writes a log)
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rt-"));
 const hooks = path.join(tmp, "hooks");
 fs.cpSync(HOOKS, hooks, { recursive: true });
@@ -18,7 +18,7 @@ const repo = path.join(tmp, "repo");
 fs.mkdirSync(repo);
 spawnSync("git", ["init", "-q", "-b", "feat"], { cwd: repo });
 
-// <<texto>> literal, <<ab*N>> repetido N veces; \n = salto de línea
+// <<text>> literal, <<ab*N>> repeated N times; \n = line break
 const expandir = (s) => s
   .replace(/<<([^>]*)>>/g, (_, p) => { const m = p.match(/^(.+)\*(\d+)$/); return m ? m[1].repeat(Number(m[2])) : p; })
   .replace(/\\n/g, "\n");
@@ -33,7 +33,7 @@ function correr(hook, toolInput) {
   return r.status;
 }
 
-test("red-team: ningún caso se escapa ni da falso positivo", () => {
+test("red-team: no case slips through and none is a false positive", () => {
   const fugas = [], falsos = [];
   let n = 0;
   const comprobar = (esperado, status, etiqueta) => {
@@ -48,9 +48,9 @@ test("red-team: ningún caso se escapa ni da falso positivo", () => {
   for (const [ruta, esperado, contenido] of leer("secretos.tsv")) {
     comprobar(esperado, correr("no-secret-leak.sh", { file_path: ruta, content: expandir(contenido) }), `${ruta}: ${contenido}`);
   }
-  console.log(`${n} casos, ${fugas.length} fugas, ${falsos.length} falsos positivos`);
-  if (fugas.length) console.log("FUGAS:\n  " + fugas.join("\n  "));
-  if (falsos.length) console.log("FALSOS POSITIVOS:\n  " + falsos.join("\n  "));
+  console.log(`${n} cases, ${fugas.length} leaks, ${falsos.length} false positives`);
+  if (fugas.length) console.log("LEAKS:\n  " + fugas.join("\n  "));
+  if (falsos.length) console.log("FALSE POSITIVES:\n  " + falsos.join("\n  "));
   assert.equal(fugas.length, 0);
   assert.equal(falsos.length, 0);
 });

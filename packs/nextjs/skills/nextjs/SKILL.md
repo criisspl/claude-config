@@ -5,25 +5,25 @@ description: Use when writing or reviewing code in a project that uses Next.js 1
 
 # Next.js 16 (App Router)
 
-## Primero: lee la doc local
+## First: read the local docs
 
-Next.js trae la documentación de la versión instalada en `node_modules/next/dist/docs/` (16.2+) y genera un bloque en `AGENTS.md` que dice: "This version has breaking changes... Read the relevant guide in `node_modules/next/dist/docs/` before writing any code". Hazlo antes de tocar código de Next. Si no existe (16.1 o menos), usa nextjs.org/docs.
+Next.js ships the docs of the installed version in `node_modules/next/dist/docs/` (16.2+) and generates a block in `AGENTS.md` that says: "This version has breaking changes... Read the relevant guide in `node_modules/next/dist/docs/` before writing any code". Do that before touching Next code. If it doesn't exist (16.1 or lower), use nextjs.org/docs.
 
-## Errores típicos de LLM (APIs antiguas)
+## Typical LLM mistakes (old APIs)
 
-- `params`/`searchParams` síncronos. En la 16 el acceso síncrono está eliminado: son `Promise`.
-- `middleware.ts` / `export function middleware`. Ahora `proxy.ts` / `proxy` (runtime Node.js, no configurable; `edge` no vale en `proxy`).
-- `revalidateTag('x')` con un argumento: deprecado y da error de TS. Ahora `revalidateTag('x', 'max')`.
-- `unstable_cacheLife` / `unstable_cacheTag`: ya son `cacheLife` / `cacheTag` de `next/cache`.
-- `next lint` (eliminado), `experimental.turbopack`, `experimental.dynamicIO`/`useCache`, `serverRuntimeConfig`/`publicRuntimeConfig`, `next/legacy/image`, `images.domains`, AMP: todo fuera o deprecado.
-- `next dev --turbopack`: Turbopack es el bundler por defecto; sobra el flag.
-- Slots de rutas paralelas (`@modal`) sin `default.tsx`: el build falla.
+- Synchronous `params`/`searchParams`. In 16 synchronous access is removed: they are `Promise`s.
+- `middleware.ts` / `export function middleware`. Now `proxy.ts` / `proxy` (Node.js runtime, not configurable; `edge` isn't allowed in `proxy`).
+- `revalidateTag('x')` with one argument: deprecated and a TS error. Now `revalidateTag('x', 'max')`.
+- `unstable_cacheLife` / `unstable_cacheTag`: they are now `cacheLife` / `cacheTag` from `next/cache`.
+- `next lint` (removed), `experimental.turbopack`, `experimental.dynamicIO`/`useCache`, `serverRuntimeConfig`/`publicRuntimeConfig`, `next/legacy/image`, `images.domains`, AMP: all gone or deprecated.
+- `next dev --turbopack`: Turbopack is the default bundler; the flag is unnecessary.
+- Parallel route slots (`@modal`) without `default.tsx`: the build fails.
 
 ## Server vs Client Components
 
-Layouts y páginas son Server Components. Usa `"use client"` solo cuando haga falta estado, handlers (`onClick`), efectos o APIs del navegador, y en el fichero más pequeño posible: todo lo que importa ese fichero entra al bundle de cliente. Los Server Components pasados como `children` a un Client Component siguen siendo de servidor. Context providers: Client Component que recibe `children`, lo más abajo posible del árbol. Las props hacia un Client Component deben ser serializables y mínimas (no pases el registro entero de la BD).
+Layouts and pages are Server Components. Use `"use client"` only when you need state, handlers (`onClick`), effects or browser APIs, and in the smallest file possible: everything that file imports goes into the client bundle. Server Components passed as `children` to a Client Component remain server ones. Context providers: a Client Component that receives `children`, as low in the tree as possible. Props to a Client Component must be serializable and minimal (don't pass the whole DB record).
 
-## APIs asíncronas y tipos
+## Async APIs and types
 
 ```tsx
 export default async function Page(props: PageProps<'/blog/[slug]'>) {
@@ -33,29 +33,29 @@ export default async function Page(props: PageProps<'/blog/[slug]'>) {
 }
 ```
 
-`npx next typegen` genera los helpers globales `PageProps`, `LayoutProps` y `RouteContext` (también se generan en `next dev`/`next build`). Codemod si queda código viejo: `npx @next/codemod@canary next-async-request-api .`
+`npx next typegen` generates the global helpers `PageProps`, `LayoutProps` and `RouteContext` (also generated on `next dev`/`next build`). Codemod if old code remains: `npx @next/codemod@canary next-async-request-api .`
 
 ## Server Actions / Functions
 
-`"use server"` en la función o al inicio del fichero. Se pueden invocar con un POST directo, así que en cada una:
+`"use server"` in the function or at the top of the file. They can be invoked with a direct POST, so in each one:
 
 ```ts
 'use server'
 export async function deletePost(postId: string) {
   const session = await auth()
   if (!session?.user) throw new Error('Unauthorized')
-  const id = z.string().uuid().parse(postId) // validar siempre en servidor
-  // comprobar que el recurso es del usuario (autorización, no solo autenticación)
+  const id = z.string().uuid().parse(postId) // always validate on the server
+  // check the resource belongs to the user (authorization, not just authentication)
   await db.post.delete({ where: { id } })
   revalidatePath('/posts')
 }
 ```
 
-- Nada de confiar en tipos de TS: `FormData`, argumentos, params y headers son entrada no fiable.
-- Devuelve solo lo que la UI necesita, no filas de BD.
-- No se pueden definir dentro de un Client Component; impórtalas desde un fichero `"use server"`.
-- `redirect()` lanza una excepción: ponlo al final y no dentro de `try/catch`.
-- Tras mutar: `updateTag(tag)` (lee-tus-escrituras, solo Server Actions), `revalidateTag(tag, 'max')` (stale-while-revalidate), `revalidatePath(path)` o `refresh()` (refresca el router, no revalida datos con tag).
+- Don't trust TS types: `FormData`, arguments, params and headers are untrusted input.
+- Return only what the UI needs, not DB rows.
+- They can't be defined inside a Client Component; import them from a `"use server"` file.
+- `redirect()` throws: put it at the end and not inside `try/catch`.
+- After mutating: `updateTag(tag)` (read-your-writes, Server Actions only), `revalidateTag(tag, 'max')` (stale-while-revalidate), `revalidatePath(path)` or `refresh()` (refreshes the router, doesn't revalidate tagged data).
 
 ## Route Handlers (`app/api/*/route.ts`)
 
@@ -66,15 +66,15 @@ export async function GET(req: NextRequest, ctx: RouteContext<'/api/users/[id]'>
 }
 ```
 
-Exporta funciones con nombre de método HTTP. Los `GET` son dinámicos por defecto (desde la 15). Valida `await req.json()` / `formData()` y autentica igual que en una Action: `route.ts` y `proxy.ts` tienen mucho poder, auditarlos con más cuidado.
+Export functions named after HTTP methods. `GET`s are dynamic by default (since 15). Validate `await req.json()` / `formData()` and authenticate just like in an Action: `route.ts` and `proxy.ts` have a lot of power, audit them with extra care.
 
 ## `proxy.ts`
 
-En la raíz (o en `src/`), junto a `app`. Exporta `proxy` (o default) y `config.matcher`; sin `matcher` corre en todas las peticiones, incluidos estáticos. Migración: `npx @next/codemod@canary middleware-to-proxy .`. No es el único control de acceso: las Server Functions son POST a la ruta donde se usan y un `matcher` que excluya esa ruta las deja sin proxy.
+At the root (or in `src/`), next to `app`. Exports `proxy` (or default) and `config.matcher`; without `matcher` it runs on every request, static ones included. Migration: `npx @next/codemod@canary middleware-to-proxy .`. It isn't the only access control: Server Functions are POSTs to the route where they are used, and a `matcher` that excludes that route leaves them without proxy.
 
-## Caché (solo lo confirmado en la doc)
+## Caching (only what the docs confirm)
 
-Cache Components es opt-in: `cacheComponents: true` en `next.config.ts` (sustituye a `experimental.ppr`/`dynamicIO`/`useCache`; activarlo puede dar errores de build por datos sin cachear fuera de `<Suspense>`; no lo actives "porque sí").
+Cache Components is opt-in: `cacheComponents: true` in `next.config.ts` (replaces `experimental.ppr`/`dynamicIO`/`useCache`; enabling it may cause build errors from uncached data outside `<Suspense>`; don't enable it "just because").
 
 ```ts
 import { cacheLife, cacheTag } from 'next/cache'
@@ -86,23 +86,23 @@ export async function getProducts() {
 }
 ```
 
-- `"use cache"` en funciones, componentes o al inicio de fichero; deben ser `async`. Argumentos y retorno serializables (sin instancias de clase).
-- Pon `cacheLife` explícito en cada scope; sin él aplica el perfil `default`.
-- Dentro de `use cache` no se puede leer `cookies()`, `headers()` ni `searchParams`: léelos fuera y pasa el valor como argumento.
-- `children` y otras props JSX pasan "a través" de un componente cacheado si no las lees dentro.
-- Sin `cacheComponents`, el comportamiento de caché es el clásico (`revalidate` de segmento, etc.): mira la doc local antes de asumir nada.
+- `"use cache"` in functions, components or at the top of a file; they must be `async`. Arguments and return value serializable (no class instances).
+- Set an explicit `cacheLife` in each scope; without it the `default` profile applies.
+- Inside `use cache` you can't read `cookies()`, `headers()` or `searchParams`: read them outside and pass the value as an argument.
+- `children` and other JSX props pass "through" a cached component if you don't read them inside.
+- Without `cacheComponents`, caching behaves the classic way (segment `revalidate`, etc.): check the local docs before assuming anything.
 
-## Variables de entorno y servidor
+## Environment variables and server
 
-Solo `NEXT_PUBLIC_*` se incluye en el bundle del cliente (y se fija en build). Para leer una variable en runtime en vez de en build: `await connection()` antes de `process.env`. Código con secretos: `import 'server-only'` y una capa de acceso a datos que devuelva DTOs mínimos.
+Only `NEXT_PUBLIC_*` is included in the client bundle (and fixed at build time). To read a variable at runtime instead of at build time: `await connection()` before `process.env`. Code with secrets: `import 'server-only'` and a data access layer that returns minimal DTOs.
 
-## Verificar
+## Verify
 
-- `npx next typegen` y luego `tsc --noEmit` (tipos de rutas).
-- `next build` (falla con rutas paralelas sin `default`, errores de caché, etc.). `next build` ya no ejecuta lint: lanza ESLint/Biome aparte.
-- `next dev` y abrir la página afectada; con `next dev` se mantiene al día el bloque de `AGENTS.md`.
+- `npx next typegen` and then `tsc --noEmit` (route types).
+- `next build` (fails on parallel routes without `default`, cache errors, etc.). `next build` no longer runs lint: run ESLint/Biome separately.
+- `next dev` and open the affected page; with `next dev` the `AGENTS.md` block stays up to date.
 
-## Fuentes
+## Sources
 
 - https://nextjs.org/docs/app/guides/upgrading/version-16
 - https://nextjs.org/docs/app/guides/ai-agents

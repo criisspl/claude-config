@@ -1,11 +1,11 @@
-# Una petición por turno
+# One request per turn
 
-Si una respuesta necesita varias cosas de la persona (decisiones, confirmaciones, datos), se pide **una sola** y se espera su respuesta antes de pasar a la siguiente.
+If a reply needs several things from the person (decisions, confirmations, data), ask for **just one** and wait for the answer before moving to the next.
 
-- Al cerrar un informe, elegir la petición más importante y hacer solo esa; el resto queda para después.
-- No mezclar varias decisiones en el mismo mensaje ni soltar una lista de preguntas.
-- Si la respuesta de la primera cambia las demás, ahorra preguntas inútiles.
+- When closing a report, pick the most important request and make only that one; the rest waits.
+- Don't mix several decisions in one message or drop a list of questions.
+- If the answer to the first changes the others, it saves useless questions.
 
-Por qué: una lista de preguntas abruma y se contesta peor. Una pregunta clara se contesta rápido y bien.
+Why: a list of questions is overwhelming and gets worse answers. One clear question gets a quick, good answer.
 
-Relacionado: [`explicaciones-claras.md`](explicaciones-claras.md).
+Related: [`explicaciones-claras.md`](explicaciones-claras.md).

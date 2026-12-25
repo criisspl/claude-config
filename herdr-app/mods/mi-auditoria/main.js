@@ -1,9 +1,9 @@
-// Panel de la auditoría de seguridad del proyecto del space activo (la escribe la skill /auditar).
-//  - Se abre desde la paleta de mi-pendientes («Auditoría de seguridad») o desde un pendiente `vulnerabilidad`
-//    (en ese caso con props { spaceId }). Sin tecla propia.
-//  - Lee <raíz del repo>/.claude/auditoria/ultima.json y historial.jsonl con exec (cat).
-//  - Flechas navegan, Enter manda `/auditar arreglar <id>` al agente del space (o `/auditar` en «Volver a auditar»),
-//    Esc cierra. El envío usa la CLI `herdr pane send-text`, igual que el script cw.
+// Security audit panel for the active space's project (written by the /auditar skill).
+//  - Opened from the mi-pendientes palette («Security audit») or from a `vulnerabilidad` to-do
+//    (in that case with props { spaceId }). No key of its own.
+//  - Reads <repo root>/.claude/auditoria/ultima.json and historial.jsonl with exec (cat).
+//  - Arrows navigate, Enter sends `/auditar arreglar <id>` to the space's agent (or `/auditar` on «Run audit again»),
+//    Esc closes. Sending uses the `herdr pane send-text` CLI, like the cw script.
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
@@ -37,9 +37,9 @@ export default class Auditoria extends View {
     this.handle.focus();
     if (checking()) return;
     cx.spawn(async (cx) => {
-      try { await this.cargar(); } catch { /* sin datos: se enseña «Sin auditoría» */ }
+      try { await this.cargar(); } catch { /* no data: shows «No audit» */ }
       this.cargado = true;
-      this.at = this.u?.hallazgos.length ? 1 : 0; // la primera fila es «Volver a auditar»
+      this.at = this.u?.hallazgos.length ? 1 : 0; // the first row is «Run audit again»
       cx.notify();
     });
   }
@@ -61,16 +61,16 @@ export default class Auditoria extends View {
     return [{ accion: true }, ...ordenarHallazgos(this.u?.hallazgos ?? []).map((h) => ({ h }))];
   }
 
-  // Manda texto al agente del space (el que espera, si hay varios) con la CLI de herdr, como hace cw.
+  // Sends text to the space's agent (the waiting one, if several) with the herdr CLI, as cw does.
   async enviar(texto, cx) {
     const ag = agents().find((a) => a.space === this.spaceId && a.status === "blocked") ?? agents().find((a) => a.space === this.spaceId);
-    if (!ag) { this.aviso = "No hay agente en este space."; cx.notify(); return; }
+    if (!ag) { this.aviso = "There is no agent in this space."; cx.notify(); return; }
     try {
       const r = await exec("herdr", ["pane", "send-text", ag.pane, `${texto}\n`], { timeout: 15000 });
       if (r.code !== 0) throw new Error("send-text");
       closeOverlay(props()?.overlay);
     } catch {
-      this.aviso = `No se pudo enviar al agente. Escríbelo tú: ${texto}`;
+      this.aviso = `Could not send to the agent. Type it yourself: ${texto}`;
       cx.notify();
     }
   }
@@ -79,7 +79,7 @@ export default class Auditoria extends View {
     if (!f) return;
     if (f.accion) return this.enviar(COMANDO_AUDITAR, cx);
     const c = comandoArreglar(f.h.id);
-    if (!c) { this.aviso = "Este hallazgo no tiene un id válido."; cx.notify(); return; }
+    if (!c) { this.aviso = "This finding has no valid id."; cx.notify(); return; }
     return this.enviar(c, cx);
   }
 
@@ -101,7 +101,7 @@ export default class Auditoria extends View {
     return div().flex_none().px(6).h(16).rounded(5).bg(color + "26").text_size(10.5).text_color(color).flex().items_center().child(texto);
   }
 
-  // Barras horizontales: etiqueta, barra proporcional al máximo y número.
+  // Horizontal bars: label, bar proportional to the maximum and number.
   grafica(t, titulo, datos) {
     const max = Math.max(0, ...datos.map((d) => d.valor));
     return v_flex().flex_1().min_w(0).gap(3)
@@ -119,12 +119,12 @@ export default class Auditoria extends View {
     const colorFlecha = !tend || tend.delta === 0 ? t.dim : tend.delta > 0 ? COLOR_SEV.critica : OK;
     return v_flex().flex_1().min_w(0).gap(3)
       .child(h_flex().gap(6).items_center()
-        .child(div().text_size(11).text_color(t.muted).child("Evolución"))
+        .child(div().text_size(11).text_color(t.muted).child("Trend"))
         .when(Boolean(tend), (el) => el.child(div().text_size(11).font_semibold().text_color(colorFlecha).child(`${tend.flecha} ${tend.delta > 0 ? "+" : ""}${tend.delta}`))))
       .child(hs.length
         ? h_flex().gap(3).h(ALTO_COL).children(hs.map((h) => v_flex().w(14).h(ALTO_COL).justify_end()
           .children(segmentosApilados(h.resumen, max, ALTO_COL).map((s) => div().w(14).h(s.alto).bg(COLOR_SEV[s.sev])))))
-        : div().text_size(11).text_color(t.dim).child("Sin historial"));
+        : div().text_size(11).text_color(t.dim).child("No history"));
   }
 
   cabecera(t) {
@@ -132,14 +132,14 @@ export default class Auditoria extends View {
     const hp = herramientasPorEstado(u.herramientas);
     return v_flex().gap(4).px(4)
       .child(h_flex().gap(8).items_center()
-        .child(div().font_semibold().text_color(t.foreground).child(u.proyecto || "Proyecto"))
+        .child(div().font_semibold().text_color(t.foreground).child(u.proyecto || "Project"))
         .child(div().text_color(t.muted).child(u.rama))
         .child(div().flex_1())
-        .child(div().text_size(11).text_color(t.dim).child(u.ts ? `Auditoría del ${fechaCorta(u.ts)}` : "")))
+        .child(div().text_size(11).text_color(t.dim).child(u.ts ? `Audit of ${fechaCorta(u.ts)}` : "")))
       .child(h_flex().gap(5).items_center()
         .children(hp.ok.map((n) => this.pildora(n, OK)))
         .children(hp.error.map((n) => this.pildora(`${n}: error`, COLOR_SEV.critica)))
-        .children(hp.noDisponible.map((n) => this.pildora(`${n}: no disponible`, t.dim))));
+        .children(hp.noDisponible.map((n) => this.pildora(`${n}: not available`, t.dim))));
   }
 
   fila(t, f, i) {
@@ -147,7 +147,7 @@ export default class Auditoria extends View {
     const base = h_flex().id(`au-${i}`).px(10).gap(9).rounded(7).flex_none().items_center()
       .when(sel, (el) => el.bg(t.selected)).hover((s) => s.bg(t.hover))
       .on_click((_e, cx) => this.elegir(f, cx));
-    if (f.accion) return base.h(32).child(div().text_color(t.accent).child("›")).child(div().flex_1().text_color(t.foreground).child("Volver a auditar"));
+    if (f.accion) return base.h(32).child(div().text_color(t.accent).child("›")).child(div().flex_1().text_color(t.foreground).child("Run audit again"));
     const h = f.h;
     const color = COLOR_SEV[h.severidad] ?? t.dim;
     const arreglo = arregloHallazgo(h);
@@ -155,32 +155,32 @@ export default class Auditoria extends View {
       .child(this.pildora(NOMBRE_SEV[h.severidad] ?? "?", color))
       .child(v_flex().flex_1().min_w(0)
         .child(div().truncate().text_color(t.foreground).child(String(h.titulo ?? h.id ?? "")))
-        .child(div().truncate().text_size(11).text_color(t.dim).child([lugarHallazgo(h), arreglo && `arreglo: ${arreglo}`].filter(Boolean).join(" · "))));
+        .child(div().truncate().text_size(11).text_color(t.dim).child([lugarHallazgo(h), arreglo && `fix: ${arreglo}`].filter(Boolean).join(" · "))));
   }
 
   render(cx) {
     const t = theme();
     const raiz = v_flex().id("auditoria").track_focus(this.handle).size_full().min_h(0).p(8).gap(8).bg(t.popover).text_size(12.8)
       .on_key_down((e, cx) => this.tecla(e, cx));
-    if (!this.cargado) return raiz.child(div().px(10).py(12).text_color(t.dim).child("Cargando…"));
+    if (!this.cargado) return raiz.child(div().px(10).py(12).text_color(t.dim).child("Loading…"));
     const lista = this.filas();
     const u = this.u;
-    const pie = this.aviso ? div().px(10).text_size(11).text_color(COLOR_SEV.critica).child(this.aviso) : div().px(10).text_size(11).text_color(t.dim).child("↑↓ navegar · Enter manda al agente · Esc cierra");
+    const pie = this.aviso ? div().px(10).text_size(11).text_color(COLOR_SEV.critica).child(this.aviso) : div().px(10).text_size(11).text_color(t.dim).child("↑↓ navigate · Enter sends to the agent · Esc closes");
     if (!u) {
       return raiz
-        .child(div().px(10).py(12).text_color(t.dim).child("Sin auditoría: ejecuta /auditar"))
+        .child(div().px(10).py(12).text_color(t.dim).child("No audit: run /auditar"))
         .child(this.fila(t, lista[0], 0))
         .child(pie);
     }
     return raiz
       .child(this.cabecera(t))
       .child(h_flex().gap(14).px(4)
-        .child(this.grafica(t, "Por severidad", SEVERIDADES.map((s) => ({ nombre: NOMBRE_SEV[s], valor: u.resumen[s], color: COLOR_SEV[s] }))))
-        .child(this.grafica(t, "Por tipo", TIPOS.map((k) => ({ nombre: NOMBRE_TIPO[k], valor: u.por_tipo[k], color: t.accent }))))
+        .child(this.grafica(t, "By severity", SEVERIDADES.map((s) => ({ nombre: NOMBRE_SEV[s], valor: u.resumen[s], color: COLOR_SEV[s] }))))
+        .child(this.grafica(t, "By type", TIPOS.map((k) => ({ nombre: NOMBRE_TIPO[k], valor: u.por_tipo[k], color: t.accent }))))
         .child(this.evolucion(t)))
       .child(v_flex().id("au-lista").flex_1().min_h(0).overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
         .children(lista.map((f, i) => this.fila(t, f, i)))
-        .when(lista.length === 1, (el) => el.child(div().px(10).py(12).text_color(t.dim).child("Sin hallazgos."))))
+        .when(lista.length === 1, (el) => el.child(div().px(10).py(12).text_color(t.dim).child("No findings."))))
       .child(pie);
   }
 }

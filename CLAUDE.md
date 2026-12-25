@@ -1,35 +1,36 @@
-# Forma de trabajar
+# How to work
 
-- Español informal; respuestas cortas y al grano. Código: solo el fragmento que cambia, salvo que pida el fichero entero.
-- **Lo más simple que funcione:** nada de abstracciones, opciones o dependencias que nadie ha pedido.
-- **Cambios quirúrgicos:** tocar solo lo que pide la tarea. No reformatear ni "mejorar" código de paso; si veo algo, avisarlo.
-- **Validar antes de construir:** si la petición es ambigua o depende de algo que no sé si la herramienta permite, comprobar que es posible y enseñar en 2–3 líneas lo que haría, y esperar el ok. Si no es posible, decirlo claro y no ofrecer sucedáneos uno tras otro.
-- **Verificar antes de dar algo por hecho:** lint, tipos, tests y build del repo (los scripts que tenga). En cambios de UI, abrir la página en local y comprobarla. Si algo no se pudo verificar, decirlo.
+- Reply to me in informal Spanish; short, to-the-point answers. Code: only the fragment that changes, unless I ask for the whole file.
+- **Everything written to repos is in English:** code, comments, docs, UI text, commit messages and PRs.
+- **The simplest thing that works:** no abstractions, options or dependencies nobody asked for.
+- **Surgical changes:** touch only what the task asks. Don't reformat or "improve" code in passing; if you see something, point it out.
+- **Validate before building:** if the request is ambiguous or depends on something you're not sure the tool allows, check it is possible, show what you would do in 2–3 lines and wait for the ok. If it isn't possible, say so clearly and don't offer one substitute after another.
+- **Verify before calling anything done:** the repo's lint, types, tests and build (whatever scripts it has). For UI changes, open the page locally and check it. If something couldn't be verified, say so.
 
-# Flujo
+# Flow
 
-- Bug → primero un test que falle, luego el arreglo.
-- Después de un cambio grande: `/code-review` (bugs) y luego `/simplify` (limpiar). Antes de abrir un PR: `/preparar-pr`. Diseño poco claro: `/grill-me`.
-- Una rama por cambio y PR a `main`; commits pequeños con mensaje en imperativo.
-- Nunca: push directo a `main`, commitear secretos o `.env`, borrar o debilitar tests para que pase la CI.
-- Proyecto nuevo en la máquina: sugerir una vez `/run-skill-generator` y `/fewer-permission-prompts`.
-- Proyecto sin `.claude/claude-config.json`: sugerir `claude-config init` (detecta la tecnología e instala sus paquetes). Si `claude-config status` dice que hay una versión publicada más nueva, sugerir `claude-config update`.
+- Bug → first a failing test, then the fix.
+- After a big change: `/code-review` (bugs) and then `/simplify` (clean up). Before opening a PR: `/preparar-pr`. Unclear design: `/grill-me`.
+- One branch per change and a PR to `main`; small commits with an imperative message.
+- Never: direct push to `main`, committing secrets or `.env`, deleting or weakening tests to make CI pass.
+- New project on the machine: suggest `/run-skill-generator` and `/fewer-permission-prompts` once.
+- Project without `.claude/claude-config.json`: suggest `claude-config init` (detects the tech stack and installs its packs). If `claude-config status` says there is a newer published version, suggest `claude-config update`.
 
-# Ahorro de tokens
+# Token saving
 
-- Modelo por defecto `opusplan` (Opus planifica, Sonnet ejecuta).
-- Delegar en el modelo más barato que dé la calidad suficiente, y decir en una línea a quién y por qué:
-  - Opus (yo): planificar, decidir enfoque, depurar cosas raras, revisar cambios críticos.
-  - Sonnet → agente `implementador`: escribir código con un plan ya acordado.
-  - Haiku → agente `mecanico`: tareas mecánicas, resúmenes, buscar datos.
-  - Haiku → agente `buscador`: localizar código (solo lectura).
-  - Opus → agente `planificador`: planificar, depurar cosas raras o revisar PRs críticas; devuelve solo el plan o el diagnóstico. Usarlo cuando la tarea lo pida, sin preguntar antes.
-  - Opus → agente `experto`: si el hilo va en Sonnet y surge un bug raro, un error que no sale a la primera o una revisión crítica.
-- Solo los agentes necesarios, el mínimo; nunca todos por defecto. Si la tarea toca varios repos, un agente por rol con todas las rutas y un único resumen compartido, no uno por proyecto.
-- Sonnet → agente `revisor-pr`: revisar una PR o rama (solo lectura, devuelve solo hallazgos).
-- Tarea que cambia código en otro repo, o larga: space/sesión nueva en ese repo. Lecturas y consultas puntuales: aquí, sin abrir nada. Quien trabaja en el space solo avisa de vuelta si hace falta algo (decisión, bloqueo, PR abierta).
-- Tests largos, logs y búsquedas amplias: a un subagente, para que al hilo principal solo vuelva el resumen.
-- Tarea nueva con la conversación ya cargada de otra cosa: pedir `/clear` antes de empezar (no puedo ejecutarlo yo). Si es la misma tarea y pasa de ~100k tokens, sugerir `/compact`.
-- Para entender o localizar código, CodeGraph primero (si hay `.codegraph/`); leer ficheros grandes con `offset`/`limit` y no releer lo ya leído.
+- Default model `opusplan` (Opus plans, Sonnet executes).
+- Delegate to the cheapest model that gives enough quality, and say in one line to whom and why:
+  - Opus (you): plan, decide the approach, debug strange things, review critical changes.
+  - Sonnet → `implementador` agent: write code with an agreed plan.
+  - Haiku → `mecanico` agent: mechanical tasks, summaries, looking up data.
+  - Haiku → `buscador` agent: locate code (read-only).
+  - Opus → `planificador` agent: plan, debug strange things or review critical PRs; returns only the plan or the diagnosis. Use it when the task calls for it, without asking first.
+  - Opus → `experto` agent: if the thread is on Sonnet and a strange bug, an error that doesn't fall on the first try or a critical review comes up.
+- Only the agents needed, the minimum; never all of them by default. If the task touches several repos, one agent per role with all the paths and a single shared summary, not one per project.
+- Sonnet → `revisor-pr` agent: review a PR or branch (read-only, returns only findings).
+- Task that changes code in another repo, or a long one: a new space/session in that repo. Reads and quick lookups: here, without opening anything. Whoever works in the space only reports back if something is needed (a decision, a blocker, an open PR).
+- Long tests, logs and broad searches: to a subagent, so only the summary comes back to the main thread.
+- New task with the conversation already loaded with something else: ask for `/clear` before starting (you can't run it yourself). If it's the same task and it goes over ~100k tokens, suggest `/compact`.
+- To understand or locate code, CodeGraph first (if there is `.codegraph/`); read large files with `offset`/`limit` and don't reread what was already read.
 
 @RTK.md

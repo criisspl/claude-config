@@ -5,56 +5,56 @@ description: Use when writing or reviewing schema validation in a project that u
 
 # Zod 4
 
-## Convenciones
+## Conventions
 - `import * as z from "zod"`.
-- El tipo sale del schema: `type Persona = z.infer<typeof Persona>`. Para entrada vs. salida (coerce, transform, default): `z.input<typeof S>` / `z.output<typeof S>`.
-- Todo dato externo pasa por `safeParse`; se comprueba `success` y se trata `error.issues`.
-- Por defecto `z.object` descarta claves desconocidas. Si quieres rechazarlas: `z.strictObject`; si las quieres conservar: `z.looseObject`.
+- The type comes from the schema: `type Persona = z.infer<typeof Persona>`. For input vs. output (coerce, transform, default): `z.input<typeof S>` / `z.output<typeof S>`.
+- All external data goes through `safeParse`; check `success` and handle `error.issues`.
+- By default `z.object` drops unknown keys. To reject them: `z.strictObject`; to keep them: `z.looseObject`.
 
-## Cambios Zod 3 a 4 (errores típicos de LLM)
-| Zod 3 (evitar) | Zod 4 |
+## Zod 3 to 4 changes (typical LLM mistakes)
+| Zod 3 (avoid) | Zod 4 |
 |---|---|
 | `z.string().email()`, `.uuid()`, `.url()` | `z.email()`, `z.uuid()`, `z.url()` |
 | `z.string().datetime()` | `z.iso.datetime()` |
 | `{ message: "..." }` | `{ error: "..." }` |
-| `invalid_type_error`, `required_error` | `error` como función (`iss.input === undefined` para "falta") |
+| `invalid_type_error`, `required_error` | `error` as a function (`iss.input === undefined` for "missing") |
 | `errorMap` | `error` |
-| `z.record(valor)` | `z.record(clave, valor)`; claves opcionales: `z.partialRecord` |
+| `z.record(value)` | `z.record(key, value)`; optional keys: `z.partialRecord` |
 | `z.nativeEnum(E)` | `z.enum(E)` |
 | `.strict()` / `.passthrough()` | `z.strictObject()` / `z.looseObject()` |
 | `err.format()`, `err.flatten()` | `z.treeifyError(err)` |
 | `err.errors` | `err.issues` |
-| `.default(x)` parseaba `x` | `.default(x)` debe ser del tipo de salida; `.prefault(x)` da el comportamiento antiguo |
+| `.default(x)` parsed `x` | `.default(x)` must be of the output type; `.prefault(x)` gives the old behavior |
 | `z.function().args().returns()` | `z.function({ input, output })` |
 
-`z.uuid()` es estricto (RFC 9562); para el patrón laxo 8-4-4-4-12 existe `z.guid()`.
+`z.uuid()` is strict (RFC 9562); for the lax 8-4-4-4-12 pattern there is `z.guid()`.
 
-## Patrones
+## Patterns
 ```ts
 import * as z from "zod";
 
-const Usuario = z.object({
-  email: z.email({ error: "Email no válido" }),
-  edad: z.int().min(0),
+const User = z.object({
+  email: z.email({ error: "Invalid email" }),
+  age: z.int().min(0),
   web: z.url().optional(),
 });
-type Usuario = z.infer<typeof Usuario>;
+type User = z.infer<typeof User>;
 
-const r = Usuario.safeParse(JSON.parse(texto));
+const r = User.safeParse(JSON.parse(text));
 if (!r.success) {
   console.error(r.error.issues); // [{ code, path, message }]
   return;
 }
-const usuario = r.data;
+const user = r.data;
 ```
 
-Error personalizado:
+Custom error:
 ```ts
-z.string().min(5, { error: "Mínimo 5 caracteres" });
-z.string({ error: (iss) => (iss.input === undefined ? "Obligatorio" : "Debe ser texto") });
+z.string().min(5, { error: "At least 5 characters" });
+z.string({ error: (iss) => (iss.input === undefined ? "Required" : "Must be text") });
 ```
 
-Unión discriminada:
+Discriminated union:
 ```ts
 const Res = z.discriminatedUnion("status", [
   z.object({ status: z.literal("ok"), data: z.string() }),
@@ -62,19 +62,19 @@ const Res = z.discriminatedUnion("status", [
 ]);
 ```
 
-Coerción (query strings, formularios): `z.coerce.number()`. Ojo: su tipo de entrada es `unknown`.
+Coercion (query strings, forms): `z.coerce.number()`. Note: its input type is `unknown`.
 
-Refinamientos: `.refine(fn, { error })` o `.superRefine`. Las funciones no deben lanzar; si son async, `parseAsync`.
+Refinements: `.refine(fn, { error })` or `.superRefine`. The functions must not throw; if async, `parseAsync`.
 
-`z.number()` no acepta `NaN` ni `Infinity`; `z.int()` es entero seguro.
+`z.number()` doesn't accept `NaN` or `Infinity`; `z.int()` is a safe integer.
 
-## Verificar
+## Verify
 ```sh
 npx tsc --noEmit
 npm test
 ```
-Un schema nuevo lleva test con un caso válido y al menos uno inválido por regla.
+A new schema gets a test with one valid case and at least one invalid per rule.
 
-## Fuentes
+## Sources
 - https://zod.dev/v4/changelog
 - https://zod.dev/api

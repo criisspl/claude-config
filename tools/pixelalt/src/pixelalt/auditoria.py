@@ -1,4 +1,4 @@
-"""Reglas de auditoría de accesibilidad para el texto alt."""
+"""Accessibility audit rules for alt text."""
 
 from __future__ import annotations
 
@@ -22,9 +22,9 @@ class Hallazgo:
 
 
 MENSAJES = {
-    Tipo.SIN_ALT: "Falta el atributo alt",
-    Tipo.ALT_VACIO: "alt vacío en una imagen que no es decorativa",
-    Tipo.ALT_GENERICO: "alt genérico que no describe la imagen",
+    Tipo.SIN_ALT: "The alt attribute is missing",
+    Tipo.ALT_VACIO: "empty alt on an image that is not decorative",
+    Tipo.ALT_GENERICO: "generic alt that does not describe the image",
 }
 
 _GENERICOS = {

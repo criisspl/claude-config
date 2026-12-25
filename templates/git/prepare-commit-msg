@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# prepare-commit-msg: propone el mensaje con commitcat (https://github.com/criisspl/claude-config/tree/main/tools/commitcat) en `git commit` sin -m.
-# Solo fuera de Claude Code (dentro ya escribe Claude el mensaje). Si falta commitcat o falla, deja el mensaje como estaba.
-# Proveedor: COMMITCAT_PROVIDER (por defecto ollama, en local y sin gastar tokens).
+# prepare-commit-msg: suggests the message with commitcat (https://github.com/criisspl/claude-config/tree/main/tools/commitcat) on `git commit` without -m.
+# Only outside Claude Code (inside it Claude already writes the message). If commitcat is missing or fails, the message is left as it was.
+# Provider: COMMITCAT_PROVIDER (default ollama, local and without spending tokens).
 msg_file="$1"
 source="${2:-}"
 
-[[ -n "$source" ]] && exit 0       # -m, -F, plantilla, merge, squash o --amend: ya hay mensaje
+[[ -n "$source" ]] && exit 0       # -m, -F, template, merge, squash or --amend: there is already a message
 [[ -n "${CLAUDECODE:-}" ]] && exit 0
 command -v commitcat >/dev/null 2>&1 || exit 0
 

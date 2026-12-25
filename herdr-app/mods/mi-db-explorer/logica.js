@@ -1,26 +1,26 @@
-// Lógica pura del explorador de BBDD (sin gpui ni herdr): conexiones, clasificación de sentencias y salida de mysql.
-// La clave NUNCA pasa por aquí: la lee el propio script de shell (MYSQL_PWD) en el momento de ejecutar.
+// Pure logic of the DB explorer (no gpui or herdr): connections, statement classification and mysql output.
+// The password NEVER goes through here: the shell script itself reads it (MYSQL_PWD) at execution time.
 
 export const MAX_FILAS = 200;
 const LECTURA = new Set(["select", "show", "describe", "desc", "explain"]);
 
-// Mismo parseo awk que ~/.claude/mcp/mysql-mcp.sh. $1 conexión, $2 SQL, $3 fichero, $4 binario.
+// Same awk parsing as ~/.claude/mcp/mysql-mcp.sh. $1 connection, $2 SQL, $3 file, $4 binary.
 const EJECUTAR = [
   'eval "$(awk -v s="##### $1 #####" \'$0==s{f=1;next} /^#####/{f=0} /^$/{f=0} f&&/^DB[A-Z]+=/{print}\' "${3:-$HOME/conexionesLocal}")"',
   'MYSQL_PWD="$DBPASSWORD" exec "$4" -B --connect-timeout=10 -h "$DBHOST" -u "$DBUSERNAME" "$DBNAME" -e "$2"',
 ].join("\n");
-// Solo los nombres de sección: el fichero tiene claves y aquí no se leen.
+// Only the section names: the file holds passwords and they aren't read here.
 const LISTAR = 'awk \'/^##### .* #####$/{sub(/^##### /,"");sub(/ #####$/,"");print}\' "${1:-$HOME/conexionesLocal}"';
 
-// [comando, args] para exec(). Sin clave en argv: solo conexión, SQL y rutas.
+// [command, args] for exec(). No password in argv: only connection, SQL and paths.
 export const argvMysql = (conexion, sql, { fichero = "", mysql = "/usr/bin/mysql" } = {}) =>
   ["sh", ["-c", EJECUTAR, "sh", conexion, sql, fichero, mysql]];
 export const argvConexiones = ({ fichero = "" } = {}) => ["sh", ["-c", LISTAR, "sh", fichero]];
 
 export const parseNombres = (stdout) => [...new Set((stdout ?? "").split("\n").map((l) => l.trim()).filter(Boolean))];
 
-// Parte el SQL en sentencias por `;` fuera de comillas y comentarios. Cada una: texto sin comentarios y su versión
-// con el contenido de las cadenas en blanco (para buscar palabras sin falsos positivos).
+// Splits the SQL into statements on `;` outside quotes and comments. Each one: text without comments and its version
+// with string contents blanked (to search for words without false positives).
 export function sentencias(sql) {
   const res = [];
   let txt = "", masc = "";
@@ -48,7 +48,7 @@ export function sentencias(sql) {
   return res;
 }
 
-// { lectura, sentencias: [{texto, tipo, lectura, sinWhere}] }. lectura = todas las sentencias son de lectura.
+// { lectura, sentencias: [{texto, tipo, lectura, sinWhere}] }. lectura = all statements are reads.
 export function clasificar(sql) {
   const ss = sentencias(sql).map(({ texto, masc }) => {
     const tipo = (masc.match(/^[a-zA-Z]+/)?.[0] ?? "").toLowerCase();
@@ -64,7 +64,7 @@ export function clasificar(sql) {
 
 const desescapar = (v) => (v === "NULL" ? null : v.replace(/\\([tn0\\])/g, (_m, c) => (c === "t" ? "\t" : c === "n" ? "\n" : c === "0" ? "\0" : "\\")));
 
-// Salida de `mysql -B`: primera línea cabecera, valores separados por tab. {cols, filas (arrays), total}.
+// `mysql -B` output: first line header, values separated by tab. {cols, filas (arrays), total}.
 export function parseSalida(stdout, max = MAX_FILAS) {
   const lineas = (stdout ?? "").split("\n");
   if (lineas[lineas.length - 1] === "") lineas.pop();
@@ -78,10 +78,10 @@ export const parseTablas = (stdout) => parseSalida(stdout, Infinity).filas.map((
 export const filtrarTablas = (tablas, q) => { const x = (q ?? "").trim().toLowerCase(); return x ? tablas.filter((t) => t.toLowerCase().includes(x)) : tablas; };
 export const selectTabla = (t) => `SELECT * FROM \`${t.replace(/`/g, "``")}\` LIMIT 50`;
 
-// --- Edición de ~/conexionesLocal (solo la sección tocada; el resto del fichero queda intacto) ---
-// $1 fichero, $2 nombre, $3 host, $4 usuario, $5 clave, $6 BBDD, $7 save|del. Los valores llegan como argumentos
-// posicionales y pasan a awk por ENVIRON: nunca se interpolan en el script. Clave vacía = conservar la actual.
-// Los valores con caracteres especiales se escriben entre comillas simples (el lector hace eval de las líneas DB*=).
+// --- Editing ~/conexionesLocal (only the touched section; the rest of the file is left intact) ---
+// $1 file, $2 name, $3 host, $4 user, $5 password, $6 database, $7 save|del. The values arrive as positional
+// arguments and are passed to awk through ENVIRON: they are never interpolated into the script. Empty password = keep the current one.
+// Values with special characters are written in single quotes (the reader evals the DB*= lines).
 const ESCRIBIR = String.raw`f="$1"; [ -n "$f" ] || f="$HOME/conexionesLocal"
 [ -f "$f" ] || : > "$f" || exit 1
 cp -p "$f" "$f.bak" || exit 1
@@ -105,7 +105,7 @@ BEGIN { N = ENVIRON["N"]; H = ENVIRON["H"]; U = ENVIRON["U"]; P = ENVIRON["P"]; 
 END { flush(); if (!found && M == "save") { if (NR > 0 && last != "") print ""; out() } }
 ' "$f" > "$tmp" || { rm -f "$tmp"; exit 1; }
 chmod 600 "$tmp" "$f.bak" && mv "$tmp" "$f"`;
-// Probar con los datos del formulario: $1 host, $2 usuario, $3 clave (MYSQL_PWD), $4 BBDD, $5 binario.
+// Test with the form data: $1 host, $2 user, $3 password (MYSQL_PWD), $4 database, $5 binary.
 const PROBAR = 'MYSQL_PWD="$3" exec "$5" -B --connect-timeout=10 -h "$1" -u "$2" "$4" -e "SELECT 1"';
 
 export const argvGuardar = (c, { fichero = "" } = {}) =>
@@ -115,18 +115,18 @@ export const argvBorrar = (nombre, { fichero = "" } = {}) =>
 export const argvProbar = (c, { mysql = "/usr/bin/mysql" } = {}) =>
   ["sh", ["-c", PROBAR, "sh", c.host, c.usuario, c.clave ?? "", c.bbdd, mysql]];
 
-// Error (texto) o null. Sin saltos de línea ni «#####» en nada; la clave solo sin saltos de línea.
+// Error (text) or null. No line breaks or «#####» in anything; the password only without line breaks.
 export function validar(c) {
-  for (const [k, et] of [["nombre", "Nombre"], ["host", "Host"], ["usuario", "Usuario"], ["bbdd", "BBDD"]]) {
+  for (const [k, et] of [["nombre", "Name"], ["host", "Host"], ["usuario", "User"], ["bbdd", "Database"]]) {
     const v = c[k] ?? "";
-    if (!v.trim()) return `${et} es obligatorio`;
-    if (/[\r\n]/.test(v) || v.includes("#####")) return `${et} no puede tener saltos de línea ni #####`;
+    if (!v.trim()) return `${et} is required`;
+    if (/[\r\n]/.test(v) || v.includes("#####")) return `${et} cannot contain line breaks or #####`;
   }
-  if (/[\r\n\0]/.test(c.clave ?? "")) return "La clave no puede tener saltos de línea";
+  if (/[\r\n\0]/.test(c.clave ?? "")) return "The password cannot contain line breaks";
   return null;
 }
 
-// Host, usuario y BBDD de una conexión para editarla (una por línea). La clave se queda en el shell: no se imprime.
+// Host, user and database of a connection to edit it (one per line). The password stays in the shell: it isn't printed.
 const DETALLE = [
   'eval "$(awk -v s="##### $1 #####" \'$0==s{f=1;next} /^#####/{f=0} /^$/{f=0} f&&/^DB[A-Z]+=/{print}\' "${2:-$HOME/conexionesLocal}")"',
   "printf '%s\\n%s\\n%s\\n' \"$DBHOST\" \"$DBUSERNAME\" \"$DBNAME\"",

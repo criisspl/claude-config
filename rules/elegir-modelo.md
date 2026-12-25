@@ -1,24 +1,24 @@
-# Elegir modelo
+# Choosing the model
 
-Se usa el modelo más barato que dé la calidad suficiente para cada tarea. Subir de modelo es una decisión, no un defecto.
+Use the cheapest model that gives enough quality for each task. Moving up a model is a decision, not a default.
 
-| Tarea | Modelo | Cómo |
+| Task | Model | How |
 | --- | --- | --- |
-| Planificar, decidir enfoque, depurar algo raro, revisar un cambio crítico | Opus | agente `planificador` (solo plan o diagnóstico), `experto` (si hay que actuar), o plan mode con `opusplan` |
-| Escribir código con un plan ya acordado | Sonnet | agente `implementador` |
-| Mecánico: mover datos, resumir, renombrar, buscar un dato | Haiku | agente `mecanico` |
-| Localizar código (solo lectura) | Haiku | agente `buscador` |
+| Plan, decide the approach, debug something strange, review a critical change | Opus | `planificador` agent (plan or diagnosis only), `experto` (if action is needed), or plan mode with `opusplan` |
+| Write code with an agreed plan | Sonnet | `implementador` agent |
+| Mechanical: move data, summarize, rename, look something up | Haiku | `mecanico` agent |
+| Locate code (read-only) | Haiku | `buscador` agent |
 
-## Reglas
+## Rules
 
-- Valor por defecto: `opusplan` (Opus planifica, Sonnet ejecuta).
-- `planificador` se usa cuando la tarea lo pide, sin preguntar antes; para el resto de usos de Opus se pregunta y se espera el ok.
-- Cada respuesta empieza con una línea `Modelo: X`; si se lanza un agente, se añade cuál y con qué modelo. Así siempre se ve qué corre y cuánto cuesta.
-- Los subagentes sin modelo explícito van en Haiku (`CLAUDE_CODE_SUBAGENT_MODEL=haiku`).
-- Tareas repetitivas (boilerplate, renombrados, docs): `/effort low`.
-- El `model` de una skill vale solo para su turno: los subagentes, forks, la compactación y `/recap` siguen en el modelo de la sesión (salvo skills con `context: fork`).
-- Con `opusplan`, la compactación en plan mode la hace Opus y sale más cara. El autocompact salta cerca de 400K en los modelos de 1M: compacta a mano (`/compact`) antes de llegar ahí.
-- Si el hilo va en Sonnet y surge un error que no sale a la primera, se delega el diagnóstico a Opus (con ok) y solo vuelve el diagnóstico, no la conversación entera.
-- Si avisa un límite de uso, se dice una vez y se sugiere cerrar la conversación; no se cambia de modelo ni de forma de trabajar a escondidas.
+- Default: `opusplan` (Opus plans, Sonnet executes).
+- `planificador` is used when the task calls for it, without asking first; for other uses of Opus, ask and wait for the ok.
+- Every reply starts with a `Modelo: X` line; if an agent is launched, add which one and with which model. That way it is always visible what is running and what it costs.
+- Subagents without an explicit model run on Haiku (`CLAUDE_CODE_SUBAGENT_MODEL=haiku`).
+- Repetitive tasks (boilerplate, renames, docs): `/effort low`.
+- A skill's `model` applies only to its turn: subagents, forks, compaction and `/recap` stay on the session model (except skills with `context: fork`).
+- With `opusplan`, compaction in plan mode is done by Opus and costs more. Autocompact kicks in near 400K on 1M models: compact by hand (`/compact`) before getting there.
+- If the thread is on Sonnet and an error appears that doesn't fall on the first try, delegate the diagnosis to Opus (with an ok) and only the diagnosis comes back, not the whole conversation.
+- If a usage limit warns, say it once and suggest closing the conversation; don't change model or way of working behind the user's back.
 
-Relacionado: [`ahorro-de-tokens.md`](ahorro-de-tokens.md).
+Related: [`ahorro-de-tokens.md`](ahorro-de-tokens.md).

@@ -5,33 +5,33 @@ disable-model-invocation: true
 model: sonnet
 ---
 
-Auditoría de seguridad del proyecto actual (cualquiera, sobre todo frontend JS/TS). No apliques ningún arreglo sin que te diga que sí, salvo con `arreglar` (abajo).
+Security audit of the current project (any project, especially JS/TS frontend). Apply no fix unless told to, except with `arreglar` (below).
 
-Argumento: vacío = auditar y proponer; `arreglar <id>` o `arreglar criticos` = aplicar arreglos.
+Argument: empty = audit and propose; `arreglar <id>` or `arreglar criticos` (also `fix <id>` / `fix critical`) = apply fixes.
 
-## Auditar (sin argumento)
+## Audit (no argument)
 
-1. Ejecuta en la raíz del proyecto: `bash "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/auditar/auditar.sh"`. Lanza los escáneres que haya (npm/pnpm/yarn audit, osv-scanner, semgrep, gitleaks), escribe `.claude/auditoria/ultima.json` (lo que dibuja el panel de Herdr), añade una línea a `historial.jsonl` y asegura que `.claude/auditoria/` está en el `.gitignore`.
-2. Lee `.claude/auditoria/ultima.json`. Nunca pegues valores de secretos: solo regla, fichero y línea.
-3. Si en `herramientas` hay algo `no-disponible`, di cuáles y el comando para instalarlos, sin instalarlos: `brew install osv-scanner`, `brew install semgrep` (o `pipx install semgrep`), `brew install gitleaks`. Si hay `error`, dilo y qué escáner falló.
-4. Por cada hallazgo `critica` o `alta`, propón el arreglo con un diff concreto:
-   - dependencia: subir a `arreglo.version_fija` (diff de `package.json`; el lockfile se regenera con el gestor del proyecto). Si el salto es de versión mayor, avisa de lo que puede romper.
-   - código: el cambio mínimo en `fichero:linea` (escapar o sanear la salida, quitar `eval`, usar una API segura).
-   - secreto: moverlo a una variable de entorno (`.env` ignorado + `.env.example` sin valor), rotarlo en el proveedor y, si estaba en el historial, limpiarlo. Rotar es lo que cuenta: avísalo siempre.
+1. Run at the project root: `bash "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/auditar/auditar.sh"`. It launches whatever scanners there are (npm/pnpm/yarn audit, osv-scanner, semgrep, gitleaks), writes `.claude/auditoria/ultima.json` (what the Herdr panel draws), appends a line to `historial.jsonl` and makes sure `.claude/auditoria/` is in `.gitignore`.
+2. Read `.claude/auditoria/ultima.json`. Never paste secret values: only rule, file and line.
+3. If anything in `herramientas` is `no-disponible`, say which and the command to install them, without installing: `brew install osv-scanner`, `brew install semgrep` (or `pipx install semgrep`), `brew install gitleaks`. If there is `error`, say so and which scanner failed.
+4. For each `critica` or `alta` finding, propose the fix with a concrete diff:
+   - dependency: upgrade to `arreglo.version_fija` (`package.json` diff; the lockfile is regenerated with the project's package manager). If it is a major version jump, warn about what may break.
+   - code: the minimal change at `fichero:linea` (escape or sanitize the output, remove `eval`, use a safe API).
+   - secret: move it to an environment variable (ignored `.env` + `.env.example` without the value), rotate it at the provider and, if it was in the history, clean it up. Rotating is what counts: always say so.
 
-Formato de salida:
+Output format:
 
-**Resumen:** críticas · altas · medias · bajas, por tipo y herramientas usadas
+**Summary:** critical · high · medium · low, by type and tools used
 
-**Top 5:** severidad · título · fichero:línea o paquete@versión · id
+**Top 5:** severity · title · file:line or package@version · id
 
-**Arreglos propuestos:** por cada crítico/alto, el diff
+**Proposed fixes:** for each critical/high, the diff
 
-Termina preguntando cuáles aplicar (por id, o `arreglar criticos`).
+End by asking which to apply (by id, or `arreglar criticos`).
 
-## Arreglar (`arreglar <id>` o `arreglar criticos`)
+## Fix (`arreglar <id>` or `arreglar criticos`)
 
-1. Lee `ultima.json`. Si el id no existe, dilo y para. `criticos` = todos los de severidad `critica`.
-2. Aplica de uno en uno, cambio mínimo. Si es código con lógica que se puede probar, escribe antes un test que falle y luego el arreglo. No reescribas ni formatees lo que no toca.
-3. Tras cada arreglo, ejecuta los tests del proyecto (mira `package.json` o el `CLAUDE.md`). Si fallan, revierte ese arreglo y cuéntalo; no sigas con el siguiente sin avisar.
-4. Al terminar, vuelve a lanzar `auditar.sh` para que la gráfica se actualice, y di qué se resolvió y qué queda. No hagas commit ni push.
+1. Read `ultima.json`. If the id doesn't exist, say so and stop. `criticos` = all those with severity `critica`.
+2. Apply one at a time, minimal change. If it is code with testable logic, first write a failing test and then the fix. Don't rewrite or reformat what doesn't need it.
+3. After each fix, run the project's tests (look at `package.json` or `CLAUDE.md`). If they fail, revert that fix and report it; don't move on to the next without saying so.
+4. When done, run `auditar.sh` again so the chart updates, and say what was resolved and what remains. Don't commit or push.

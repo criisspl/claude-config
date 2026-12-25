@@ -1,50 +1,50 @@
-# Comandos de Claude Code que conviene usar
+# Claude Code commands worth using
 
-Vienen con Claude Code; no hay que instalar nada. Lista completa: <https://code.claude.com/docs/en/commands>.
+They come with Claude Code; nothing to install. Full list: <https://code.claude.com/docs/en/commands>.
 
-## Al empezar en un proyecto (una vez)
+## When starting on a project (once)
 
-| Comando | Para qué |
+| Command | What for |
 | --- | --- |
-| `/run-skill-generator` | Aprende cómo se instala, arranca y prueba el proyecto y lo guarda en `.claude/skills/run-<nombre>/`. Después `/run` y `/verify` lo usan. Repetir si cambia el build o el arranque. |
-| `/fewer-permission-prompts` | Mira qué comandos de solo lectura apruebas a menudo y los añade a `.claude/settings.json` del proyecto. |
+| `/run-skill-generator` | Learns how the project is installed, started and tested and saves it in `.claude/skills/run-<name>/`. `/run` and `/verify` use it afterwards. Repeat if the build or the startup changes. |
+| `/fewer-permission-prompts` | Looks at which read-only commands you approve often and adds them to the project's `.claude/settings.json`. |
 
-## Día a día
+## Day to day
 
-| Comando | Para qué |
+| Command | What for |
 | --- | --- |
-| `/plan [tarea]` | Modo plan: diseña sin tocar código. También `Shift+Tab`. |
-| `/code-review` (alias `/review`) | Busca bugs y violaciones de CLAUDE.md en el diff, la rama entera (sin argumento) o un PR (`/code-review 123`, `--fix`). Marca cada hallazgo Important, Pre-existing o Nit y sigue el `REVIEW.md` del repo (ver [plantillas](plantillas.md)). |
-| `/status` | Además del estado, lista agentes, skills, comandos y output styles rotos, y matchers de hooks que nunca coinciden. Úsalo después de `claude-config update`. |
-| `/simplify` | Limpia el código cambiado con varios agentes en paralelo. |
-| `/batch <cambio>` | Reparte un cambio repetitivo en muchos agentes, cada uno en su worktree, y abre PRs. Para migraciones, no para rediseños. |
-| `/loop <intervalo> <prompt>` | Repite un prompt mientras la sesión sigue abierta (vigilar un deploy, la CI, logs). |
-| `/btw <pregunta>` | Pregunta lateral que no ensucia el contexto. |
-| `/diff` | Ver lo que ha cambiado antes de commitear. |
-| `/rewind` | Volver atrás (conversación y/o código) a un checkpoint. |
-| `/debug [qué pasa]` | Diagnosticar la propia sesión (herramientas que fallan, etc.). |
+| `/plan [task]` | Plan mode: designs without touching code. Also `Shift+Tab`. |
+| `/code-review` (alias `/review`) | Looks for bugs and CLAUDE.md violations in the diff, the whole branch (no argument) or a PR (`/code-review 123`, `--fix`). Marks each finding Important, Pre-existing or Nit and follows the repo's `REVIEW.md` (see [templates](plantillas.md)). |
+| `/status` | Besides the status, lists broken agents, skills, commands and output styles, and hook matchers that never match. Use it after `claude-config update`. |
+| `/simplify` | Cleans up the changed code with several agents in parallel. |
+| `/batch <change>` | Spreads a repetitive change over many agents, each in its own worktree, and opens PRs. For migrations, not for redesigns. |
+| `/loop <interval> <prompt>` | Repeats a prompt while the session stays open (watching a deploy, CI, logs). |
+| `/btw <question>` | Side question that does not clutter the context. |
+| `/diff` | See what changed before committing. |
+| `/rewind` | Go back (conversation and/or code) to a checkpoint. |
+| `/debug [what's happening]` | Diagnose the session itself (failing tools, etc.). |
 
-## Seguridad
+## Security
 
-| Comando | Para qué |
+| Command | What for |
 | --- | --- |
-| `/auditar` | Audita el proyecto con los escáneres instalados (`npm audit`, `osv-scanner`, `semgrep`, `gitleaks`), resume por severidad y propone el arreglo de lo crítico y alto. Deja `.claude/auditoria/ultima.json` y `historial.jsonl` (ignorados por git) para el panel de Herdr. `/auditar arreglar <id>` o `arreglar criticos` aplica los arreglos y vuelve a auditar. Sin los escáneres, los marca `no-disponible` y dice cómo instalarlos; no instala nada. |
-| `/security-review` | De serie: revisa los cambios pendientes de la rama. Para antes de abrir una PR. |
-| `/claude-security` | Escaneo a fondo del repo, o solo de la rama con `/claude-security scan my branch`. Los parches no se aplican solos. Extra `claude-security` de `install.sh`. |
+| `/auditar` | Audits the project with the installed scanners (`npm audit`, `osv-scanner`, `semgrep`, `gitleaks`), summarizes by severity and proposes fixes for critical and high. Leaves `.claude/auditoria/ultima.json` and `historial.jsonl` (ignored by git) for the Herdr panel. `/auditar arreglar <id>` or `arreglar criticos` applies the fixes and audits again. Without the scanners, it marks them `no-disponible` and says how to install them; it installs nothing. |
+| `/security-review` | Built in: reviews the branch's pending changes. To stop before opening a PR. |
+| `/claude-security` | In-depth scan of the repo, or only the branch with `/claude-security scan my branch`. Patches are not applied on their own. `claude-security` extra of `install.sh`. |
 
-De menos a más gasto: `/auditar` (dependencias, secretos y Semgrep) → `/security-review` (los cambios) → `/claude-security` (a fondo, de vez en cuando).
+From cheapest to most expensive: `/auditar` (dependencies, secrets and Semgrep) → `/security-review` (the changes) → `/claude-security` (in depth, now and then).
 
-Para auditar un repo entero en un contenedor está [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill). No va en `install.sh`: según su README, un repo mediano cuesta entre 17 y 51 $.
+To audit a whole repo in a container there is [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill). It is not in `install.sh`: according to its README, a medium-sized repo costs between $17 and $51.
 
-El script de `/auditar` también se puede lanzar suelto en la raíz de un proyecto: `skills/auditar/auditar.sh [--ci]`. Con `--ci` sale con 1 si hay críticos nuevos respecto a la ejecución anterior.
+The `/auditar` script can also be run on its own at the root of a project: `skills/auditar/auditar.sh [--ci]`. With `--ci` it exits with 1 if there are new criticals compared to the previous run.
 
-## Tokens y contexto
+## Tokens and context
 
-| Comando | Para qué |
+| Command | What for |
 | --- | --- |
-| `/context` | Qué ocupa la ventana de contexto. |
-| `/compact [foco]` | Resumir la conversación al cambiar de fase. |
-| `/clear` | Empezar de cero al cambiar de tarea. |
-| `/usage` | Límites del plan y coste. |
-| `/skill-doctor` | Coste de contexto y uso real de cada skill: desinstala las que no uses. Requiere una versión reciente. |
-| `/model`, `/fast` | Cambiar de modelo o activar el modo rápido. |
+| `/context` | What takes up the context window. |
+| `/compact [focus]` | Summarize the conversation when changing phase. |
+| `/clear` | Start from scratch when changing task. |
+| `/usage` | Plan limits and cost. |
+| `/skill-doctor` | Context cost and real use of each skill: uninstall the ones you don't use. Requires a recent version. |
+| `/model`, `/fast` | Change model or turn on fast mode. |

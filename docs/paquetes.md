@@ -1,37 +1,37 @@
-# Paquetes
+# Packs
 
-Un paquete es lo que Claude necesita saber de una tecnología: reglas para el `CLAUDE.md` del proyecto y skills, agentes o comandos que se copian a su `.claude/`.
+A pack is what Claude needs to know about a technology: rules for the project's `CLAUDE.md` and skills, agents or commands that are copied into its `.claude/`.
 
-## Uso en un proyecto
+## Use in a project
 
 ```bash
 cd ~/projects/gestor-finanzas
-claude-config               # interfaz: marca paquetes con espacio y aplica con enter
-claude-config init          # detecta la tecnología e instala sus paquetes
-claude-config list          # catálogo: ✓ instalado · detectado
-claude-config add zod       # añadir
-claude-config remove zod    # quitar
-claude-config status        # versión, paquetes, ficheros que has cambiado, sugerencias
-claude-config check         # para CI: sale 1 si hay ficheros editados a mano o el proyecto va por detrás de la librería
-claude-config update        # baja la última versión publicada y actualiza el proyecto
+claude-config               # interface: mark packs with space and apply with enter
+claude-config init          # detects the tech stack and installs its packs
+claude-config list          # catalog: ✓ installed · detected
+claude-config add zod       # add
+claude-config remove zod    # remove
+claude-config status        # version, packs, files you changed, suggestions
+claude-config check         # for CI: exits 1 if there are hand-edited files or the project is behind the library
+claude-config update        # downloads the latest published version and updates the project
 ```
 
-Después de `init`, `add`, `remove` o `update`, revisa los cambios y commitéalos: `.claude/` y el `CLAUDE.md` van en el repo para que el proyecto funcione igual en cualquier máquina.
+After `init`, `add`, `remove` or `update`, review the changes and commit them: `.claude/` and `CLAUDE.md` go in the repo so that the project works the same on any machine.
 
-- **Lo que escribe:** `.claude/skills|agents|commands/…`, un bloque entre `<!-- claude-config:inicio -->` y `<!-- claude-config:fin -->` al final del `CLAUDE.md` (lo de fuera no se toca; si no hay `CLAUDE.md`, lo crea con `templates/CLAUDE.proyecto.md`) y `.claude/claude-config.json` con la versión, los paquetes y la huella de cada fichero.
-- **Formateador:** si el proyecto tiene `.prettierignore` o `.oxfmtrc.json`, se le añade `.claude/` (en `ignorePatterns`, en el de oxfmt) para que el formateador no reescriba lo instalado (los ejemplos de código de las skills no siguen el estilo de cada proyecto).
-- **Si cambias un fichero instalado:** `update` no lo pisa; deja la versión nueva al lado como `<fichero>.nuevo` para que compares. `remove` tampoco lo borra.
-- **Versiones:** `update` pone tu copia de claude-config en el último tag `vX.Y.Z` publicado. Para fijar un proyecto a una versión, no ejecutes `update` en él.
+- **What it writes:** `.claude/skills|agents|commands/…`, a block between `<!-- claude-config:inicio -->` and `<!-- claude-config:fin -->` at the end of `CLAUDE.md` (what is outside is not touched; if there is no `CLAUDE.md`, it creates one with `templates/CLAUDE.proyecto.md`) and `.claude/claude-config.json` with the version, the packs and the fingerprint of each file.
+- **Formatter:** if the project has `.prettierignore` or `.oxfmtrc.json`, `.claude/` is added to it (under `ignorePatterns`, in the oxfmt one) so that the formatter does not rewrite what was installed (the code examples in the skills don't follow each project's style).
+- **If you change an installed file:** `update` does not overwrite it; it leaves the new version next to it as `<file>.nuevo` so you can compare. `remove` doesn't delete it either.
+- **Versions:** `update` puts your copy of claude-config on the latest published `vX.Y.Z` tag. To pin a project to a version, don't run `update` in it.
 
-## Crear un paquete
+## Create a pack
 
 ```
 packs/<id>/
 ├── pack.json
-├── claude.md                 # reglas que se añaden al CLAUDE.md (3–6 viñetas)
-├── skills/<nombre>/SKILL.md  # opcional
-├── agents/<nombre>.md        # opcional
-└── commands/<nombre>.md      # opcional
+├── claude.md                 # rules added to CLAUDE.md (3–6 bullets)
+├── skills/<name>/SKILL.md    # optional
+├── agents/<name>.md          # optional
+└── commands/<name>.md        # optional
 ```
 
 `pack.json`:
@@ -45,19 +45,19 @@ packs/<id>/
 }
 ```
 
-Reglas de `detecta` (basta con que se cumpla una):
+`detecta` rules (one match is enough):
 
-| Regla | Se cumple si… | Ejemplos |
+| Rule | Matches if… | Examples |
 | --- | --- | --- |
-| `{ "npm": "<paquete>" }` | está en `dependencies`, `devDependencies`, `peerDependencies` u `optionalDependencies` del `package.json` | `next`, `@supabase/supabase-js` |
-| `{ "fichero": "<ruta>" }` | existe ese fichero o carpeta | `go.mod`, `pyproject.toml`, `composer.json`, `supabase/migrations` |
-| `{ "fichero": "<ruta>", "contiene": "<regex>" }` | el fichero existe y su contenido casa con la expresión | `pom.xml` + `spring-boot`, `pyproject.toml` + `django` |
+| `{ "npm": "<package>" }` | it is in `dependencies`, `devDependencies`, `peerDependencies` or `optionalDependencies` of `package.json` | `next`, `@supabase/supabase-js` |
+| `{ "fichero": "<path>" }` | that file or folder exists | `go.mod`, `pyproject.toml`, `composer.json`, `supabase/migrations` |
+| `{ "fichero": "<path>", "contiene": "<regex>" }` | the file exists and its content matches the expression | `pom.xml` + `spring-boot`, `pyproject.toml` + `django` |
 
-`requiere` instala también otros paquetes (p. ej. `nextjs` → `react`).
+`requiere` also installs other packs (e.g. `nextjs` → `react`).
 
-Normas para que pase la CI:
+Rules for CI to pass:
 
-- `nombre` igual que la carpeta; la skill se llama como su carpeta y no repite nombre con ninguna otra (de paquete ni global).
-- `description` de la skill en inglés y diciendo cuándo usarla; el cuerpo en español, corto, con fuentes oficiales al final.
-- En `claude.md`, solo lo que Claude haría mal sin esa línea.
-- Al publicar: sube `VERSION` (menor si añades un paquete) y añade su sección en `CHANGELOG.md`.
+- `nombre` equal to the folder; the skill is named after its folder and does not reuse the name of any other (from a pack or global).
+- The skill's `description` in English, saying when to use it; the body in English, short, with official sources at the end.
+- In `claude.md`, only what Claude would get wrong without that line.
+- When publishing: bump `VERSION` (minor if you add a pack) and add its section in `CHANGELOG.md`.

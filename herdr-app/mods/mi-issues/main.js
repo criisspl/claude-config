@@ -1,24 +1,24 @@
-// Pendientes estilo GitHub Issues + paleta de comandos.
-//  - Con props { barra: true } (bloque «pendientes» del layout) es el motor y el contador: cada ~60 s mira
-//    git y gh de los spaces abiertos sin bloquear la UI, deduce las etiquetas automáticas y las guarda.
-//  - Sin props (tecla ctrl-shift-j o clic en el contador) es la paleta: pestañas Abiertos/Cerrados, filtros
-//    escritos («is:open repo:web label:ci-rojo -label:manual sort:oldest»), saltar a space/agente/rama,
-//    abrir PR, «Nuevo pendiente» y «Cerrar pendiente». Solo teclado: flechas, Tab, Enter, Esc.
-// Los pendientes se guardan en ~/.config/herdr-app/pendientes.json (no en localStorage).
-// Lo compartido con otros mods va por shared(): "pendientes.items" y "pendientes.ramas".
+// GitHub Issues-style to-dos + command palette.
+//  - With props { barra: true } (the layout's «pendientes» block) it is the engine and the counter: every ~60 s it looks at
+//    git and gh of the open spaces without blocking the UI, derives the automatic labels and saves them.
+//  - Without props (ctrl-shift-j or clicking the counter) it is the palette: Open/Closed tabs, typed
+//    filters («is:open repo:web label:ci-failing -label:manual sort:oldest»), jump to space/agent/branch,
+//    open PR, «New to-do» and «Close to-do». Keyboard only: arrows, Tab, Enter, Esc.
+// To-dos are saved in ~/.config/herdr-app/pendientes.json (not in localStorage).
+// What is shared with other mods goes through shared(): "pendientes.items" and "pendientes.ramas".
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, agents, run, exec, theme, shared, setShared, openOverlay, closeOverlay, props, checking } from "herdr";
 import {
   esPersonal, ticketDe, nombreRepo, antiguedad, puntuar, parseFiltro, tieneFiltros, aplicarFiltro,
-  etiquetasGit, evaluarPrs, vulnerabilidadesGraves, tituloVulnerabilidades, reconciliar, nuevoManual, cerrar, leerAlmacen, serializar, RAMAS_BASE,
+  etiquetasGit, evaluarPrs, vulnerabilidadesGraves, tituloVulnerabilidades, reconciliar, nuevoManual, cerrar, leerAlmacen, serializar, nombreEtiqueta, RAMAS_BASE,
 } from "./logica.js";
 
 const ARCHIVO = "$HOME/.config/herdr-app/pendientes.json";
 const REFRESCO = 60000;
 const A_LA_VEZ = 3;
-const PERSONAL = "#f0a0c8"; // acento de la cuenta personal (el mismo en mi-tabs y mi-agents)
+const PERSONAL = "#f0a0c8"; // personal account accent (the same in mi-tabs and mi-agents)
 const COLOR = { "agente-esperando": "#e5c23a", "ci-rojo": "#ef5350", "pr-comentarios": "#e08a4f", "sin-commit": "#5b8def", "sin-push": "#8b7cf6", olvidado: "#8a8fa3", vulnerabilidad: "#ef5350", manual: "#3fae6a" };
 const GH = "gh pr list --author @me --limit 30 --json number,title,headRefName,reviewDecision,statusCheckRollup,comments,author,createdAt,url";
 
@@ -34,13 +34,13 @@ async function leer() {
   return leerAlmacen(r.stdout);
 }
 async function guardar(items) {
-  // El contenido va como argumento ($1): no hace falta stdin.
+  // The content goes as an argument ($1): no stdin needed.
   await exec("sh", ["-c", `f="${ARCHIVO}"; mkdir -p "$(dirname "$f")" && printf %s "$1" > "$f.tmp" && mv "$f.tmp" "$f"`, "sh", serializar(items)]);
 }
 const publicar = (items) => setShared("pendientes.items", items);
 const abiertos = () => (shared("pendientes.items") ?? []).filter((i) => !i.cerrado);
 
-// Salta al space (y a su agente, si lo hay) de un pendiente o de un space.
+// Jumps to the space (and its agent, if any) of a to-do or a space.
 function saltar({ spaceId, dir, repo }) {
   const ps = panes();
   const sp = spaces().find((s) => s.id === spaceId) ?? spaces().find((s) => dir && lugar(s, ps) === dir) ?? (repo ? spaces().find((s) => (shared("pendientes.ramas") ?? {})[lugar(s, ps)]?.repo === repo) : null);
@@ -75,16 +75,16 @@ export default class Pendientes extends View {
       cx.notify();
     });
     cx.timer.every(REFRESCO, (cx) => this.refrescar(cx));
-    // El estado de los agentes cambia a menudo: solo se recalcula, sin lanzar nada.
+    // Agent state changes often: just recompute, without launching anything.
     cx.timer.every(5000, (cx) => { this.combinar().then(() => cx.notify()).catch(() => {}); });
   }
 
-  // ---------- motor ----------
+  // ---------- engine ----------
   refrescar(cx) {
     if (this.busy) return;
     this.busy = true;
     cx.spawn(async (cx) => {
-      try { await this.ciclo(); } catch { /* sin datos esta vez: se conserva lo anterior */ }
+      try { await this.ciclo(); } catch { /* no data this time: the previous one is kept */ }
       this.busy = false;
       cx.notify();
     });
@@ -94,7 +94,7 @@ export default class Pendientes extends View {
     const ps = panes();
     const lugares = new Map();
     for (const s of spaces()) {
-      if (s.machine) continue; // solo máquina local
+      if (s.machine) continue; // local machine only
       const dir = lugar(s, ps);
       if (dir && !lugares.has(dir)) lugares.set(dir, { dir, personal: esPersonal(s.name), nombre: s.name, spaceId: s.id });
     }
@@ -109,12 +109,12 @@ export default class Pendientes extends View {
           if (info) nuevos.set(l.dir, info);
         } catch {
           const antes = this.gitInfo.get(l.dir);
-          if (antes) nuevos.set(l.dir, antes); // no se pudo preguntar: se conserva
+          if (antes) nuevos.set(l.dir, antes); // couldn't ask: keep it
         }
       }
     }));
     this.gitInfo = nuevos;
-    // Una vez por repo: sus PR propias.
+    // Once per repo: your own PRs.
     const repos = new Map();
     for (const i of nuevos.values()) if (!repos.has(i.common)) repos.set(i.common, i);
     const lista = [...repos.values()];
@@ -131,7 +131,7 @@ export default class Pendientes extends View {
             prs.push({ id: `pr:${i.repo}#${pr.numero}`, titulo: `#${pr.numero} ${pr.titulo}`, repo: i.repo, rama: pr.rama, ticket: ticketDe(pr.rama), etiquetas: pr.etiquetas, creado: pr.creado, dir: mismo.dir, spaceId: mismo.spaceId, personal: i.personal, pr: pr.numero });
           }
         } catch {
-          // gh sin red o sin sesión: las PR abiertas de ese repo se quedan como estaban
+          // gh without network or session: that repo's open PRs stay as they were
           for (const p of abiertos()) if (p.id.startsWith(`pr:${i.repo}#`)) prs.push(p);
         }
       }
@@ -151,14 +151,14 @@ export default class Pendientes extends View {
       g(["log", "-1", "--format=%ct"]),
       g(["rev-parse", "--show-toplevel"]),
     ]);
-    if (top.code !== 0) return null; // no es un repo
+    if (top.code !== 0) return null; // not a repo
     const rama = br.code === 0 ? br.stdout.trim() : "(detached)";
     let push = await g(["log", "--oneline", "@{u}.."]);
-    // Sin upstream: lo que ningún remoto tiene (salvo en la rama principal)
+    // No upstream: what no remote has (except on the main branch)
     if (push.code !== 0) push = RAMAS_BASE.includes(rama) ? { stdout: "" } : await g(["log", "--oneline", "-20", "HEAD", "--not", "--remotes"]);
     const etiquetas = etiquetasGit({ porcelain: st.stdout, sinPush: push.stdout, ultimoCommit: (parseInt(ct.stdout, 10) || 0) * 1000, rama });
     const common = top.stdout.trim();
-    // Auditoría de /auditar: críticas + altas de <raíz>/.claude/auditoria/ultima.json (0 si no hay)
+    // /auditar audit: critical + high from <root>/.claude/auditoria/ultima.json (0 if none)
     let vulns = 0;
     if (raiz.code === 0 && raiz.stdout.trim()) {
       const u = await exec("sh", ["-c", 'cat "$1/.claude/auditoria/ultima.json" 2>/dev/null', "sh", raiz.stdout.trim()]);
@@ -169,7 +169,7 @@ export default class Pendientes extends View {
 
   async combinar() {
     const base = shared("pendientes.items");
-    if (!base) return; // aún sin cargar el archivo
+    if (!base) return; // file not loaded yet
     const vivos = agents();
     const det = [];
     for (const i of this.gitInfo.values()) {
@@ -185,7 +185,7 @@ export default class Pendientes extends View {
   }
 
   // ---------- paleta ----------
-  filas() {
+  // ---------- palette ----------
     const items = shared("pendientes.items") ?? [];
     if (this.modo === "cerrar") {
       const f = parseFiltro(this.q);
@@ -200,21 +200,21 @@ export default class Pendientes extends View {
       const saltos = spaces().map((s) => {
         const r = ramas[lugar(s, ps)] ?? {};
         const ags = agents().filter((a) => a.space === s.id);
-        const estado = ags.some((a) => a.status === "blocked") ? "esperando" : ags.some((a) => a.status === "working") ? "trabajando" : ags.length ? "listo" : "";
-        const hay = [s.name, r.repo, r.rama, r.ticket, estado].filter(Boolean).join(" ");
+        const estado = ags.some((a) => a.status === "blocked") ? "waiting" : ags.some((a) => a.status === "working") ? "working" : ags.length ? "ready" : "";
+        const hay = [s.name, r.repo, r.rama, r.ticket, estado, { waiting: "esperando", working: "trabajando", ready: "listo" }[estado]].filter(Boolean).join(" ");
         return { tipo: "salto", s, r, estado, puntos: puntuar(texto, hay), dir: lugar(s, ps) };
       }).filter((x) => x.puntos >= 0).sort((a, b) => b.puntos - a.puntos);
       filas.push(...saltos);
     }
     const acciones = [
-      { id: "nuevo", etiqueta: "Nuevo pendiente" },
-      { id: "cerrar", etiqueta: "Cerrar pendiente" },
+      { id: "nuevo", etiqueta: "New to-do" },
+      { id: "cerrar", etiqueta: "Close to-do" },
     ].filter((a) => !texto || puntuar(texto, a.etiqueta) >= 0);
     filas.push(...acciones.map((a) => ({ tipo: "accion", a })));
     return filas;
   }
 
-  // En el panel lateral (props.panel) no hay overlay que cerrar.
+  // In the side panel (props.panel) there is no overlay to close.
   cerrar() { if (!props()?.panel) closeOverlay(props()?.overlay); }
 
   elegir(fila, cx) {
@@ -320,13 +320,13 @@ export default class Pendientes extends View {
           .child(div().truncate().text_size(11).text_color(t.dim).child([f.r.repo, f.r.rama, f.estado].filter(Boolean).join(" · "))));
     }
     const it = f.it;
-    const cuando = it.cerrado ? `cerrado hace ${antiguedad(it.cerrado, ahora)}` : `hace ${antiguedad(it.creado, ahora)}`;
+    const cuando = it.cerrado ? `closed ${antiguedad(it.cerrado, ahora)} ago` : `${antiguedad(it.creado, ahora)} ago`;
     return base
       .child(div().size(8).flex_none().rounded(4).bg(it.cerrado ? t.dim : (it.personal ? PERSONAL : t.done)))
       .child(v_flex().flex_1().min_w(0)
         .child(h_flex().gap(6).items_center()
           .child(div().min_w(0).truncate().text_color(it.cerrado ? t.muted : t.foreground).child(it.titulo))
-          .children((it.etiquetas ?? []).map((e) => this.pildora(t, e, COLOR[e] ?? t.dim)))
+          .children((it.etiquetas ?? []).map((e) => this.pildora(t, nombreEtiqueta(e), COLOR[e] ?? t.dim)))
           .when(Boolean(it.personal), (el) => el.child(this.pildora(t, "personal", PERSONAL))))
         .child(div().truncate().text_size(11).text_color(t.dim).child([it.repo, it.ticket && it.rama ? `${it.ticket} · ${it.rama}` : it.rama, cuando].filter(Boolean).join(" · "))));
   }
@@ -339,7 +339,7 @@ export default class Pendientes extends View {
     const nAb = todos.filter((i) => !i.cerrado).length, nCe = todos.length - nAb;
     const nuevo = this.modo === "nuevo";
     const filas = nuevo ? [] : this.filas();
-    const PASOS = ["Título del pendiente", "Repo (opcional, p. ej. web)", "Etiquetas separadas por comas (opcional)"];
+    const PASOS = ["To-do title", "Repo (optional, e.g. web)", "Comma-separated labels (optional)"];
     const tabBtn = (id, txt, n) => div().id(`tab-${id}`).px(10).h(26).rounded(6).flex().items_center().text_size(12)
       .bg(this.tab === id && this.modo === "buscar" ? t.selected : t.popover)
       .text_color(this.tab === id && this.modo === "buscar" ? t.foreground : t.muted)
@@ -348,15 +348,15 @@ export default class Pendientes extends View {
     return v_flex().id("pendientes").track_focus(this.handle).on_mouse_down("left", () => this.handle.focus()).size_full().min_h(0).p(8).gap(6).bg(t.popover).text_size(12.8)
       .on_key_down((e, cx) => this.tecla(e, cx))
       .child(h_flex().gap(6).items_center().px(4)
-        .child(tabBtn("open", "Abiertos", nAb)).child(tabBtn("closed", "Cerrados", nCe))
+        .child(tabBtn("open", "Open", nAb)).child(tabBtn("closed", "Closed", nCe))
         .child(div().flex_1())
-        .child(div().text_size(11).text_color(t.dim).child(this.modo === "cerrar" ? "Enter cierra el pendiente · Esc vuelve" : nuevo ? "Enter siguiente · Esc cancela" : "Tab: Abiertos/Cerrados")))
+        .child(div().text_size(11).text_color(t.dim).child(this.modo === "cerrar" ? "Enter closes the to-do · Esc goes back" : nuevo ? "Enter next · Esc cancels" : "Tab: Open/Closed")))
       .child(h_flex().h(34).px(10).gap(8).items_center().rounded(7).bg(t.raised).border(1).border_color(t.border)
         .child(div().text_color(t.accent).child(nuevo ? `${this.paso + 1}/3` : "›"))
-        .child(div().flex_1().truncate().text_color(this.q ? t.foreground : t.dim).child(this.q ? `${this.q}▏` : (nuevo ? PASOS[this.paso] : "is:open repo:web label:ci-rojo -label:manual sort:oldest · o busca un ticket, rama o space")))
+        .child(div().flex_1().truncate().text_color(this.q ? t.foreground : t.dim).child(this.q ? `${this.q}▏` : (nuevo ? PASOS[this.paso] : "is:open repo:web label:ci-failing -label:manual sort:oldest · or search a ticket, branch or space")))
         )
       .when(!nuevo, (el) => el.child(v_flex().id("pf-lista").flex_1().min_h(0).overflow_y_scrollbar().mode("always").track_scroll(this.scroll)
-        .children(filas.length ? filas.map((f, i) => this.fila(t, f, i, ahora)) : [div().px(10).py(12).text_color(t.dim).child("Nada que mostrar con ese filtro.")])));
+        .children(filas.length ? filas.map((f, i) => this.fila(t, f, i, ahora)) : [div().px(10).py(12).text_color(t.dim).child("Nothing to show with that filter.")])));
   }
 
   barra(t) {

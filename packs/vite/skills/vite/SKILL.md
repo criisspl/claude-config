@@ -5,15 +5,15 @@ description: Use when configuring, building or reviewing a project that uses Vit
 
 # Vite 6–8
 
-## Variables de entorno
+## Environment variables
 
-- `import.meta.env` trae `MODE`, `BASE_URL`, `PROD`, `DEV`, `SSR`. No existe `process.env` en cliente.
-- Solo llegan al cliente las que empiezan por `VITE_` (configurable con `envPrefix`). Se sustituyen en build: **son públicas**. Nada de claves de API ni tokens; eso va en un backend o función serverless.
-- Siempre son strings: `import.meta.env.VITE_ACTIVO === 'true'`, `Number(...)`.
-- Ficheros: `.env`, `.env.local`, `.env.[mode]`, `.env.[mode].local`. El modo específico gana al genérico; las variables ya definidas en el shell ganan a todo. `*.local` al `.gitignore`. Reinicia el dev server tras editarlos.
-- `--mode staging` carga `.env.staging`. Modo y `NODE_ENV` son cosas distintas.
+- `import.meta.env` brings `MODE`, `BASE_URL`, `PROD`, `DEV`, `SSR`. There is no `process.env` in the client.
+- Only the ones starting with `VITE_` reach the client (configurable with `envPrefix`). They are replaced at build time: **they are public**. No API keys or tokens; those go in a backend or serverless function.
+- They are always strings: `import.meta.env.VITE_ACTIVO === 'true'`, `Number(...)`.
+- Files: `.env`, `.env.local`, `.env.[mode]`, `.env.[mode].local`. The mode-specific one beats the generic one; variables already defined in the shell beat everything. `*.local` goes in `.gitignore`. Restart the dev server after editing them.
+- `--mode staging` loads `.env.staging`. Mode and `NODE_ENV` are different things.
 
-Tipado en `src/vite-env.d.ts` (sin `import`/`export` en el fichero, o la ampliación deja de funcionar):
+Typing in `src/vite-env.d.ts` (no `import`/`export` in the file, or the augmentation stops working):
 
 ```ts
 /// <reference types="vite/client" />
@@ -36,33 +36,33 @@ export default defineConfig({
 });
 ```
 
-- Config en TypeScript; `defineConfig` para tener tipos.
-- Prefiere `defineConfig(({ mode }) => ...)` si la config depende del modo; `loadEnv` para leer `.env` dentro de la config.
+- Config in TypeScript; `defineConfig` to get types.
+- Prefer `defineConfig(({ mode }) => ...)` if the config depends on the mode; `loadEnv` to read `.env` inside the config.
 
-## Vite 8: cambios que los LLM no conocen
+## Vite 8: changes LLMs don't know about
 
-- Vite 8 usa Rolldown y Oxc en lugar de Rollup y esbuild; Lightning CSS minifica el CSS.
-- `build.rollupOptions` → `build.rolldownOptions`; `worker.rollupOptions` → `worker.rolldownOptions`; `esbuild` → `oxc` (de momento se convierten solos).
-- `output.manualChunks` en forma de objeto ya no existe; la forma función está deprecada.
-- `build.target` por defecto sube (Chrome/Edge 111, Firefox 114, Safari 16.4).
-- Minificar con esbuild vuelve con `build.minify: 'esbuild'` instalando `esbuild`.
-- Si migras desde v6, lee primero la guía de migración de v7. Mira siempre la versión instalada antes de escribir opciones.
+- Vite 8 uses Rolldown and Oxc instead of Rollup and esbuild; Lightning CSS minifies the CSS.
+- `build.rollupOptions` → `build.rolldownOptions`; `worker.rollupOptions` → `worker.rolldownOptions`; `esbuild` → `oxc` (for now they are converted automatically).
+- `output.manualChunks` in object form no longer exists; the function form is deprecated.
+- The default `build.target` goes up (Chrome/Edge 111, Firefox 114, Safari 16.4).
+- Minifying with esbuild comes back with `build.minify: 'esbuild'` after installing `esbuild`.
+- If migrating from v6, read the v7 migration guide first. Always check the installed version before writing options.
 
-## Comandos
+## Commands
 
-- `vite` dev, `vite build`, `vite preview`. `--host` y `--port` son de dev y preview, no de build.
-- `vite preview` sirve `dist` para comprobar el build en local. No es un servidor de producción; ejecuta `vite build` antes.
-- El dev server no es igual que el build: lo que funciona en dev puede fallar en `build`/`preview` (rutas con `base`, imports dinámicos, variables). Comprueba con preview antes de dar algo por hecho.
+- `vite` dev, `vite build`, `vite preview`. `--host` and `--port` belong to dev and preview, not build.
+- `vite preview` serves `dist` to check the build locally. It isn't a production server; run `vite build` first.
+- The dev server isn't the same as the build: what works in dev may fail in `build`/`preview` (paths with `base`, dynamic imports, variables). Check with preview before calling anything done.
 
-## Verificar
+## Verify
 
 ```bash
 npm run build
-npm run preview   # abrir en el navegador y comprobar
+npm run preview   # open in the browser and check
 npx tsc --noEmit
 ```
 
-## Fuentes
+## Sources
 
 - https://vite.dev/guide/env-and-mode
 - https://vite.dev/guide/migration

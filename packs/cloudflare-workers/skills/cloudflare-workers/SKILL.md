@@ -6,30 +6,30 @@ description: Use when writing or reviewing Worker code or wrangler configuration
 # Cloudflare Workers (wrangler 4)
 
 ## Config (`wrangler.jsonc`)
-- `name`, `main` y `compatibility_date` (formato `yyyy-mm-dd`). Fija la fecha a propósito; cambiarla cambia el runtime.
-- `vars` es texto visible: nada sensible. Los `vars` no se heredan en entornos con nombre.
-- `observability.enabled` para tener logs persistidos.
+- `name`, `main` and `compatibility_date` (`yyyy-mm-dd` format). Pin the date on purpose; changing it changes the runtime.
+- `vars` is visible text: nothing sensitive. `vars` are not inherited by named environments.
+- `observability.enabled` to have persisted logs.
 
 ```jsonc
 {
-  "name": "mi-worker",
+  "name": "my-worker",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-01",
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "ratelimits": [{ "name": "LIMITADOR", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }]
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }]
 }
 ```
 
-## Secretos
-- Producción: `wrangler secret put NOMBRE` (despliega al momento; con despliegues graduales, `wrangler versions secret put`).
-- Local: `.dev.vars` junto a la config (dotenv). Usa `.dev.vars` o `.env`, no ambos. Añade `.dev.vars*` y `.env*` al `.gitignore`.
-- Nunca en `vars`, en el código ni en el repo.
-- Se leen desde `env.NOMBRE` (o `import { env } from 'cloudflare:workers'`).
+## Secrets
+- Production: `wrangler secret put NAME` (deploys immediately; with gradual deployments, `wrangler versions secret put`).
+- Local: `.dev.vars` next to the config (dotenv). Use `.dev.vars` or `.env`, not both. Add `.dev.vars*` and `.env*` to `.gitignore`.
+- Never in `vars`, in the code or in the repo.
+- Read them from `env.NAME` (or `import { env } from 'cloudflare:workers'`).
 
-## Tipos
-- `wrangler types` genera `worker-configuration.d.ts` (Env + tipos del runtime). No se edita a mano; se regenera tras cambiar la config.
-- Añádelo a `compilerOptions.types` del tsconfig. En CI vale `wrangler types --check`.
-- Tipos propios del entorno: fusión de declaraciones sobre `Cloudflare.Env`.
+## Types
+- `wrangler types` generates `worker-configuration.d.ts` (Env + runtime types). Not edited by hand; regenerate after changing the config.
+- Add it to `compilerOptions.types` in tsconfig. In CI, `wrangler types --check` works.
+- Your own environment types: declaration merging on `Cloudflare.Env`.
 
 ## Handler
 ```ts
@@ -37,10 +37,10 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname.startsWith('/api/')) {
-      if (request.method !== 'POST') return new Response('Método no permitido', { status: 405 })
-      const { success } = await env.LIMITADOR.limit({ key: 'api' }) // clave estable, no la IP
-      if (!success) return new Response('Demasiadas peticiones', { status: 429 })
-      // validar cuerpo antes de usarlo
+      if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 })
+      const { success } = await env.LIMITER.limit({ key: 'api' }) // stable key, not the IP
+      if (!success) return new Response('Too many requests', { status: 429 })
+      // validate the body before using it
     }
     return env.ASSETS.fetch(request)
   },
@@ -48,34 +48,34 @@ export default {
 ```
 
 ## Assets
-- Por defecto, si el asset coincide, se sirve sin ejecutar el Worker. `run_worker_first` acepta `true` o una lista de patrones (`*`, `!` para excluir; máx. 100).
-- `env.ASSETS.fetch(request)` aplica `html_handling` y `not_found_handling` (p. ej. `single-page-application`).
-- `binding` solo importa si hay `main`.
+- By default, if an asset matches, it is served without running the Worker. `run_worker_first` accepts `true` or a list of patterns (`*`, `!` to exclude; max. 100).
+- `env.ASSETS.fetch(request)` applies `html_handling` and `not_found_handling` (e.g. `single-page-application`).
+- `binding` only matters if there is `main`.
 
 ## Rate limiting
-- Binding `ratelimits` (wrangler 4.36+). `period` solo puede ser 10 o 60; `limit()` recibe `{ key }`.
-- Es por ubicación y eventualmente consistente: sirve para frenar abuso, no para contar con exactitud.
-- `namespace_id` compartido comparte contadores.
+- `ratelimits` binding (wrangler 4.36+). `period` can only be 10 or 60; `limit()` takes `{ key }`.
+- It is per location and eventually consistent: good for curbing abuse, not for exact counting.
+- A shared `namespace_id` shares counters.
 
-## Límites
-- CPU por petición: 10 ms en Free; en Paid 30 s por defecto (hasta 5 min con `limits.cpu_ms`). La espera de red no cuenta.
-- Subrequests: 50 (Free) / 10.000 (Paid). Memoria: 128 MB por isolate: usa streams, no cargues cuerpos enormes.
+## Limits
+- CPU per request: 10 ms on Free; on Paid 30 s by default (up to 5 min with `limits.cpu_ms`). Network wait doesn't count.
+- Subrequests: 50 (Free) / 10,000 (Paid). Memory: 128 MB per isolate: use streams, don't load huge bodies.
 
-## Errores típicos de LLM
-- Meter la API key en `vars` o en el código.
-- Usar sintaxis antigua (`addEventListener('fetch')`) en vez de módulo con `export default`.
-- Escribir `Env` a mano en lugar de `wrangler types`.
-- Confiar en el cuerpo/cabeceras sin validar, o reenviarlos tal cual a un tercero.
-- Olvidar que `run_worker_first` por defecto es `false` y la ruta de API nunca llega al Worker.
-- Limitar por IP.
+## Typical LLM mistakes
+- Putting the API key in `vars` or in the code.
+- Using old syntax (`addEventListener('fetch')`) instead of a module with `export default`.
+- Writing `Env` by hand instead of `wrangler types`.
+- Trusting the body/headers without validating, or forwarding them as is to a third party.
+- Forgetting that `run_worker_first` defaults to `false` and the API route never reaches the Worker.
+- Limiting by IP.
 
-## Verificar
-- `wrangler types` y el typecheck del proyecto.
-- `wrangler dev` y probar las rutas (incluida una entrada inválida).
-- `wrangler deploy --dry-run` antes de `wrangler deploy`.
-- Revisar que ningún secreto aparece en `git diff` ni en `wrangler.jsonc`.
+## Verify
+- `wrangler types` and the project's typecheck.
+- `wrangler dev` and try the routes (including an invalid input).
+- `wrangler deploy --dry-run` before `wrangler deploy`.
+- Check that no secret appears in `git diff` or `wrangler.jsonc`.
 
-## Fuentes
+## Sources
 - https://developers.cloudflare.com/workers/wrangler/configuration/
 - https://developers.cloudflare.com/workers/configuration/secrets/
 - https://developers.cloudflare.com/workers/languages/typescript/

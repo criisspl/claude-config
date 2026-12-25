@@ -1,4 +1,4 @@
-// Lo interactivo de la página. construir.mjs le antepone lib/requisitos.mjs, lib/tui.mjs y la constante DATOS.
+// The interactive part of the page. construir.mjs prepends lib/requisitos.mjs, lib/tui.mjs and the DATOS constant.
 const $ = (id) => document.getElementById(id);
 const boton = (texto, alPulsar) => {
   const b = document.createElement("button");
@@ -9,22 +9,22 @@ const boton = (texto, alPulsar) => {
 };
 const marcar = (grupo, b) => [...grupo.children].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
 
-// Barrera
+// Barrier
 function probar({ texto, hook, bloquea, mensaje }, b) {
   marcar($("comandos"), b);
   const paso = $("paso");
   paso.className = "paso";
-  void paso.offsetWidth; // reinicia la animación al repetir
+  void paso.offsetWidth; // restarts the animation when repeated
   paso.className = `paso ${bloquea ? "frenado" : "pasa"}`;
   $("coche").textContent = texto;
   const titulo = document.createElement("b");
-  titulo.textContent = bloquea ? "Bloqueado" : "Pasa";
-  $("respuesta").replaceChildren(titulo, bloquea ? `${hook}: ${mensaje}` : `${hook} no dice nada y Claude sigue.`);
+  titulo.textContent = bloquea ? "Blocked" : "Allowed";
+  $("respuesta").replaceChildren(titulo, bloquea ? `${hook}: ${mensaje}` : `${hook} says nothing and Claude carries on.`);
 }
 $("comandos").append(...DATOS.pruebas.map((p) => boton(p.texto, (b) => probar(p, b))));
 probar(DATOS.pruebas[0], $("comandos").firstChild);
 
-// Interfaz: la misma lib/tui.mjs que corre en la consola
+// Interface: the same lib/tui.mjs that runs in the console
 const FILAS = 21;
 const terminal = $("terminal");
 let estado;
@@ -44,7 +44,7 @@ function dibujar() {
       for (const [texto, estilo] of linea.length ? linea : [[" ", ""]]) {
         const span = document.createElement("span");
         span.className = estilo;
-        // Los símbolos que no trae la fuente van en una celda de 1ch para que no se descuadre la rejilla
+        // Symbols the font lacks go in a 1ch cell so the grid stays aligned
         for (const parte of texto.split(/([✓›↑↓⚠✗…])/)) {
           if (!parte) continue;
           if (parte.length === 1 && "✓›↑↓⚠✗…".includes(parte)) span.append(Object.assign(document.createElement("i"), { textContent: parte }));
@@ -64,33 +64,33 @@ function pulsar(t) {
     const { version, cat, ficheros } = DATOS.comun;
     const antes = estado.datos.lock?.paquetes ?? [];
     const resultado = [
-      `✓ claude-config v${version} · paquetes: ${accion.ids.join(", ") || "ninguno"}`,
+      `✓ claude-config v${version} · packs: ${accion.ids.join(", ") || "none"}`,
       ...accion.ids.filter((id) => !antes.includes(id)).flatMap((id) => ficheros[id]).map((f) => `  + ${f}`),
       ...antes.filter((id) => !accion.ids.includes(id)).flatMap((id) => ficheros[id]).map((f) => `  - ${f}`),
-      "  CLAUDE.md actualizado.",
+      "  CLAUDE.md updated.",
       "",
-      "Es una demo: no se ha escrito nada.",
+      "This is a demo: nothing was written.",
     ];
     estado = { ...crearEstado({ ...estado.datos, cat, lock: { version, paquetes: accion.ids } }), resultado };
   } else if (accion) {
-    const texto = accion.tipo === "salir" ? "Aquí se cerraría la interfaz." : "Aquí se bajaría la última versión publicada.";
+    const texto = accion.tipo === "salir" ? "The interface would close here." : "The latest published version would be downloaded here.";
     estado = { ...estado, resultado: [texto] };
   }
   dibujar();
   anunciar();
 }
 
-/** Para lectores de pantalla: solo lo que ha cambiado, no las 21 filas. */
+/** For screen readers: only what changed, not all 21 rows. */
 function anunciar() {
   const { datos, pestana, cursor, confirmar, resultado } = estado;
   const id = Object.keys(datos.cat)[cursor];
   const marcado = conRequisitos(estado.marcados, datos.cat).includes(id);
-  $("anuncio").textContent = resultado ? resultado.join(". ") : confirmar ? "¿Confirmas? Enter para aceptar, escape para volver" : pestana === 0 ? `${id}, ${marcado ? "marcado" : "sin marcar"}` : `Pestaña ${PESTANAS[pestana]}`;
+  $("anuncio").textContent = resultado ? resultado.join(". ") : confirmar ? "Confirm? Enter to accept, escape to go back" : pestana === 0 ? `${id}, ${marcado ? "checked" : "not checked"}` : `Tab ${PESTANAS[pestana]}`;
 }
 
 const TECLAS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", " ": "space", Enter: "enter", Escape: "esc", PageUp: "pageup", PageDown: "pagedown" };
 terminal.addEventListener("keydown", (ev) => {
-  // Tab se queda para moverse por la página
+  // Tab is left for moving around the page
   if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.key === "Tab") return;
   const t = TECLAS[ev.key] ?? (/^[a-z1-4]$/.test(ev.key) ? ev.key : null);
   if (!t) return;
@@ -108,7 +108,7 @@ terminal.addEventListener("click", (ev) => {
   estado = { ...estado, cursor: Object.keys(DATOS.comun.cat).indexOf(id) };
   pulsar("space");
 });
-$("teclas").append(...[["↑", "up", "Subir"], ["↓", "down", "Bajar"], ["Espacio", "space"], ["Enter", "enter"], ["Esc", "esc"], ["Pestaña", "right", "Siguiente pestaña"]].map(([texto, t, nombre]) => {
+$("teclas").append(...[["↑", "up", "Up"], ["↓", "down", "Down"], ["Space", "space"], ["Enter", "enter"], ["Esc", "esc"], ["Tab", "right", "Next tab"]].map(([texto, t, nombre]) => {
   const b = boton(texto, () => pulsar(t));
   if (nombre) b.setAttribute("aria-label", nombre);
   return b;
@@ -129,17 +129,17 @@ const observador = new ResizeObserver(medir);
 observador.observe(terminal.parentElement);
 document.fonts?.ready.then(medir);
 
-// Copiar
+// Copy
 for (const b of document.querySelectorAll(".codigo button")) {
   b.addEventListener("click", async () => {
     const pre = b.previousElementSibling;
     try {
       await navigator.clipboard.writeText(pre.textContent);
-      b.textContent = "Copiado";
+      b.textContent = "Copied";
     } catch {
       getSelection().selectAllChildren(pre);
-      b.textContent = "Seleccionado: cópialo tú";
+      b.textContent = "Selected: copy it yourself";
     }
-    setTimeout(() => (b.textContent = "Copiar"), 2500);
+    setTimeout(() => (b.textContent = "Copy"), 2500);
   });
 }

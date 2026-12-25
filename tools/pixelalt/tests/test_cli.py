@@ -4,7 +4,7 @@ from typer.testing import CliRunner
 from pixelalt import cli
 from pixelalt.proveedores import ProveedorFalso, ProveedorOllama
 
-HTML = '<img src="/a.png" alt="Gato en un sofá"><img src="/b.png"><img src="/c.png" alt="foto">'
+HTML = '<img src="/a.png" alt="Cat on a sofa"><img src="/b.png"><img src="/c.png" alt="foto">'
 
 
 def manejador(request: httpx.Request) -> httpx.Response:
@@ -18,30 +18,30 @@ def parchear(monkeypatch):
         cli, "crear_cliente", lambda: httpx.Client(transport=httpx.MockTransport(manejador))
     )
     monkeypatch.setattr(
-        cli, "crear_proveedor", lambda nombre, modelo=None: ProveedorFalso("Alt falso")
+        cli, "crear_proveedor", lambda nombre, modelo=None: ProveedorFalso("Fake alt")
     )
 
 
 def test_auditar_detecta_problemas(monkeypatch):
     parchear(monkeypatch)
-    r = CliRunner().invoke(cli.app, ["auditar", "https://ejemplo.test/"])
+    r = CliRunner().invoke(cli.app, ["auditar", "https://example.test/"])
     assert r.exit_code == 1
-    assert "3 imágenes, 2 con problemas" in r.output
+    assert "3 images, 2 with problems" in r.output
 
 
 def test_auditar_con_sugerencias(monkeypatch):
     parchear(monkeypatch)
     r = CliRunner().invoke(
-        cli.app, ["auditar", "https://ejemplo.test/", "--sugerir", "-p", "falso"]
+        cli.app, ["auditar", "https://example.test/", "--sugerir", "-p", "falso"]
     )
-    assert "Alt falso" in r.output
+    assert "Fake alt" in r.output
 
 
 def test_generar(monkeypatch):
     parchear(monkeypatch)
-    r = CliRunner().invoke(cli.app, ["generar", "https://ejemplo.test/", "-p", "falso"])
+    r = CliRunner().invoke(cli.app, ["generar", "https://example.test/", "-p", "falso"])
     assert r.exit_code == 0
-    assert "Alt falso" in r.output
+    assert "Fake alt" in r.output
 
 
 def test_ollama_usa_api_generate():
@@ -49,8 +49,8 @@ def test_ollama_usa_api_generate():
 
     def h(request: httpx.Request) -> httpx.Response:
         visto["path"] = request.url.path
-        return httpx.Response(200, json={"response": " Un gato "})
+        return httpx.Response(200, json={"response": " A cat "})
 
     prov = ProveedorOllama(cliente=httpx.Client(transport=httpx.MockTransport(h)))
-    assert prov.describir(b"x", "image/png") == "Un gato"
+    assert prov.describir(b"x", "image/png") == "A cat"
     assert visto["path"] == "/api/generate"

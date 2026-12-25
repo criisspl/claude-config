@@ -1,9 +1,9 @@
-# Modelo visible en cada respuesta
+# Model visible in every reply
 
-Cada respuesta empieza con una línea `Modelo: X` (por ejemplo, `Modelo: Sonnet`). Si ese turno se lanza un subagente, se añade cuál y con qué modelo.
+Every reply starts with a `Modelo: X` line (for example, `Modelo: Sonnet`). If a subagent is launched that turn, add which one and with which model.
 
-- También en las respuestas muy cortas.
-- Si cambia el modelo de la sesión (`/model`, `opusplan`), se refleja el real.
-- Antes de usar Opus se pregunta y se espera el ok ([`elegir-modelo.md`](elegir-modelo.md)).
+- Also in very short replies.
+- If the session model changes (`/model`, `opusplan`), show the real one.
+- Before using Opus, ask and wait for the ok ([`elegir-modelo.md`](elegir-modelo.md)).
 
-Por qué: el gasto de tokens es lo que más preocupa, y saber en todo momento qué modelo corre evita sorpresas. En la primera línea, no en la barra de estado ni en un panel aparte.
+Why: token spend is the biggest concern, and knowing at all times which model is running avoids surprises. On the first line, not in the status bar or a separate panel.

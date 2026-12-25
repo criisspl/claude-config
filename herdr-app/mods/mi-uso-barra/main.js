@@ -1,4 +1,4 @@
-// Barra inferior: sesión 5 h, semana 7 d y tope de hoy, super resumido. Datos: ../mi-uso-claude/usage.py
+// Bottom bar: 5 h session, 7 d week and today's cap, very condensed. Data: ../mi-uso-claude/usage.py
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { theme, exec, appHome, checking, panes } from "herdr";
@@ -54,7 +54,7 @@ export default class MiUsoBarra extends View {
       this.ses = null;
       if (this.cx) this.refreshSes(this.cx);
     }
-    const N = 30; // segmentos de la barra
+    const N = 30; // bar segments
     const seg = (i) => (i < N * 0.6 ? "#3ddc84" : i < N * 0.85 ? "#e5c23a" : "#ef5350");
     const line = (label, pct, tail) => {
       const known = pct !== null && pct !== undefined && !Number.isNaN(Number(pct));
@@ -70,15 +70,15 @@ export default class MiUsoBarra extends View {
         .child(div().text_color(t.dim).child(tail ?? ""));
     };
     const col = v_flex().size_full().px(14).py(6).justify_center().gap(2).bg(t.chrome).border_t(1).border_color(t.border).text_size(11.8);
-    if (!d) return col.child(div().text_color(t.dim).child("Claude: sin datos"));
+    if (!d) return col.child(div().text_color(t.dim).child("Claude: no data"));
     return col
       .child(line("sess:", d.five_hour?.pct, reset(d.five_hour?.resets_at)))
       .child(line("week:", d.seven_day?.pct, reset(d.seven_day?.resets_at)))
-      .child(line("hoy:", d.day ? (d.day.used / d.day.cap) * 100 : null, d.day ? `${M(d.day.used)} / ${M(d.day.cap)}` : ""))
+      .child(line("today:", d.day ? (d.day.used / d.day.cap) * 100 : null, d.day ? `${M(d.day.used)} / ${M(d.day.cap)}` : ""))
       .child(h_flex().gap(14).text_color(t.muted)
         .child(div().child(`cache ${this.ses?.cache ?? "–"}${this.ses?.cache != null ? "%" : ""}`))
-        .child(div().child(`${this.ses?.turn != null ? `+${this.ses.turn}` : "–"}/turno`))
-        .child(div().text_color(t.dim).child(this.ses?.session ? `sesión ${this.ses.session}` : "sin sesión Claude en esta pestaña")));
+        .child(div().child(`${this.ses?.turn != null ? `+${this.ses.turn}` : "–"}/turn`))
+        .child(div().text_color(t.dim).child(this.ses?.session ? `session ${this.ses.session}` : "no Claude session in this tab")));
   }
 }
 

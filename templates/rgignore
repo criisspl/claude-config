@@ -1,4 +1,4 @@
-# Plantilla de .rgignore: ripgrep (y por tanto Grep de Claude) se salta esto
+# .rgignore template: ripgrep (and therefore Claude's Grep) skips this
 *.snap
 *.svg
 coverage/

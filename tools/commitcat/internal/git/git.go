@@ -1,4 +1,4 @@
-// Package git envuelve las llamadas a git que necesita commitcat.
+// Package git wraps the git calls commitcat needs.
 package git
 
 import (
@@ -9,10 +9,10 @@ import (
 	"strings"
 )
 
-// ErrNoStaged indica que no hay cambios en el área de staging.
-var ErrNoStaged = errors.New("no hay cambios staged: usa `git add` primero")
+// ErrNoStaged means there are no changes in the staging area.
+var ErrNoStaged = errors.New("no staged changes: run `git add` first")
 
-// StagedDiff devuelve `git diff --staged` en el directorio dir ("" = actual).
+// StagedDiff returns `git diff --staged` in directory dir ("" = current).
 func StagedDiff(dir string) (string, error) {
 	out, err := run(dir, "diff", "--staged", "--no-color")
 	if err != nil {
@@ -24,7 +24,7 @@ func StagedDiff(dir string) (string, error) {
 	return out, nil
 }
 
-// Commit crea un commit con el mensaje dado.
+// Commit creates a commit with the given message.
 func Commit(dir, msg string) error {
 	_, err := run(dir, "commit", "-m", msg)
 	return err

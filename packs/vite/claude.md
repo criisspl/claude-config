@@ -1,5 +1,5 @@
-- Solo las variables `VITE_*` llegan al cliente y quedan incrustadas en el bundle: son públicas. Nunca pongas claves, tokens ni secretos en ellas; van en un backend/función serverless.
-- Se leen con `import.meta.env.VITE_X` (no `process.env`) y son siempre strings; convierte booleanos y números a mano. Tipa las nuevas en `src/vite-env.d.ts` extendiendo `ImportMetaEnv`, sin `import` en ese fichero.
-- La config vive en `vite.config.ts` con `defineConfig`. En Vite 8 `build.rollupOptions` pasó a `build.rolldownOptions` y `esbuild` a `oxc`; mira la versión instalada antes de tocarlas.
-- `vite preview` solo sirve el build local para comprobarlo (ejecuta antes `vite build`); no es un servidor de producción.
-- Los ficheros `.env*.local` van en `.gitignore`; tras cambiar un `.env` hay que reiniciar el dev server.
+- Only `VITE_*` variables reach the client and are embedded in the bundle: they are public. Never put keys, tokens or secrets in them; those belong in a backend/serverless function.
+- They are read with `import.meta.env.VITE_X` (not `process.env`) and are always strings; convert booleans and numbers by hand. Type new ones in `src/vite-env.d.ts` by extending `ImportMetaEnv`, with no `import` in that file.
+- The config lives in `vite.config.ts` with `defineConfig`. In Vite 8 `build.rollupOptions` became `build.rolldownOptions` and `esbuild` became `oxc`; check the installed version before touching them.
+- `vite preview` only serves the local build to check it (run `vite build` first); it isn't a production server.
+- `.env*.local` files go in `.gitignore`; after changing a `.env` you must restart the dev server.

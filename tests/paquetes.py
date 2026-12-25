@@ -1,4 +1,4 @@
-"""Valida los paquetes de packs/: pack.json, nombres, requisitos, reglas y skills únicas."""
+"""Validates the packs in packs/: pack.json, names, requirements, rules and unique skills."""
 import json
 import pathlib
 import sys
@@ -9,20 +9,20 @@ errores = []
 skills = {d.name: "global" for d in repo.glob("skills/*/")}
 for id, p in packs.items():
     if p.get("nombre") != id:
-        errores.append(f"{id}: nombre distinto de la carpeta")
+        errores.append(f"{id}: name differs from the folder")
     if not p.get("descripcion"):
-        errores.append(f"{id}: falta descripcion")
+        errores.append(f"{id}: descripcion is missing")
     if not p.get("detecta"):
-        errores.append(f"{id}: sin reglas de detección")
+        errores.append(f"{id}: no detection rules")
     for r in p.get("detecta", []):
         if not ("npm" in r or "fichero" in r):
-            errores.append(f"{id}: regla de detección desconocida {r}")
+            errores.append(f"{id}: unknown detection rule {r}")
     for req in p.get("requiere", []):
         if req not in packs:
-            errores.append(f"{id}: requiere {req}, que no existe")
+            errores.append(f"{id}: requires {req}, which does not exist")
     for d in (repo / "packs" / id / "skills").glob("*/"):
         if d.name in skills:
-            errores.append(f"skill {d.name} repetida ({skills[d.name]} y {id})")
+            errores.append(f"skill {d.name} duplicated ({skills[d.name]} and {id})")
         skills[d.name] = id
 for e in errores:
     print("  " + e)

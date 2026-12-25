@@ -1,27 +1,27 @@
-# Worktrees y ramas
+# Worktrees and branches
 
-## Ramas
+## Branches
 
-- Una rama por cambio, con PR a `main`. Nombre: `feature/<tema>` o `bugfix/<tema>`.
-- Commits pequeños, en imperativo, con Conventional Commits (`feat(...)`, `fix(...)`, `docs(...)`).
-- Nunca: push directo a `main`, commitear secretos o `.env`, `push --force`.
+- One branch per change, with a PR to `main`. Name: `feature/<topic>` or `bugfix/<topic>`.
+- Small commits, in the imperative, with Conventional Commits (`feat(...)`, `fix(...)`, `docs(...)`).
+- Never: direct push to `main`, committing secrets or `.env`, `push --force`.
 
 ## Worktrees
 
-Un worktree es una copia aislada del repo en otra carpeta y otra rama. Sirve para que una tarea larga, o un agente trabajando en paralelo, no pise lo que haces en la carpeta principal.
+A worktree is an isolated copy of the repo in another folder and another branch. It keeps a long task, or an agent working in parallel, from stepping on what you do in the main folder.
 
-- Una tarea que cambia código y necesita rama + PR se hace en su propio worktree.
-- Dentro de un worktree se trabaja siempre ahí; no se vuelve al repo principal.
-- No usar `git stash` a pelo: la pila se comparte entre worktrees. Mejor un commit WIP temporal.
+- A task that changes code and needs a branch + PR is done in its own worktree.
+- Inside a worktree, always work there; don't go back to the main repo.
+- Don't use bare `git stash`: the stack is shared between worktrees. A temporary WIP commit is better.
 
-## Limpieza al terminar
+## Cleanup when finished
 
-Cuando la PR está abierta (o mergeada) y la tarea cerrada:
+When the PR is open (or merged) and the task closed:
 
-1. Comprobar que no hay commits sin pushear ni cambios sin guardar.
-2. Desde el repo principal (no desde dentro del worktree): `git worktree remove <ruta>` **sin** `--force`.
+1. Check there are no unpushed commits or unsaved changes.
+2. From the main repo (not from inside the worktree): `git worktree remove <path>` **without** `--force`.
 3. `git worktree prune`.
 
-Si hay cambios sin commitear o sin pushear, no se borra nada: se avisa de lo que se perdería. Antes de abrir la PR, nunca se limpia.
+If there are uncommitted or unpushed changes, delete nothing: warn about what would be lost. Never clean up before opening the PR.
 
-Los hooks de seguridad de git de este repo (`git-safety`) cubren el resto de operaciones peligrosas.
+This repo's git safety hooks (`git-safety`) cover the rest of the dangerous operations.

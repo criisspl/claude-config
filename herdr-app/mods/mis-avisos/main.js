@@ -1,5 +1,5 @@
-// Avisos de los bots que requieren acción (vigia-ci, pr-ready, pro-pendientes, eod-review, catbot crítico).
-// Lee GET /api/avisos del panel (~/projects/panel, :4777); «Hecho» hace POST /api/avisos/ID/done.
+// Bot alerts that need action (vigia-ci, pr-ready, pro-pendientes, eod-review, critical catbot).
+// Reads GET /api/avisos from the panel (~/projects/panel, :4777); «Done» does POST /api/avisos/ID/done.
 import { View, div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { theme, checking, notify, run, props, shared, setShared } from "herdr";
@@ -26,7 +26,7 @@ export default class MisAvisos extends View {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const items = await r.json();
         this.state = { status: "ok", items, at: new Date() };
-        try { setShared("avisos.n", items.length); } catch (_e) { /* sin contador */ }
+        try { setShared("avisos.n", items.length); } catch (_e) { /* no counter */ }
         if (!props()?.panel) this.toasts(items);
       } catch (_e) {
         this.state = { status: "off", items: this.state.items, at: this.state.at };
@@ -36,19 +36,19 @@ export default class MisAvisos extends View {
     });
   }
 
-  // Toast una sola vez por aviso con toast:true (ids ya vistos persistidos en shared).
+  // Toast only once per alert with toast:true (seen ids are persisted in shared).
   toasts(items) {
     let vistos = [];
-    try { vistos = shared("avisos-vistos") ?? []; } catch (_e) { /* sin estado */ }
+    try { vistos = shared("avisos-vistos") ?? []; } catch (_e) { /* no state */ }
     const nuevos = items.filter((i) => i.toast && !vistos.includes(`${i.id}@${i.ts}`));
     for (const i of nuevos) notify({ title: i.title, body: String(i.msg ?? "").split("\n")[0], level: "warning", timeout: 15000 });
     if (nuevos.length) {
       const vivos = items.map((i) => `${i.id}@${i.ts}`);
-      try { setShared("avisos-vistos", vivos); } catch (_e) { /* idem */ }
+      try { setShared("avisos-vistos", vivos); } catch (_e) { /* same */ }
     }
   }
 
-  // Barra lateral: abre el panel Avisos. Dentro del panel: despliega el texto completo.
+  // Sidebar: opens the Alerts panel. Inside the panel: expands the full text.
   abrir(i, cx) {
     if (!props()?.panel) { run("layout.select", { stack: "panel-body", child: "p-avisos" }); run("layout.show", { id: "panel" }); return; }
     this.exp = this.exp === i.id ? null : i.id;
@@ -59,7 +59,7 @@ export default class MisAvisos extends View {
     cx.spawn(async (cx) => {
       try {
         await fetch(`${BASE}/api/avisos/${id}/done`, { method: "POST", headers: { "x-panel": "1" } });
-      } catch (_e) { /* el siguiente refresco lo recoge */ }
+      } catch (_e) { /* the next refresh picks it up */ }
       this.busy = false;
       this.refresh(cx);
     });
@@ -69,15 +69,15 @@ export default class MisAvisos extends View {
     const t = theme();
     const { status, items, at } = this.state;
     const head = h_flex().h(32).flex_none().px(12).gap(8).items_center().border_b(1).border_color(t.border)
-      .child(div().font_semibold().child("Avisos"))
+      .child(div().font_semibold().child("Alerts"))
       .child(div().text_size(11).text_color(t.dim).child(String(items.length)))
       .child(div().flex_1())
       .child(div().text_size(11).text_color(t.dim).child(
-        status === "off" ? "panel apagado" : status === "loading" ? "cargando…" : at.toTimeString().slice(0, 5)));
+        status === "off" ? "panel offline" : status === "loading" ? "loading…" : at.toTimeString().slice(0, 5)));
     const body = v_flex().id("avisos-list").flex_1().min_h(0).overflow_y_scrollbar();
     if (!items.length) {
       body.child(div().p(12).text_size(12).text_color(t.dim).child(
-        status === "off" ? "Panel no disponible en 127.0.0.1:4777" : status === "loading" ? "Cargando avisos…" : "Nada pendiente"));
+        status === "off" ? "Panel not available at 127.0.0.1:4777" : status === "loading" ? "Loading alerts…" : "Nothing pending"));
     }
     for (const i of items) {
       const hora = String(i.ts ?? "").slice(11, 16);
@@ -89,7 +89,7 @@ export default class MisAvisos extends View {
         .child(h_flex().gap(6).child(
           div().id(`d-${i.id}`).flex_none().px(8).h(22).rounded(5).bg(t.accent + "26").text_color(t.accent)
             .flex().items_center().cursor_pointer().hover((s) => s.bg(t.accent + "40"))
-            .on_click((_e, c) => { c.stop_propagation(); this.done(i.id, c); }).child("Hecho"))));
+            .on_click((_e, c) => { c.stop_propagation(); this.done(i.id, c); }).child("Done"))));
     }
     return v_flex().size_full().bg(t.surface).text_color(t.foreground).text_size(12).child(head).child(body);
   }

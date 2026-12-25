@@ -1,17 +1,17 @@
-// Oficina comecocos: un rectángulo azul por proyecto (space) con una sesión de Claude activa.
-// Dentro: la sesión (comecocos) y los agentes que lanzó (fantasmas). Crece y encoge solo.
+// Pac-Man office: a blue rectangle per project (space) with an active Claude session.
+// Inside: the session (Pac-Man) and the agents it launched (ghosts). Grows and shrinks by itself.
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { theme, agents, terminals, panes, run, exec } from "herdr";
 
 const D = "mods/mi-oficina/";
 const MAZE = "#2121de";
-const GHOSTS = ["PO", "UX", "Senior", "QA", "TechLead"]; // sprites de reserva, por orden
-const AGENTS = { mecanico: "PO", visual: "UX", implementador: "Senior", "revisor-pr": "QA", planificador: "TechLead" }; // agente -> sprite
+const GHOSTS = ["PO", "UX", "Senior", "QA", "TechLead"]; // fallback sprites, in order
+const AGENTS = { mecanico: "PO", visual: "UX", implementador: "Senior", "revisor-pr": "QA", planificador: "TechLead" }; // agent -> sprite
 const ghostOf = (k, i) => AGENTS[Object.keys(AGENTS).find(n => (k.title || "").toLowerCase().includes(n))] || GHOSTS[i % GHOSTS.length];
-const S = 34; // tamaño sprite
-const CELL = 84; // ancho de celda
-const TITLE = "#8c9bff"; // azul claro legible sobre negro
+const S = 34; // sprite size
+const CELL = 84; // cell width
+const TITLE = "#8c9bff"; // light blue, readable on black
 
 const live = (s) => s === "working" || s === "blocked";
 const sprite = (name, working, st) => {
@@ -38,7 +38,7 @@ export default class MiOficina extends View {
   heights = new Map();
   last = 0;
   empty = false;
-  subs = new Map(); // terminal -> tipos de subagente activos (los escribe el hook oficina-subagent.sh)
+  subs = new Map(); // terminal -> active subagent types (written by the oficina-subagent.sh hook)
 
   init(_props, cx) {
     const poll = async (cx) => {
@@ -54,7 +54,7 @@ export default class MiOficina extends View {
     cx.timer.every(2000, poll);
   }
 
-  // Ajusta el alto de su pane al contenido (rectángulos + huecos), con tope y sin oscilar.
+  // Fits its pane height to the content (rectangles + gaps), capped and without oscillating.
   fit() {
     const pane = panes().find((p) => p.mod === "mi-oficina")?.pane;
     if (!pane) return;
@@ -82,7 +82,7 @@ export default class MiOficina extends View {
     if (this.empty) this.fit();
     const root = v_flex().id("of-root").size_full().bg("#000000").text_color(t.foreground).text_size(10)
       .overflow_y_scrollbar().p(6).gap(6);
-    if (!groups.size) return root.child(div().p(8).text_color(t.dim).child("Sin sesiones de Claude activas"));
+    if (!groups.size) return root.child(div().p(8).text_color(t.dim).child("No active Claude sessions"));
     for (const [id, g] of groups) {
       const row = h_flex().flex_wrap().gap(10).items_start();
       for (const { a, kids } of g.items) {

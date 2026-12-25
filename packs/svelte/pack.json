@@ -1,1 +1,1 @@
-{"nombre": "svelte", "descripcion": "Svelte 5 con runas, snippets y TypeScript (Vite, sin SvelteKit).", "detecta": [{"npm": "svelte"}], "requiere": []}
+{"nombre": "svelte", "descripcion": "Svelte 5 with runes, snippets and TypeScript (Vite, no SvelteKit).", "detecta": [{"npm": "svelte"}], "requiere": []}

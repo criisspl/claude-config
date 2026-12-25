@@ -31,10 +31,10 @@ function toggleSidebar() {
 
 // Drops what an agent puts before its title: a status glyph or spinner and its separator.
 const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}\p{Ps}\p{Pi}]+/u, "").replace(/^\[ [!.] \] /, "").trim();
-const ROLES = { mecanico: "PO", buscador: "UX", implementador: "Senior", "revisor-pr": "QA", planificador: "Tech Lead" }; // agente -> rol de la oficina
+const ROLES = { mecanico: "PO", buscador: "UX", implementador: "Senior", "revisor-pr": "QA", planificador: "Tech Lead" }; // agent -> office role
 const AGENT_ROW = 26;
 
-// Estado: comecocos animado trabajando, tick al terminar, ? si necesita algo, anillo si espera.
+// Status: Pac-Man animated while working, tick when done, ? if it needs something, ring while waiting.
 const pacman = (k, n = 14) => {
   const ly = (f) => image(`mods/mi-spaces/pac/${f}.svg`).absolute().top(0).left(0).w(n).h(n);
   return div().relative().w(n).h(n).flex_none().child(ly(`${k}-a`)).child(ly(`${k}-b`).loop("opacity", { from: 0, to: 1, period: 600, easing: "linear" }));
@@ -46,14 +46,15 @@ const statusMark = (a) => {
   return div().size(6).flex_none().rounded(3).border(1).border_color("#c58bff").opacity(0.6);
 };
 
-// Iconos por palabras del título (el primero que coincide gana); si no, el del programa.
+// Icons by words in the title (first match wins); otherwise the program's.
 const ICONOS = [
-  [/\b(pr|review|merge|pull)\b/i, "git-pull-request", "#c58bff"], [/bug|fix|error|incidenc|fallo|hotfix/i, "bug", "#ff5577"],
+  [/\b(pr|review|merge|pull)\b/i, "git-pull-request", "#c58bff"], [/bug|fix|error|incidenc|incident|fallo|fail|hotfix/i, "bug", "#ff5577"],
+  [/test|qa\b|prueba|aduana/i, "flask-conical", "#2dffa0"], [/deploy|release|despliegue|publica|publish/i, "rocket", "#ffb02e"],
   [/test|qa\b|prueba|aduana/i, "flask-conical", "#2dffa0"], [/deploy|release|despliegue|publica/i, "rocket", "#ffb02e"],
   [/\b(vpo|vpb|vpa)-\d+|ticket|jira/i, "ticket", "#9cc0e8"], [/dise|design|estilo|personaliz|tema|herdr|css|ui\b/i, "palette", "#ff5fcf"],
   [/mail|correo|braze|newsletter/i, "mail", "#ecd49a"], [/checkout|pago|pay|esim|compra|reserva/i, "shopping-cart", "#9cd4cc"],
   [/segur|secur|auth|login|token/i, "shield", "#a8aee8"], [/refactor|wip|config|setup|migra/i, "wrench", "#e8d08a"],
-  [/busca|search|investig|analis|an[aá]lisis/i, "search", "#8cc8e8"], [/web|front|pdp|pagina|landing/i, "globe", "#a8d8a0"],
+  [/busca|search|investig|analis|analy[sz]|an[aá]lisis/i, "search", "#8cc8e8"], [/web|front|pdp|pagina|landing/i, "globe", "#a8d8a0"],
   [/chat|talent|digest|revi|presenta/i, "message-square", "#d0a8e8"],
 ];
 const iconColor = (texto, fallback) => ICONOS.find(([re]) => re.test(texto))?.[2] ?? fallback;
@@ -64,7 +65,7 @@ const agentIcon = (a, texto, color) => {
   if (p?.icon) return p.tint ? svg(p.icon).size(12).flex_none().text_color(color) : image(p.icon).w(12).h(12).flex_none();
   return svg("mods/mi-spaces/icons/sparkles.svg").size(12).flex_none().text_color(color);
 };
-const SUBBOT = { mecanico: 1, buscador: 3, implementador: 2, "revisor-pr": 4, experto: 0, planificador: 0 }; // cabeza de robot (colores de los bots)
+const SUBBOT = { mecanico: 1, buscador: 3, implementador: 2, "revisor-pr": 4, experto: 0, planificador: 0 }; // robot head (the bots' colors)
 const botHead = (k) => {
   const ly = (f) => image(`mods/mi-panel-resumen/bot${k}-${f}.svg`).absolute().top(0).left(0).w(14).h(14);
   return div().relative().w(14).h(14).flex_none().child(ly("a")).child(ly("b").loop("opacity", { from: 0, to: 1, period: 600, easing: "linear" }));
@@ -72,7 +73,7 @@ const botHead = (k) => {
 const PANEL = "http://127.0.0.1:4777/api/data";
 const KEY = /[A-Z]+-\d+/;
 const CI = { SUCCESS: ["CI ✓", "done"], FAILURE: ["CI ✗", "blocked"], ERROR: ["CI ✗", "blocked"], PENDING: ["CI …", "working"], EXPECTED: ["CI …", "working"] };
-const REVIEW = { APPROVED: ["aprobada", "done"], CHANGES_REQUESTED: ["cambios", "blocked"], REVIEW_REQUIRED: ["review", "dim"] };
+const REVIEW = { APPROVED: ["approved", "done"], CHANGES_REQUESTED: ["changes", "blocked"], REVIEW_REQUIRED: ["review", "dim"] };
 function duration(ms) {
   const m = Math.floor(ms / 60000);
   if (m < 1) return "<1m";
@@ -153,7 +154,7 @@ export default class Spaces extends View {
     try { this.changed = JSON.parse(localStorage.getItem("changed") ?? "{}"); } catch { this.changed = {}; }
     if (!this.changed || typeof this.changed !== "object" || Array.isArray(this.changed)) this.changed = {};
     setShared("agents.desde", this.changed);
-    // Subagentes vivos por terminal (los escribe el hook oficina-subagent.sh): una sola lectura cada 5 s.
+    // Live sub-agents per terminal (written by the oficina-subagent.sh hook): a single read every 5 s.
     this.hooked = new Map();
     if (!checking()) {
       const poll = async (cx) => {
@@ -169,14 +170,14 @@ export default class Spaces extends View {
       cx.timer.every(5000, (cx) => cx.spawn(poll));
     }
     cx.timer.every(30000, (cx) => cx.notify());
-    // Puertos escuchando por space (ports.js), cada 5 s; si falla, no se pinta nada.
+    // Listening ports per space (ports.js), every 5 s; on failure nothing is drawn.
     try {
       this.ports = new PortScanner();
       const scan = (cx) => cx.spawn(async (cx) => { try { if (await this.ports.scan().catch(() => false)) cx.notify(); } catch {} });
       if (!checking()) cx.timer.every(5000, scan);
     } catch { this.ports = null; }
-    // Datos del panel (PRs, CI, review, Jira) cada 120 s; los comparten los demás mods con shared("panel.data").
-    // Si el panel cae, se guarda null y no se pinta nada.
+    // Panel data (PRs, CI, review, Jira) every 120 s; the other mods share it through shared("panel.data").
+    // If the panel is down, null is stored and nothing is drawn.
     if (!checking()) {
       const tick = (cx) => cx.spawn(async (cx) => {
         let data = null;
@@ -185,7 +186,7 @@ export default class Spaces extends View {
           data = r.ok ? await r.json() : null;
         } catch { data = null; }
         setShared("panel.data", data);
-        // Aviso solo en la transición: CI rojo o cambios pedidos en una PR mía. La primera carga no avisa.
+        // Notify only on the transition: failing CI or changes requested on a PR of mine. The first load doesn't notify.
         try {
           const now = new Map((data?.prs ?? []).map((p) => [`${p.repo}#${p.number}`, p]));
           if (this.prState && data) {
@@ -194,13 +195,13 @@ export default class Spaces extends View {
               const red = (x) => x?.statusCheckRollup === "FAILURE" || x?.statusCheckRollup === "ERROR";
               const ch = (x) => x?.reviewDecision === "CHANGES_REQUESTED";
               if ((red(p) && !red(was)) || (ch(p) && !ch(was))) {
-                notify({ title: red(p) && !red(was) ? "CI rojo en tu PR" : "Cambios pedidos en tu PR", body: `#${p.number} ${p.title}`, level: "warning", action: undefined });
+                notify({ title: red(p) && !red(was) ? "CI failing on your PR" : "Changes requested on your PR", body: `#${p.number} ${p.title}`, level: "warning", action: undefined });
                 playSound("blocked");
               }
             }
           }
           if (data) this.prState = now;
-        } catch { /* sin aviso */ }
+        } catch { /* no notification */ }
         cx.notify();
       });
       tick(cx);
@@ -463,7 +464,7 @@ export default class Spaces extends View {
     // Where the active space's row lands among the children this returns: the list scrolls by its direct
     // children, and machine headers, login notes and loading rows count too.
     this.activeAt = -1;
-    this.used = 0; // alto de las filas dibujadas, para ajustar el bloque
+    this.used = 0; // height of the drawn rows, to fit the block
     let before = 0;
     const remote = [...new Set([...rows.map(r => r.w.machine).filter(Boolean), ...this.machines.map(m => m.name), ...Object.keys(this.reconnecting)])].sort();
     const loading = m => {
@@ -553,7 +554,7 @@ export default class Spaces extends View {
     const listed = new Set(list.map((a) => a.address));
     for (const [k, c] of Object.entries(this.changed)) if (!listed.has(k) && now - c.at > 30 * 86400000) delete this.changed[k];
     localStorage.setItem("changed", JSON.stringify(this.changed));
-    setShared("agents.desde", this.changed); // mi-tabs lo lee para el tiempo trabajando
+    setShared("agents.desde", this.changed); // mi-tabs reads it for the time spent working
   }
 
   // #PR, CI, review, open threads and Jira status for the space's ticket key. Never throws: no data, nothing drawn.
@@ -583,7 +584,7 @@ export default class Spaces extends View {
     } catch { return []; }
   }
 
-  // Una línea tenue con los puertos del space (:3000 :5173, máx. 4 y "+N"); clic abre, clic derecho para el forward.
+  // A faint line with the space's ports (:3000 :5173, max 4 and "+N"); click opens, right click stops the forward.
   portsLine(w, t) {
     try {
       const all = this.ports?.bySpace?.[w.id] ?? [];
@@ -749,7 +750,7 @@ export default class Spaces extends View {
     }
     if (changed) setShared("space.colors", kept);
     const list = this.grouped(t, collapsed);
-    // Alto según contenido: cabecera 31 + filas + cabeceras de máquina + pb 14; el sobrante queda abajo.
+    // Height follows content: header 31 + rows + machine headers + pb 14; the leftover stays below.
     if (!collapsed) {
       const want = Math.min(700, Math.max(90, Math.ceil(31 + 14 + this.used)));
       const cur = find(layout(), "spaces")?.size?.px;

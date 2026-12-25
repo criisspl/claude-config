@@ -1,4 +1,4 @@
-"""Proveedores de visión: Ollama (local), Claude (opcional) y uno falso para tests."""
+"""Vision providers: Ollama (local), Claude (optional) and a fake one for tests."""
 
 from __future__ import annotations
 
@@ -9,13 +9,13 @@ from typing import Protocol
 import httpx
 
 PROMPT = (
-    "Describe esta imagen en español para usarla como texto alt de accesibilidad. "
-    "Una sola frase breve (máximo 125 caracteres), sin empezar por 'imagen de'."
+    "Describe this image in English to use it as accessibility alt text. "
+    "One short sentence (125 characters at most), without starting with 'image of'."
 )
 
 
 class ErrorProveedor(RuntimeError):
-    """Fallo al obtener la descripción de un proveedor."""
+    """Failure getting the description from a provider."""
 
 
 class ProveedorVision(Protocol):
@@ -50,7 +50,7 @@ class ProveedorOllama:
             )
             r.raise_for_status()
         except httpx.HTTPError as e:
-            raise ErrorProveedor(f"Ollama no responde en {self.host}: {e}") from e
+            raise ErrorProveedor(f"Ollama is not responding at {self.host}: {e}") from e
         return str(r.json().get("response", "")).strip()
 
 
@@ -95,16 +95,16 @@ class ProveedorClaude:
             )
             r.raise_for_status()
         except httpx.HTTPError as e:
-            raise ErrorProveedor(f"Error al llamar a la API de Claude: {e}") from e
+            raise ErrorProveedor(f"Error calling the Claude API: {e}") from e
         return "".join(b.get("text", "") for b in r.json().get("content", [])).strip()
 
 
 class ProveedorFalso:
-    """Devuelve un texto fijo; para tests y pruebas sin modelo."""
+    """Returns a fixed text; for tests and trials without a model."""
 
     nombre = "falso"
 
-    def __init__(self, texto: str = "Descripción de prueba") -> None:
+    def __init__(self, texto: str = "Test description") -> None:
         self.texto = texto
 
     def describir(self, imagen: bytes, tipo_mime: str) -> str:
@@ -112,13 +112,13 @@ class ProveedorFalso:
 
 
 def crear_proveedor(nombre: str, modelo: str | None = None) -> ProveedorVision:
-    """`auto` usa Claude si hay ANTHROPIC_API_KEY y Ollama en otro caso."""
+    """`auto` uses Claude if ANTHROPIC_API_KEY is set and Ollama otherwise."""
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if nombre == "auto":
         nombre = "claude" if api_key else "ollama"
     if nombre == "claude":
         if not api_key:
-            raise ErrorProveedor("Falta ANTHROPIC_API_KEY para usar Claude.")
+            raise ErrorProveedor("ANTHROPIC_API_KEY is missing to use Claude.")
         return ProveedorClaude(api_key, modelo or "claude-haiku-5-5")
     if nombre == "ollama":
         return ProveedorOllama(
@@ -126,4 +126,4 @@ def crear_proveedor(nombre: str, modelo: str | None = None) -> ProveedorVision:
         )
     if nombre == "falso":
         return ProveedorFalso()
-    raise ErrorProveedor(f"Proveedor desconocido: {nombre}")
+    raise ErrorProveedor(f"Unknown provider: {nombre}")

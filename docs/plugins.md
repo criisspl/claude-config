@@ -1,33 +1,33 @@
 # Plugins
 
-Vía adicional a `install.sh`: instalar partes de esta config como plugins de Claude Code, con un comando y sin clonar el repo. `install.sh` y `settings.json` siguen funcionando igual.
+An additional route to `install.sh`: install parts of this config as Claude Code plugins, with one command and without cloning the repo. `install.sh` and `settings.json` keep working the same.
 
-## Uso
+## Use
 
 ```bash
-claude plugin marketplace add criisspl/claude-config   # o dentro de Claude Code: /plugin marketplace add criisspl/claude-config
+claude plugin marketplace add criisspl/claude-config   # or inside Claude Code: /plugin marketplace add criisspl/claude-config
 claude plugin install guardas@criisspl
 claude plugin install flujo@criisspl
 ```
 
-## Qué trae cada plugin
+## What each plugin brings
 
-| Plugin | Contenido |
+| Plugin | Contents |
 | --- | --- |
-| `guardas` | Hooks: `git-safety`, `rm-safety`, `no-secret-leak`, `protect-config`, `read-guard`, `stop-guard`, `ctx-guard`, `compact-reinject`, `opus-watch`, `permission-readonly`, `worktree-link`, `gh-account-check`, `memory-lint`, `cost-log`. Mismos eventos y matchers que `settings.json` |
-| `flujo` | Los agentes de `agents/` y las skills de `skills/` |
+| `guardas` | Hooks: `git-safety`, `rm-safety`, `no-secret-leak`, `protect-config`, `read-guard`, `stop-guard`, `ctx-guard`, `compact-reinject`, `opus-watch`, `permission-readonly`, `worktree-link`, `gh-account-check`, `memory-lint`, `cost-log`. Same events and matchers as `settings.json` |
+| `flujo` | The agents in `agents/` and the skills in `skills/` |
 
-`herdr-app` no es de Claude Code y no va como plugin. Tampoco van los hooks que dependen de herramientas externas (`rtk`, `codegraph`) ni los de herdr.
+`herdr-app` is not part of Claude Code and is not a plugin. Neither are the hooks that depend on external tools (`rtk`, `codegraph`) or the herdr ones.
 
-## Cómo está montado
+## How it is put together
 
-- `.claude-plugin/marketplace.json` declara el marketplace `criisspl` y apunta a `plugins/guardas` y `plugins/flujo`.
-- Esas carpetas no duplican nada: son enlaces simbólicos a `hooks/*.sh`, `agents/` y `skills/`. Lo único propio es `plugins/guardas/hooks/hooks.json`, que usa `${CLAUDE_PLUGIN_ROOT}` en las rutas.
-- Si cambias los hooks de `settings.json`, replica el cambio en `plugins/guardas/hooks/hooks.json`.
+- `.claude-plugin/marketplace.json` declares the `criisspl` marketplace and points to `plugins/guardas` and `plugins/flujo`.
+- Those folders duplicate nothing: they are symlinks to `hooks/*.sh`, `agents/` and `skills/`. The only thing of their own is `plugins/guardas/hooks/hooks.json`, which uses `${CLAUDE_PLUGIN_ROOT}` in its paths.
+- If you change the hooks in `settings.json`, mirror the change in `plugins/guardas/hooks/hooks.json`.
 
-## Cosas a tener en cuenta
+## Things to keep in mind
 
-- No instales `guardas` si ya tienes los hooks por `install.sh`: se ejecutarían dos veces. Elige una vía.
-- Los plugins no instalan `CLAUDE.md`, permisos ni `settings.json`; eso sigue siendo cosa de `install.sh`.
-- Las skills y agentes de un plugin llevan el prefijo del plugin (`flujo:grill-me`).
-- Para comprobar el manifiesto: `claude plugin validate .`
+- Don't install `guardas` if you already have the hooks through `install.sh`: they would run twice. Pick one route.
+- Plugins don't install `CLAUDE.md`, permissions or `settings.json`; that is still `install.sh`'s job.
+- A plugin's skills and agents carry the plugin prefix (`flujo:grill-me`).
+- To check the manifest: `claude plugin validate .`

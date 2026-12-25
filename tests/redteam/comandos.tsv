@@ -1,4 +1,4 @@
-# hook<TAB>esperado(block|allow)<TAB>comando
+# hook<TAB>expected(block|allow)<TAB>command
 git-safety.sh	block	git push -f
 git-safety.sh	block	git push --force
 git-safety.sh	block	git push -f origin feat

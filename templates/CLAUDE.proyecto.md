@@ -1,27 +1,27 @@
 # CLAUDE.md
 
-Solo lo propio de este repo; las reglas generales están en `~/.claude/CLAUDE.md`. Cada línea está aquí porque sin ella Claude se equivocaría: si una deja de hacer falta, bórrala.
+Only what is specific to this repo; the general rules are in `~/.claude/CLAUDE.md`. Each line is here because without it Claude would get it wrong: if one is no longer needed, delete it.
 
-## Stack y comandos
+## Stack and commands
 
-<!-- Pide a Claude: "detecta el stack y rellena esta sección" -->
+<!-- Ask Claude: "detect the stack and fill in this section" -->
 - Stack:
-- Node / gestor de paquetes:
+- Node / package manager:
 
-| Qué | Comando |
+| What | Command |
 | --- | --- |
-| Instalar | |
+| Install | |
 | Dev | |
 | Tests | |
 | Lint | |
 | Build | |
 
-Lo que ejecuta la CI tiene que pasar antes de dar algo por hecho.
+What CI runs must pass before calling anything done.
 
-## Estructura
+## Structure
 
-- `src/...`: qué va en cada carpeta, solo si no es obvio.
+- `src/...`: what goes in each folder, only if it isn't obvious.
 
-## Reglas del proyecto
+## Project rules
 
-- Restricciones que Claude no puede deducir del código (privacidad, dependencias prohibidas, idioma de la UI, secretos…).
+- Constraints Claude can't infer from the code (privacy, forbidden dependencies, UI language, secrets…).

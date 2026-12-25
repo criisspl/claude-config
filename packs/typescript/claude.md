@@ -1,5 +1,5 @@
-- Prohibido `any` (y `as any`, `@ts-ignore`): usa `unknown` y acota con comprobaciones, o un tipo del dominio. Si de verdad hace falta suprimir, `@ts-expect-error` con motivo.
-- Con `verbatimModuleSyntax`, lo que solo es tipo se importa con `import type { X }` o `import { type X }`; si no, el typecheck falla.
-- Con `allowImportingTsExtensions`, los imports relativos llevan la extensión `.ts` explícita (`./foo.ts`, no `./foo`).
-- Para objetos de configuración o tablas usa `satisfies Tipo` en vez de anotar, para no perder los literales. Evita `as` para "arreglar" errores de tipos.
-- No des un cambio por bueno sin pasar el typecheck del repo (`tsc --noEmit` o su script).
+- `any` is forbidden (also `as any`, `@ts-ignore`): use `unknown` and narrow with checks, or a domain type. If suppressing is really needed, `@ts-expect-error` with a reason.
+- With `verbatimModuleSyntax`, type-only things are imported with `import type { X }` or `import { type X }`; otherwise the typecheck fails.
+- With `allowImportingTsExtensions`, relative imports carry the explicit `.ts` extension (`./foo.ts`, not `./foo`).
+- For configuration objects or tables use `satisfies Type` instead of annotating, so literals aren't lost. Avoid `as` to "fix" type errors.
+- Don't call a change good without passing the repo's typecheck (`tsc --noEmit` or its script).

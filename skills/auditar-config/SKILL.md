@@ -5,25 +5,25 @@ disable-model-invocation: true
 model: sonnet
 ---
 
-Auditoría de la propia configuración de Claude Code (global y del proyecto actual). Solo lees y propones; no cambies nada sin que te diga que sí.
+Audit of Claude Code's own configuration (global and the current project's). You only read and propose; change nothing unless told to.
 
-1. Inventario, con líneas (`wc -l`) y si es global o del proyecto:
-   - Skills: `~/.claude/skills/*/SKILL.md`, `.claude/skills/*/SKILL.md` y las de plugins (`~/.claude/plugins/**/skills/*/SKILL.md`).
-   - Agentes: `~/.claude/agents/*.md`, `.claude/agents/*.md`.
-   - Instrucciones: `~/.claude/CLAUDE.md`, `CLAUDE.md`, `.claude/CLAUDE.md`, `.claude/rules/*.md` y lo que importen con `@`.
-2. Roto: frontmatter sin `---`, sin `name` o `description`, `name` distinto de la carpeta, campos con valores que no existen. Recuerda a la usuaria que `/status` también lista lo roto y los matchers de hooks que nunca coinciden: eso no lo puedes ejecutar tú.
-3. Solapes: skills o agentes cuya `description` cubre lo mismo (p. ej. dos revisores de código), y skills que duplican un comando de Claude Code (`/code-review`, `/simplify`, `/plan`).
-4. CLAUDE.md: instrucciones repetidas entre ficheros o con una regla de `rules/`, frases largas que caben en una línea, cosas que el propio Claude ya hace sin que se lo digan, y lo que solo aplica a un proyecto pero está en el global.
-5. Coste: todo lo que se carga en cada sesión (CLAUDE.md + imports + descripciones de skills) en líneas, y las 3 piezas más grandes.
+1. Inventory, with line counts (`wc -l`) and whether it is global or project:
+   - Skills: `~/.claude/skills/*/SKILL.md`, `.claude/skills/*/SKILL.md` and plugin ones (`~/.claude/plugins/**/skills/*/SKILL.md`).
+   - Agents: `~/.claude/agents/*.md`, `.claude/agents/*.md`.
+   - Instructions: `~/.claude/CLAUDE.md`, `CLAUDE.md`, `.claude/CLAUDE.md`, `.claude/rules/*.md` and whatever they import with `@`.
+2. Broken: frontmatter without `---`, without `name` or `description`, `name` different from the folder, fields with values that don't exist. Remind the user that `/status` also lists what is broken and hook matchers that never match: you can't run that yourself.
+3. Overlaps: skills or agents whose `description` covers the same (e.g. two code reviewers), and skills that duplicate a Claude Code command (`/code-review`, `/simplify`, `/plan`).
+4. CLAUDE.md: instructions repeated between files or with a rule in `rules/`, long sentences that fit in one line, things Claude already does without being told, and what only applies to one project but sits in the global one.
+5. Cost: everything loaded in each session (CLAUDE.md + imports + skill descriptions) in lines, and the 3 biggest pieces.
 
-Formato de salida:
+Output format:
 
-**Resumen:** nº de skills · agentes · líneas cargadas en cada sesión
+**Summary:** number of skills · agents · lines loaded per session
 
-**Roto:** fichero · problema
+**Broken:** file · problem
 
-**Solapes:** A ↔ B · qué comparten · cuál quitar o fusionar
+**Overlaps:** A ↔ B · what they share · which to remove or merge
 
-**CLAUDE.md:** propuesta numerada con el diff
+**CLAUDE.md:** numbered proposal with the diff
 
-Termina preguntando cuáles aplicar.
+End by asking which to apply.

@@ -1,5 +1,5 @@
-- Svelte 5 con runas, nada de sintaxis de Svelte 4 en código nuevo: `$state`, `$derived`, `$effect`, `$props`, `$bindable`; ni `export let`, ni `$:`, ni `<slot>`, ni `on:click`, ni `createEventDispatcher`.
-- Estado derivado con `$derived` / `$derived.by`, nunca sincronizado con `$effect`. `$effect` es solo para salir de Svelte (DOM externo, librerías, red) y devuelve su limpieza.
-- Eventos como atributos (`onclick={...}`) y comunicación hijo→padre con props de callback; contenido con snippets (`{#snippet}` / `{@render children?.()}`), no slots.
-- Estado compartido entre ficheros en `.svelte.ts`: no exportes un `$state` que se reasigna; exporta un objeto y muta sus propiedades, o expón getters/setters.
-- Componentes con `<script lang="ts">`, props tipadas con `interface Props` y `$props()`. Montar desde JS con `mount(App, { target, props })` (y `unmount`), nunca `new App()`.
+- Svelte 5 with runes, no Svelte 4 syntax in new code: `$state`, `$derived`, `$effect`, `$props`, `$bindable`; no `export let`, no `$:`, no `<slot>`, no `on:click`, no `createEventDispatcher`.
+- Derived state with `$derived` / `$derived.by`, never synced with `$effect`. `$effect` is only for stepping outside Svelte (external DOM, libraries, network) and returns its cleanup.
+- Events as attributes (`onclick={...}`) and child→parent communication with callback props; content with snippets (`{#snippet}` / `{@render children?.()}`), not slots.
+- State shared between files in `.svelte.ts`: don't export a `$state` that gets reassigned; export an object and mutate its properties, or expose getters/setters.
+- Components with `<script lang="ts">`, props typed with `interface Props` and `$props()`. Mount from JS with `mount(App, { target, props })` (and `unmount`), never `new App()`.

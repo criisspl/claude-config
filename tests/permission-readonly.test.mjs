@@ -21,7 +21,7 @@ const aprobado = (c) => {
   return true;
 };
 
-test("permission-readonly aprueba comandos de solo lectura y sus pipes", () => {
+test("permission-readonly approves read-only commands and their pipes", () => {
   for (const c of [
     "git status", "git diff main...HEAD", "git log --oneline -5", "git show HEAD~1", "git rev-parse --show-toplevel",
     "git branch --show-current", "git ls-files", "git grep -n foo",
@@ -32,7 +32,7 @@ test("permission-readonly aprueba comandos de solo lectura y sus pipes", () => {
   ]) assert.ok(aprobado(c), c);
 });
 
-test("permission-readonly no aprueba encadenados, redirecciones ni sustituciones", () => {
+test("permission-readonly does not approve chains, redirections or substitutions", () => {
   for (const c of [
     "git status; rm -rf x", "git status && git push", "git status || true", "git status > out.txt", "git log >> out.txt",
     "git log $(rm x)", "git log `rm x`", "git status &", "git status\nrm x", 'rg "$(rm x)"', "jq . < f.json",
@@ -40,7 +40,7 @@ test("permission-readonly no aprueba encadenados, redirecciones ni sustituciones
   ]) assert.ok(!aprobado(c), JSON.stringify(c));
 });
 
-test("permission-readonly no aprueba subcomandos de escritura", () => {
+test("permission-readonly does not approve write subcommands", () => {
   for (const c of [
     "gh pr create", "gh pr merge 1", "gh pr close 1", "gh pr comment 1 -b x", "gh pr checkout 1", "gh pr edit 1", "gh pr view 1 --web",
     "gh issue create", "gh issue close 1", "gh repo delete x", "gh repo clone x", "gh release create v1", "gh run rerun 1", "gh auth login",
@@ -58,13 +58,13 @@ test("permission-readonly no aprueba subcomandos de escritura", () => {
   ]) assert.ok(!aprobado(c), JSON.stringify(c));
 });
 
-test("permission-readonly sin salida y exit 0 cuando no aplica", () => {
+test("permission-readonly: no output and exit 0 when it does not apply", () => {
   const r = permiso("git push");
   assert.equal(r.code, 0);
   assert.equal(r.out, "");
 });
 
-test("permission-readonly ignora entradas que no son Bash", () => {
+test("permission-readonly ignores inputs that are not Bash", () => {
   const r = correr({ tool_name: "Edit", tool_input: { file_path: "/x" } });
   assert.equal(r.code, 0);
   assert.equal(r.out, "");

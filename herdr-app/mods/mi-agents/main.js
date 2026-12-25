@@ -49,10 +49,10 @@ function title(tab, l) {
   const telling = live && live !== (l?.terminal ?? l?.address) && live !== prog && !path && !live.includes("@") && live.toLowerCase() !== l?.program?.key;
   return (tab.name === prog || !tab.named) && telling ? live : tab.name;
 }
-// Cuenta personal: cw nombra el space «me · …». Mismo acento que mi-tabs y mi-pendientes.
+// Personal account: cw names the space «me · …». Same accent as mi-tabs and mi-pendientes.
 const PERSONAL = "#f0a0c8";
 const esPersonal = (n) => /^me\s*·\s*/i.test(n ?? "");
-const PALABRA = { working: "trabajando", blocked: "esperando", done: "listo" };
+const PALABRA = { working: "working", blocked: "waiting", done: "ready" };
 const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 // A sub-agent without a pane isn't in agents(): its raw word, error counting as
 // blocked. It's never done: it reports to its parent, and the parent's done is the news.
@@ -76,19 +76,19 @@ function duration(ms) {
   return h < 24 ? `${h}h` : `${Math.floor(h / 24)}d`;
 }
 
-// Iconos por palabras del título (el primero que coincide gana). Edita esta tabla.
+// Icons by words in the title (first match wins). Edit this table.
 const ICONOS = [
   [/\b(pr|review|merge|pull)\b/i, "git-pull-request"],
-  [/bug|fix|error|incidenc|fallo|hotfix/i, "bug"],
+  [/bug|fix|error|incidenc|incident|fallo|fail|hotfix/i, "bug"],
   [/test|qa\b|prueba|aduana/i, "flask-conical"],
-  [/deploy|release|despliegue|publica/i, "rocket"],
+  [/deploy|release|despliegue|publica|publish/i, "rocket"],
   [/\b(vpo|vpb|vpa)-\d+|ticket|jira/i, "ticket"],
   [/dise|design|estilo|personaliz|tema|herdr|css|ui\b/i, "palette"],
   [/mail|correo|braze|newsletter/i, "mail"],
   [/checkout|pago|pay|esim|compra|reserva/i, "shopping-cart"],
   [/segur|secur|auth|login|token/i, "shield"],
   [/refactor|wip|config|setup|migra/i, "wrench"],
-  [/busca|search|investig|analis|an[aá]lisis/i, "search"],
+  [/busca|search|investig|analis|analy[sz]|an[aá]lisis/i, "search"],
   [/web|front|pdp|pagina|landing/i, "globe"],
   [/chat|talent|digest|revi|presenta/i, "message-square"],
 ];
@@ -105,7 +105,7 @@ function icon(p, size, color) {
 
 const HUES = ["#ff7ac0", "#00d4aa", "#ffb04a", "#7dff88", "#c29bff", "#ff7a7a"];
 const D = "mods/mi-panel-resumen/";
-// Comecocos por estado (los de mi-bots): ok/working = amarillo comiendo, warn = naranja, error = fantasma, off = punto.
+// Pac-Man by state (the mi-bots ones): ok/working = yellow eating, warn = orange, error = ghost, off = dot.
 const hue = (s) => [...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % 6;
 const pacman = (st, n = 14, c) => {
   const box = div().relative().w(n).h(n).flex_none();
@@ -117,7 +117,7 @@ const comecocos = (n = 14) => {
   const ly = (f) => image(`${D}${f}.svg`).absolute().top(0).left(0).w(n).h(n);
   return div().relative().w(n).h(n).flex_none().child(ly("pac-a")).child(ly("pac-b").loop("opacity", { from: 0, to: 1, period: 450, easing: "linear" }));
 };
-const ROLES = { mecanico: "PO", buscador: "UX", implementador: "Senior", "revisor-pr": "QA", planificador: "Tech Lead" }; // agente -> rol de la oficina
+const ROLES = { mecanico: "PO", buscador: "UX", implementador: "Senior", "revisor-pr": "QA", planificador: "Tech Lead" }; // agent -> office role
 
 export default class Agents extends View {
   init(_props, cx) {
@@ -132,7 +132,7 @@ export default class Agents extends View {
     if (!this.pendingPins.length) localStorage.removeItem("pins");
     this.migratingPins = new Set();
     cx.timer.every(30000, (cx) => cx.notify());
-    // Subagentes vivos por terminal (los escribe el hook oficina-subagent.sh).
+    // Live subagents per terminal (written by the oficina-subagent.sh hook).
     this.hooked = new Map();
     const poll = async (cx) => {
       const r = await exec("sh", ["-c", 'find "$HOME/.local/state/oficina" -type f -mmin -30 -exec grep -H . {} + 2>/dev/null']);
@@ -162,7 +162,7 @@ export default class Agents extends View {
     const listed = new Set(list.map((a) => a.address));
     for (const [k, c] of Object.entries(this.changed)) if (!listed.has(k) && now - c.at > 30 * 86400000) delete this.changed[k];
     localStorage.setItem("changed", JSON.stringify(this.changed));
-    setShared("agents.desde", this.changed); // mi-tabs lo lee para el tiempo trabajando
+    setShared("agents.desde", this.changed); // mi-tabs reads it for the working time
   }
 
   // Keep offline pins until their terminal returns, and keep each pending until
@@ -190,7 +190,7 @@ export default class Agents extends View {
   }
 
   rank(a) {
-    return a.status === "done" ? RANK.idle : (RANK[a.status] ?? 0); // done = idle: mirar un agente no lo cambia de sección
+    return a.status === "done" ? RANK.idle : (RANK[a.status] ?? 0); // done = idle: looking at an agent doesn't move it to another section
   }
 
   sortMenu(t) {
@@ -343,7 +343,7 @@ export default class Agents extends View {
     const ps = panes();
     const leads = leadPanes(ps);
     const cwdDe = new Map(ps.map((p) => [p.pane, p.cwd]));
-    const ramas = shared("pendientes.ramas") ?? {}; // las rellena mi-pendientes
+    const ramas = shared("pendientes.ramas") ?? {}; // filled by mi-pendientes
     const tabs = new Map(spaces().flatMap(s => s.tabs).map(tab => [tab.id, tab]));
     const labels = new Map(list.map(a => {
       const tab = tabs.get(a.tab);

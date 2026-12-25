@@ -1,4 +1,4 @@
-// Package cmd define la CLI de commitcat.
+// Package cmd defines the commitcat CLI.
 package cmd
 
 import (
@@ -23,7 +23,7 @@ type options struct {
 	dir       string
 }
 
-// Execute ejecuta el comando raíz.
+// Execute runs the root command.
 func Execute() error {
 	return newRootCmd().Execute()
 }
@@ -32,7 +32,7 @@ func newRootCmd() *cobra.Command {
 	o := &options{}
 	c := &cobra.Command{
 		Use:           "commitcat",
-		Short:         "Propone un mensaje Conventional Commit a partir de git diff --staged",
+		Short:         "Proposes a Conventional Commit message from git diff --staged",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
@@ -45,11 +45,11 @@ func newRootCmd() *cobra.Command {
 		},
 	}
 	f := c.Flags()
-	f.StringVarP(&o.provider, "provider", "p", provider.NameOllama, "proveedor: ollama | claude (claude requiere ANTHROPIC_API_KEY)")
-	f.StringVarP(&o.model, "model", "m", "", "modelo (por defecto el del proveedor)")
-	f.StringVar(&o.ollamaURL, "ollama-url", provider.DefaultOllamaURL, "URL del servidor Ollama")
-	f.BoolVarP(&o.commit, "commit", "c", false, "crear el commit con el mensaje propuesto")
-	f.StringVar(&o.dir, "dir", "", "directorio del repo (por defecto el actual)")
+	f.StringVarP(&o.provider, "provider", "p", provider.NameOllama, "provider: ollama | claude (claude requires ANTHROPIC_API_KEY)")
+	f.StringVarP(&o.model, "model", "m", "", "model (default: the provider's)")
+	f.StringVar(&o.ollamaURL, "ollama-url", provider.DefaultOllamaURL, "Ollama server URL")
+	f.BoolVarP(&o.commit, "commit", "c", false, "create the commit with the proposed message")
+	f.StringVar(&o.dir, "dir", "", "repo directory (default: the current one)")
 	return c
 }
 
@@ -64,7 +64,7 @@ func newProvider(o *options, getenv func(string) string) (provider.Provider, err
 		}
 		return &provider.Claude{APIKey: key, BaseURL: getenv("ANTHROPIC_BASE_URL"), Model: o.model}, nil
 	default:
-		return nil, fmt.Errorf("proveedor desconocido %q (usa ollama o claude)", o.provider)
+		return nil, fmt.Errorf("unknown provider %q (use ollama or claude)", o.provider)
 	}
 }
 

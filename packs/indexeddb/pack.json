@@ -1,1 +1,1 @@
-{"nombre": "indexeddb", "descripcion": "Versiones de esquema, transacciones y persistencia para IndexedDB (Dexie, idb o API nativa).", "detecta": [{"npm": "dexie"}, {"npm": "idb"}, {"npm": "fake-indexeddb"}], "requiere": []}
+{"nombre": "indexeddb", "descripcion": "Schema versions, transactions and persistence for IndexedDB (Dexie, idb or the native API).", "detecta": [{"npm": "dexie"}, {"npm": "idb"}, {"npm": "fake-indexeddb"}], "requiere": []}

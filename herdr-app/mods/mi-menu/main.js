@@ -67,10 +67,10 @@ function items(p, git, dir) {
         ...(git === "linked" ? [["Remove worktree", "worktree", { space: tg.id, action: "remove" }]] : []),
         ...(dir
           ? [
-              ["Abrir PR", "mi.pr", { dir }],
-              ["Abrir en Cursor", "mi.cursor", { dir }],
-              ["Abrir carpeta", "mi.folder", { dir }],
-              ["Copiar ruta", "mi.copy", { dir }],
+              ["Open PR", "mi.pr", { dir }],
+              ["Open in Cursor", "mi.cursor", { dir }],
+              ["Open folder", "mi.folder", { dir }],
+              ["Copy path", "mi.copy", { dir }],
             ]
           : []),
         ["Close", "space.close", { id: tg.id }],

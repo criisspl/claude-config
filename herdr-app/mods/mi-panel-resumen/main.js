@@ -1,4 +1,4 @@
-// Resumen de bots (GET /api/bots del panel personal); al hacer clic abre la pestaña Panel completa.
+// Bot summary (GET /api/bots from the personal panel); clicking opens the full Panel tab.
 
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
@@ -12,7 +12,7 @@ const informe = (id) => {
   for (const sp of spaces()) { const tb = (sp.tabs ?? []).find((x) => x.name === name); if (tb) { run("space.select", { id: sp.id }); return run("tab.select", { id: tb.id }); } }
   run("tab.new", { name, argv: ["journalctl", "--user", "-u", `${id}.service`, "-n", "300", "-f"] });
 };
-// Comecocos por estado (los de mi-bots): ok/working = amarillo comiendo, warn = naranja, error = fantasma, off = punto.
+// Pac-Man by state (the mi-bots ones): ok/working = yellow and eating, warn = orange, error = ghost, off = dot.
 const hue = (s) => [...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % 6;
 const pacman = (st, n = 14, c) => {
   const box = div().relative().w(n).h(n).flex_none();
@@ -32,11 +32,11 @@ export default class PanelResumen extends View {
       try {
         const r = await fetch(`${BASE}/api/bots`, { headers: { "x-panel": "1" } });
         this.bots = r.ok ? await r.json() : null;
-        // Aviso solo cuando un bot pasa a error (no repite mientras siga en error).
+        // Notify only when a bot goes into error (no repeat while it stays there).
         this.seen ??= new Set();
         for (const b of this.bots ?? []) {
           if (b.state !== "error") { this.seen.delete(b.id); continue; }
-          if (!this.seen.has(b.id)) { this.seen.add(b.id); try { notify({ title: "Bot en error", body: String(b.id), level: "error" }); playSound("blocked"); } catch { /* sin aviso */ } }
+          if (!this.seen.has(b.id)) { this.seen.add(b.id); try { notify({ title: "Bot in error", body: String(b.id), level: "error" }); playSound("blocked"); } catch { /* no notification */ } }
         }
       } catch { this.bots = null; }
       cx3.notify();
@@ -48,17 +48,17 @@ export default class PanelResumen extends View {
   render() {
     const t = theme();
     const bots = this.bots;
-    // Una línea de 24 px abajo; la lista se despliega sola si hay un bot en warn/error/off.
+    // One 24 px line at the bottom; the list expands by itself if a bot is in warn/error/off.
     const box = v_flex().id("panel-resumen").size_full().min_h(0).bg(t.chrome).px(16).py(0).gap(2).text_size(13.5).justify_end();
     const title = (extra, col, open) => h_flex().id("bots-linea").h(28).flex_none().items_center().gap(8).text_size(13).cursor_pointer()
       .on_click((_e, cx) => { this.manual = !this.manual; cx.notify(); })
       .child(svg("mods/mi-spaces/icons/sparkles.svg").size(15).flex_none().text_color(t.muted)).child(div().text_color(col).child(extra))
       .child(div().flex_1()).child(div().text_size(11).text_color(t.dim).child(open ? "▾" : "▸"));
-    if (!bots) return box.child(title("panel apagado", t.dim));
+    if (!bots) return box.child(title("panel offline", t.dim));
     const n = (s) => bots.filter((b) => b.state === s).length;
     const err = n("error"), warn = n("warn"), off = n("off"), ok = bots.length - err - warn - off;
     const open = err + warn + off > 0 || this.manual;
-    box.child(title(`${ok} ok${warn ? ` · ${warn} aviso` : ""}${err ? ` · ${err} error` : ""}${off ? ` · ${off} off` : ""}`, err ? t.blocked : warn ? t.working : "#2dffa0", open));
+    box.child(title(`${ok} ok${warn ? ` · ${warn} warn` : ""}${err ? ` · ${err} error` : ""}${off ? ` · ${off} off` : ""}`, err ? t.blocked : warn ? t.working : "#2dffa0", open));
     if (!open) return box;
     const list = v_flex().id("bots-resumen").flex_none().max_h(260).overflow_y_scrollbar().gap(1);
     for (const b of bots) {
@@ -74,8 +74,8 @@ export default class PanelResumen extends View {
         .child(div().flex_none().text_size(9).text_color(t.dim).child(op ? "▾" : "▸")));
       if (op) {
         const info = v_flex().id(`ri-${b.id}`).flex_none().pl(14).pb(4).gap(1).text_size(13.5);
-        info.child(div().text_color(t.muted).child(`${b.timer ?? ""}${b.active ? ` · ${b.active}` : ""} · próx ${next}`));
-        info.child(div().text_color(b.state === "error" ? t.blocked : t.foreground).max_h(66).overflow_hidden().child(`${b.at ?? ""} ${b.line ?? ""}`.trim() || "(sin log)"));
+        info.child(div().text_color(t.muted).child(`${b.timer ?? ""}${b.active ? ` · ${b.active}` : ""} · next ${next}`));
+        info.child(div().text_color(b.state === "error" ? t.blocked : t.foreground).max_h(66).overflow_hidden().child(`${b.at ?? ""} ${b.line ?? ""}`.trim() || "(no log)"));
         if (b.msg) info.child(div().text_color(t.dim).max_h(44).overflow_hidden().child(b.msg));
         list.child(info);
       }

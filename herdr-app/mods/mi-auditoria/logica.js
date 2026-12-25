@@ -1,17 +1,17 @@
-// Lógica pura de mi-auditoria (sin API de Herdr): parseo de ultima.json / historial.jsonl, orden, escalas y tendencia.
-// La prueba tests/herdr-auditoria.test.mjs. Contrato de ficheros: <repo>/.claude/auditoria/ (lo escribe /auditar).
+// Pure logic of mi-auditoria (no Herdr API): parsing of ultima.json / historial.jsonl, sorting, scales and trend.
+// Tested by tests/herdr-auditoria.test.mjs. File contract: <repo>/.claude/auditoria/ (written by /auditar).
 
 export const SEVERIDADES = ["critica", "alta", "media", "baja"];
 export const COLOR_SEV = { critica: "#ef5350", alta: "#f0883e", media: "#e5c23a", baja: "#8a8fa3" };
-export const NOMBRE_SEV = { critica: "Crítica", alta: "Alta", media: "Media", baja: "Baja" };
+export const NOMBRE_SEV = { critica: "Critical", alta: "High", media: "Medium", baja: "Low" };
 export const TIPOS = ["dependencia", "codigo", "secreto"];
-export const NOMBRE_TIPO = { dependencia: "Dependencias", codigo: "Código", secreto: "Secretos" };
+export const NOMBRE_TIPO = { dependencia: "Dependencies", codigo: "Code", secreto: "Secrets" };
 
 const num = (x) => (Number.isFinite(Number(x)) && Number(x) > 0 ? Math.floor(Number(x)) : 0);
 const objeto = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {});
 const contar = (obj, claves) => Object.fromEntries(claves.map((k) => [k, num(obj[k])]));
 
-// ultima.json → objeto normalizado, o null si falta, está corrupto o no es un objeto.
+// ultima.json → normalized object, or null if missing, corrupt or not an object.
 export function parseUltima(texto) {
   let d;
   try { d = JSON.parse(texto); } catch { return null; }
@@ -30,7 +30,7 @@ export function parseUltima(texto) {
   };
 }
 
-// historial.jsonl → [{ts, resumen, total}] en orden de fichero; las líneas rotas se saltan.
+// historial.jsonl → [{ts, resumen, total}] in file order; broken lines are skipped.
 export function parseHistorial(texto) {
   const out = [];
   for (const linea of (texto ?? "").split("\n")) {
@@ -45,26 +45,26 @@ export function parseHistorial(texto) {
   return out;
 }
 
-// Más graves primero; a igual severidad, por título.
+// Most severe first; same severity, by title.
 export function ordenarHallazgos(hs) {
   const r = (h) => { const i = SEVERIDADES.indexOf(h.severidad); return i < 0 ? SEVERIDADES.length : i; };
   return [...hs].sort((a, b) => r(a) - r(b) || String(a.titulo ?? "").localeCompare(String(b.titulo ?? "")));
 }
 
-// Ancho en px de una barra: proporcional al máximo; un valor > 0 nunca desaparece (mínimo 3 px).
+// Width in px of a bar: proportional to the maximum; a value > 0 never disappears (at least 3 px).
 export function anchoBarra(valor, max, ancho) {
   if (!(valor > 0) || !(max > 0)) return 0;
   return Math.max(3, Math.round((valor / max) * ancho));
 }
 
-// Alturas de los segmentos de una columna apilada (crítica arriba). Mismo mínimo de 2 px por segmento no vacío.
+// Heights of the segments of a stacked column (critical on top). Same 2 px minimum per non-empty segment.
 export function segmentosApilados(resumen, maxTotal, alto) {
   return SEVERIDADES.filter((s) => resumen[s] > 0).map((s) => ({ sev: s, alto: Math.max(2, Math.round((resumen[s] / maxTotal) * alto)) }));
 }
 
 export const ultimasEjecuciones = (hist, n = 12) => hist.slice(-n);
 
-// Total de la última ejecución frente a la anterior. null si hay menos de dos.
+// Total of the last run compared with the previous one. null if there are fewer than two.
 export function tendencia(hist) {
   if (hist.length < 2) return null;
   const delta = hist[hist.length - 1].total - hist[hist.length - 2].total;
@@ -81,7 +81,7 @@ export function herramientasPorEstado(h) {
   return out;
 }
 
-// paquete@versión o fichero:línea
+// package@version or file:line
 export function lugarHallazgo(h) {
   if (h.paquete) return h.version ? `${h.paquete}@${h.version}` : String(h.paquete);
   if (h.fichero) return h.linea ? `${h.fichero}:${h.linea}` : String(h.fichero);
@@ -92,10 +92,10 @@ export function arregloHallazgo(h) {
   const a = h.arreglo;
   if (!a || typeof a !== "object") return "";
   if (a.descripcion) return String(a.descripcion);
-  return a.version_fija ? `actualizar a ${a.version_fija}` : "";
+  return a.version_fija ? `update to ${a.version_fija}` : "";
 }
 
-// Texto que se manda al agente; el id se limita a caracteres seguros (nada de saltos de línea ni espacios).
+// Text sent to the agent; the id is limited to safe characters (no line breaks or spaces).
 export const comandoArreglar = (id) => (/^[\w.:@\/#-]+$/.test(String(id ?? "")) ? `/auditar arreglar ${id}` : null);
 export const COMANDO_AUDITAR = "/auditar";
 

@@ -5,65 +5,65 @@ description: Use when writing, fixing or reviewing end-to-end tests in a project
 
 # Playwright Test
 
-## Convenciones
-- Locators por lo que ve el usuario, en este orden: `getByRole`, `getByLabel`, `getByText`, `getByPlaceholder`, y `getByTestId` como último recurso.
-- Los locators se evalúan al actuar y reintentan solos; las acciones esperan a que el elemento sea accionable.
-- Aserciones web-first: `await expect(locator)...` espera y reintenta hasta el timeout.
-- Tests independientes: cada uno con su estado; setup compartido en `beforeEach` o en un proyecto de setup.
-- Nada de servicios externos: `page.route` para responder con datos inventados.
+## Conventions
+- Locators by what the user sees, in this order: `getByRole`, `getByLabel`, `getByText`, `getByPlaceholder`, and `getByTestId` as a last resort.
+- Locators are evaluated when acting and retry on their own; actions wait for the element to be actionable.
+- Web-first assertions: `await expect(locator)...` waits and retries until the timeout.
+- Independent tests: each with its own state; shared setup in `beforeEach` or in a setup project.
+- No external services: `page.route` to respond with made-up data.
 
-## Errores típicos de LLM
-- `page.waitForTimeout(...)`: esperas fijas que hacen el test lento y frágil. Espera a una condición con `expect`.
-- `expect(await loc.isVisible()).toBe(true)`: no espera. Usa `await expect(loc).toBeVisible()`.
-- Selectores CSS por clase o XPath que se rompen con cualquier cambio de DOM.
-- Olvidar `await` delante de `expect(locator)`/acciones.
-- Arreglar un test inestable con `.first()`/`.nth()`: ocultan el problema (saltan la comprobación de strictness). Mejor acota con `filter`.
-- Un locator que casa con varios elementos lanza error en acciones (strict mode): hay que afinarlo.
+## Typical LLM mistakes
+- `page.waitForTimeout(...)`: fixed waits that make the test slow and flaky. Wait for a condition with `expect`.
+- `expect(await loc.isVisible()).toBe(true)`: doesn't wait. Use `await expect(loc).toBeVisible()`.
+- CSS selectors by class or XPath that break with any DOM change.
+- Forgetting `await` before `expect(locator)`/actions.
+- Fixing a flaky test with `.first()`/`.nth()`: they hide the problem (skip the strictness check). Better narrow with `filter`.
+- A locator matching several elements throws on actions (strict mode): refine it.
 
-## Patrones
+## Patterns
 ```ts
 import { test, expect } from "@playwright/test";
 
-test("guarda una prenda", async ({ page }) => {
+test("saves a garment", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Añadir prenda" }).click();
-  await page.getByLabel("Nombre").fill("Camisa azul");
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByText("Camisa azul")).toBeVisible();
+  await page.getByRole("button", { name: "Add garment" }).click();
+  await page.getByLabel("Name").fill("Blue shirt");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Blue shirt")).toBeVisible();
 });
 ```
 
-Acotar con filter:
+Narrow with filter:
 ```ts
-const fila = page.getByRole("listitem").filter({ hasText: "Camisa azul" });
-await fila.getByRole("button", { name: "Borrar" }).click();
-await expect(fila).toHaveCount(0);
+const row = page.getByRole("listitem").filter({ hasText: "Blue shirt" });
+await row.getByRole("button", { name: "Delete" }).click();
+await expect(row).toHaveCount(0);
 ```
 
-Interceptar red:
+Intercept network:
 ```ts
-await page.route("**/api/analiza", (route) =>
+await page.route("**/api/analyze", (route) =>
   route.fulfill({ json: { ok: true } }),
 );
 ```
 
-`getByText` acepta substring, `{ exact: true }` o regex; `getByRole` acepta `name` como string o regex.
+`getByText` accepts a substring, `{ exact: true }` or a regex; `getByRole` accepts `name` as a string or regex.
 
-## Depurar
+## Debugging
 ```sh
 npx playwright test --debug
-npx playwright test fichero.spec.ts:9 --debug
+npx playwright test file.spec.ts:9 --debug
 npx playwright test --trace on
 npx playwright show-report
 ```
-En CI, el trace en el primer reintento es más útil que vídeo o capturas.
+In CI, the trace on the first retry is more useful than video or screenshots.
 
-## Verificar
+## Verify
 ```sh
-npx playwright test            # o el script `e2e` del repo
+npx playwright test            # or the repo's `e2e` script
 ```
-Si el e2e corre contra la app compilada, haz build antes.
+If e2e runs against the built app, build first.
 
-## Fuentes
+## Sources
 - https://playwright.dev/docs/best-practices
 - https://playwright.dev/docs/locators

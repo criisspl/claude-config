@@ -1,16 +1,19 @@
-// Lógica pura de mi-pendientes (sin API de Herdr): filtros, etiquetas y reconciliación.
-// La prueban tests/herdr-pendientes.test.mjs.
+// Pure logic of mi-pendientes (no Herdr API): filters, labels and reconciliation.
+// Tested by tests/herdr-pendientes.test.mjs.
 
 export const DIAS3 = 3 * 86400000;
 export const RAMAS_BASE = ["main", "master", "develop", "dev", "trunk"];
 export const ETIQUETAS_AUTO = ["agente-esperando", "sin-commit", "sin-push", "pr-comentarios", "ci-rojo", "olvidado", "vulnerabilidad"];
+// The labels above are saved in pendientes.json: they are only translated on screen, and both names work in `label:` filters.
+export const NOMBRE_ETIQUETA = { "agente-esperando": "agent-waiting", "sin-commit": "uncommitted", "sin-push": "unpushed", "pr-comentarios": "pr-comments", "ci-rojo": "ci-failing", olvidado: "stale", vulnerabilidad: "vulnerability" };
+export const nombreEtiqueta = (e) => NOMBRE_ETIQUETA[e] ?? e;
 
-// Space de la cuenta personal: cw lo nombra «me · …» (y ~/.bashrc activa la cuenta por ese prefijo).
+// Personal account space: cw names it «me · …» (and ~/.bashrc activates the account by that prefix).
 export const esPersonal = (nombre) => /^me\s*·\s*/i.test(nombre ?? "");
 
 export const ticketDe = (rama) => /[A-Za-z][A-Za-z0-9]*-\d+/.exec(rama ?? "")?.[0]?.toUpperCase() ?? null;
 
-// Repo a partir de --git-common-dir (como hace mi-spaces).
+// Repo from --git-common-dir (as mi-spaces does).
 export function nombreRepo(common) {
   const c = (common ?? "").trim().replace(/\/+$/, "");
   const base = (p) => p.split("/").pop();
@@ -20,13 +23,13 @@ export function nombreRepo(common) {
 export function antiguedad(ts, ahora = Date.now()) {
   if (!ts) return "";
   const m = Math.floor(Math.max(0, ahora - ts) / 60000);
-  if (m < 1) return "ahora";
+  if (m < 1) return "now";
   if (m < 60) return `${m}m`;
   const h = Math.floor(m / 60);
   return h < 24 ? `${h}h` : `${Math.floor(h / 24)}d`;
 }
 
-// Puntuación difusa: -1 si no encaja; más alto = mejor (prefijo y seguidos puntúan más).
+// Fuzzy score: -1 if it doesn't match; higher = better (prefix and consecutive letters score more).
 export function puntuar(consulta, texto) {
   const q = (consulta ?? "").toLowerCase().trim();
   if (!q) return 0;
@@ -45,7 +48,7 @@ export function puntuar(consulta, texto) {
   return score;
 }
 
-// "is:open repo:web -label:manual sort:oldest texto libre" → partes. Admite comillas: repo:"mi repo".
+// "is:open repo:web -label:manual sort:oldest free text" → parts. Accepts quotes: repo:"my repo".
 export function tokenizar(q) {
   const out = [];
   const re = /(-?[a-z]+:)?(?:"([^"]*)"|(\S+))/gi;
@@ -71,7 +74,7 @@ export function parseFiltro(q) {
   return f;
 }
 
-// ¿Lleva la consulta algún filtro tipo GitHub? (para saber si se filtra pendientes o se busca en todo)
+// Does the query carry any GitHub-style filter? (to know whether to filter to-dos or search everything)
 export const tieneFiltros = (q) => tokenizar(q).some((t) => t.clave);
 
 export function aplicarFiltro(items, f, estadoPorDefecto = "open") {
@@ -80,9 +83,9 @@ export function aplicarFiltro(items, f, estadoPorDefecto = "open") {
   const res = items.filter((it) => {
     if ((it.cerrado ? "closed" : "open") !== estado) return false;
     for (const r of f.repos) if ((it.repo ?? "").toLowerCase().includes(r.v) === r.no) return false;
-    for (const l of f.labels) if ((it.etiquetas ?? []).includes(l.v) === l.no) return false;
+    for (const l of f.labels) if ((it.etiquetas ?? []).some((e) => e === l.v || nombreEtiqueta(e) === l.v) === l.no) return false;
     if (f.texto) {
-      const s = puntuar(f.texto, [it.titulo, it.repo, it.rama, it.ticket, ...(it.etiquetas ?? [])].filter(Boolean).join(" "));
+      const s = puntuar(f.texto, [it.titulo, it.repo, it.rama, it.ticket, ...(it.etiquetas ?? []), ...(it.etiquetas ?? []).map(nombreEtiqueta)].filter(Boolean).join(" "));
       if (s < 0) return false;
       puntos.set(it.id, s);
     }
@@ -92,9 +95,9 @@ export function aplicarFiltro(items, f, estadoPorDefecto = "open") {
   return res.sort((a, b) => (puntos.get(b.id) ?? 0) - (puntos.get(a.id) ?? 0) || (f.orden === "oldest" ? t(a) - t(b) : t(b) - t(a)));
 }
 
-// Etiquetas de un checkout desde la salida de git. Todo texto crudo, sin ejecutar nada.
-//   porcelain: `git status --porcelain`; sinPush: salida de `git log @{u}..` (o los no publicados);
-//   ultimoCommit: ms del último commit; rama: nombre de la rama.
+// Labels of a checkout from git output. All raw text, nothing is executed.
+//   porcelain: `git status --porcelain`; sinPush: output of `git log @{u}..` (or the unpublished ones);
+//   ultimoCommit: ms of the last commit; rama: branch name.
 export function etiquetasGit({ porcelain, sinPush, ultimoCommit, rama, ahora = Date.now() }) {
   const et = [];
   if ((porcelain ?? "").trim()) et.push("sin-commit");
@@ -103,7 +106,7 @@ export function etiquetasGit({ porcelain, sinPush, ultimoCommit, rama, ahora = D
   return et;
 }
 
-// Críticas + altas de una ultima.json de /auditar (texto crudo). 0 si falta, está corrupta o no tiene resumen.
+// Critical + high from a /auditar ultima.json (raw text). 0 if missing, corrupt or without summary.
 export function vulnerabilidadesGraves(texto) {
   try {
     const r = JSON.parse(texto)?.resumen;
@@ -114,7 +117,7 @@ export function vulnerabilidadesGraves(texto) {
   }
 }
 
-export const tituloVulnerabilidades = (n) => `${n} ${n === 1 ? "vulnerabilidad crítica/alta" : "vulnerabilidades críticas/altas"}`;
+export const tituloVulnerabilidades = (n) => `${n} critical/high ${n === 1 ? "vulnerability" : "vulnerabilities"}`;
 
 const MAL_CI = new Set(["FAILURE", "TIMED_OUT", "ERROR", "STARTUP_FAILURE", "ACTION_REQUIRED"]);
 
@@ -134,8 +137,8 @@ export function evaluarPrs(json) {
   });
 }
 
-// Detectados ahora (sin cerrado) frente a lo guardado. Un automático que ya no se detecta se cierra solo;
-// uno cerrado que vuelve a aparecer se reabre. Los manuales no se tocan. Los cerrados viejos se podan.
+// Detected now (not closed) against what is saved. An automatic one no longer detected closes itself;
+// a closed one that shows up again reopens. Manual ones are left alone. Old closed ones are pruned.
 export function reconciliar(guardados, detectados, ahora = Date.now()) {
   const vistos = new Set(detectados.map((d) => d.id));
   const previo = new Map(guardados.map((g) => [g.id, g]));

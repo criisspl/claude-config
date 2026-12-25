@@ -1,10 +1,10 @@
-# Oficina
+# Office
 
-Solo los roles que la tarea necesite, un agente por rol. El hook `skill-router` puede sugerir uno. Una skill *manual* (`refine`, `decompose`, `delivery`: escriben en Jira) se propone a la persona, nunca se ejecuta sola.
+Only the roles the task needs, one agent per role. The `skill-router` hook may suggest one. A *manual* skill (`refine`, `decompose`, `delivery`: they write to Jira) is suggested to the person, never run on its own.
 
-| Rol | Agente | Skills |
+| Role | Agent | Skills |
 | --- | --- | --- |
-| PM / PO | sesión + `mecanico` | — |
+| PM / PO | session + `mecanico` | — |
 | Tech Lead | `planificador` (Opus) | `refine`, `delivery`, `plan` |
 | Dev | `implementador` | `implement` |
 | QA | `revisor-pr` | `audit`, `qa` |

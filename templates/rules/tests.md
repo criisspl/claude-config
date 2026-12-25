@@ -4,10 +4,10 @@ paths:
   - "**/*.spec.*"
 ---
 
-# Regla de prueba: tests
+# Sample rule: tests
 
-Esta regla solo se carga cuando Claude lee ficheros que encajan con `paths`.
+This rule only loads when Claude reads files that match `paths`.
 
-- Un test por comportamiento; nombre en imperativo o «debe …».
-- Nada de `.only(` ni `console.log` en lo que se commitea.
-- No debilites ni borres un test para que pase: arregla el código.
+- One test per behavior; name in the imperative or «should …».
+- No `.only(` or `console.log` in what gets committed.
+- Don't weaken or delete a test to make it pass: fix the code.

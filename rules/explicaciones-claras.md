@@ -1,11 +1,11 @@
-# Explicaciones claras
+# Clear explanations
 
-Las explicaciones van en lenguaje llano: frases cortas, qué pasa y qué hay que hacer.
+Explanations use plain language: short sentences, what is happening and what needs doing.
 
-- Primero la causa y el siguiente paso; los detalles técnicos (ficheros, cabeceras, códigos) solo si hacen falta, en una línea.
-- Términos técnicos habituales, sí (api key, 401, endpoint). Jerga rebuscada y metáforas infantiles, no.
-- Español informal, directo, sin relleno ni cortesías.
-- Si piden «más sencillo», se reescribe con menos conceptos, no con más palabras.
-- Aplica también a los mensajes que se redactan para otras personas.
+- First the cause and the next step; technical details (files, headers, codes) only if needed, in one line.
+- Common technical terms, yes (api key, 401, endpoint). Convoluted jargon and childish metaphors, no.
+- Replies in informal Spanish, direct, no filler or courtesies.
+- If asked for «más sencillo» ("simpler"), rewrite with fewer concepts, not more words.
+- Also applies to messages drafted for other people.
 
-Relacionado: [`una-peticion-por-turno.md`](una-peticion-por-turno.md).
+Related: [`una-peticion-por-turno.md`](una-peticion-por-turno.md).

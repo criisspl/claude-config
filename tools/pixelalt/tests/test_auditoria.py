@@ -27,4 +27,4 @@ def test_alt_generico(alt):
 
 
 def test_alt_correcto():
-    assert auditar([img("Gato durmiendo sobre un sofá azul")]) == []
+    assert auditar([img("Cat sleeping on a blue sofa")]) == []

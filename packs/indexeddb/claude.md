@@ -1,5 +1,5 @@
-- Cada cambio de esquema es una versión nueva (`db.version(n+1).stores(...)`), con `.upgrade()` si hay que migrar datos. Una versión con `upgrade` ya publicada no se edita nunca.
-- Dentro de una transacción no hagas `await` de nada ajeno a IndexedDB (`fetch`, `setTimeout`, crypto...): se auto-confirma. Haz primero lo asíncrono y abre la transacción después.
-- Safari borra el almacenamiento tras 7 días de uso sin interacción con el sitio (salvo apps instaladas en pantalla de inicio): pide `navigator.storage.persist()` y ofrece copia de seguridad exportable.
-- Tests con `fake-indexeddb` (importando `fake-indexeddb/auto`), con una base nueva por test.
-- UI reactiva con Dexie: `liveQuery()`, no recargas a mano.
+- Each schema change is a new version (`db.version(n+1).stores(...)`), with `.upgrade()` if data needs migrating. A published version with `upgrade` is never edited.
+- Inside a transaction don't `await` anything unrelated to IndexedDB (`fetch`, `setTimeout`, crypto...): it auto-commits. Do the async work first and open the transaction afterwards.
+- Safari deletes storage after 7 days of use without interaction with the site (except apps installed on the home screen): call `navigator.storage.persist()` and offer an exportable backup.
+- Tests with `fake-indexeddb` (importing `fake-indexeddb/auto`), with a new database per test.
+- Reactive UI with Dexie: `liveQuery()`, no manual reloads.

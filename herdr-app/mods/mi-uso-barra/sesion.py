@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sesion.py <cwd>: cache% y tokens del último turno de la sesión de Claude Code abierta en ese cwd."""
+"""sesion.py <cwd>: cache% and tokens of the last turn of the Claude Code session open in that cwd."""
 import glob, json, os, re, sys
 
 cwd = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -40,5 +40,5 @@ if best:
             out["turn"] = (u.get("input_tokens", 0) or 0) + (u.get("cache_creation_input_tokens", 0) or 0) + (u.get("output_tokens", 0) or 0)
         out["session"] = s.get("name")
     except OSError:
-        out["error"] = "sin transcript"
+        out["error"] = "no transcript"
 print(json.dumps(out))

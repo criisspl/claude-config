@@ -10,20 +10,20 @@ import (
 )
 
 const (
-	// DefaultOllamaURL es la dirección local por defecto de Ollama.
+	// DefaultOllamaURL is Ollama's default local address.
 	DefaultOllamaURL = "http://localhost:11434"
-	// DefaultOllamaModel es el modelo por defecto.
+	// DefaultOllamaModel is the default model.
 	DefaultOllamaModel = "llama3.2"
 )
 
-// Ollama usa un servidor Ollama local.
+// Ollama uses a local Ollama server.
 type Ollama struct {
 	BaseURL string
 	Model   string
 	Client  *http.Client
 }
 
-// Generate implementa Provider.
+// Generate implements Provider.
 func (o *Ollama) Generate(ctx context.Context, system, diff string) (string, error) {
 	base := strings.TrimRight(o.BaseURL, "/")
 	if base == "" {
@@ -50,7 +50,7 @@ func (o *Ollama) Generate(ctx context.Context, system, diff string) (string, err
 	}
 	body, err := doJSON(o.Client, req)
 	if err != nil {
-		return "", fmt.Errorf("ollama: %w (¿está corriendo `ollama serve`?)", err)
+		return "", fmt.Errorf("ollama: %w (is `ollama serve` running?)", err)
 	}
 	var out struct {
 		Message struct {
@@ -58,10 +58,10 @@ func (o *Ollama) Generate(ctx context.Context, system, diff string) (string, err
 		} `json:"message"`
 	}
 	if err := json.Unmarshal(body, &out); err != nil {
-		return "", fmt.Errorf("ollama: respuesta inválida: %w", err)
+		return "", fmt.Errorf("ollama: invalid response: %w", err)
 	}
 	if strings.TrimSpace(out.Message.Content) == "" {
-		return "", fmt.Errorf("ollama: respuesta vacía")
+		return "", fmt.Errorf("ollama: empty response")
 	}
 	return out.Message.Content, nil
 }

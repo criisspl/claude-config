@@ -1,27 +1,27 @@
-# Ahorro de tokens
+# Token saving
 
-Cada turno vuelve a pagar todo el contexto acumulado. Casi todo el ahorro sale de mantenerlo pequeño.
+Each turn pays for all the accumulated context again. Almost all the saving comes from keeping it small.
 
-## Contexto
+## Context
 
-- Tarea nueva con la conversación cargada de otra cosa: `/clear` antes de empezar (el modelo no puede ejecutarlo; lo recuerda una vez al inicio de la sesión).
-- Misma tarea y el contexto pasa de ~100k: `/compact`. Cuesta unos 70k, así que no se repite; al cambiar de fase es mejor `/clear` con un resumen de 5–10 líneas.
-- Hook opcional que lo impone: [`hooks-de-contexto.md`](hooks-de-contexto.md).
+- New task with the conversation loaded with something else: `/clear` before starting (the model can't run it; it reminds once at the start of the session).
+- Same task and the context goes over ~100k: `/compact`. It costs about 70k, so don't repeat it; when changing phase, `/clear` with a 5–10 line summary is better.
+- Optional hook that enforces it: [`hooks-de-contexto.md`](hooks-de-contexto.md).
 
-## Leer y buscar
+## Reading and searching
 
-- Entender o localizar código: CodeGraph primero (si hay `.codegraph/`).
-- Ficheros grandes con `offset`/`limit`; no releer lo ya leído.
-- Tests largos, logs y búsquedas amplias: a un subagente, para que al hilo principal solo vuelva el resumen.
+- Understanding or locating code: CodeGraph first (if there is `.codegraph/`).
+- Large files with `offset`/`limit`; don't reread what was already read.
+- Long tests, logs and broad searches: to a subagent, so only the summary comes back to the main thread.
 
-## Escribir
+## Writing
 
-- Cambios puntuales con `Edit`; no reescribir ficheros enteros.
-- Código en el chat: solo el fragmento que cambia.
-- Respuestas cortas: lo preguntado, sin resúmenes finales ni extras.
+- Targeted changes with `Edit`; don't rewrite whole files.
+- Code in the chat: only the fragment that changes.
+- Short answers: what was asked, no closing summaries or extras.
 
-## Delegar
+## Delegating
 
-- Lo mecánico va a Haiku, el código con plan a Sonnet, Opus cuando haga falta, sin pedir ok ([`elegir-modelo.md`](elegir-modelo.md)).
-- Capturas de pantalla: nunca en el hilo principal ([`capturas-en-subagente.md`](capturas-en-subagente.md)).
-- Agentes en paralelo: los mínimos necesarios (máx. 5) y solo con tareas independientes.
+- Mechanical work goes to Haiku, code with a plan to Sonnet, Opus when needed, without asking for an ok ([`elegir-modelo.md`](elegir-modelo.md)).
+- Screenshots: never in the main thread ([`capturas-en-subagente.md`](capturas-en-subagente.md)).
+- Parallel agents: the minimum needed (max. 5) and only with independent tasks.

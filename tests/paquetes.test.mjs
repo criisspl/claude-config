@@ -13,18 +13,18 @@ function escribir(base, ficheros) {
   }
 }
 
-/** Librería de juguete con tres paquetes. */
+/** Toy library with three packs. */
 function libreria(ver = "1.0.0") {
   const lib = tmp();
   escribir(lib, {
     VERSION: ver + "\n",
-    "CHANGELOG.md": "# Cambios\n\n## 1.1.0\n\n- Nuevo react.\n\n## 1.0.0\n\n- Primera.\n",
-    "templates/CLAUDE.proyecto.md": "# CLAUDE.md\n\nPlantilla.\n",
+    "CHANGELOG.md": "# Changes\n\n## 1.1.0\n\n- New react.\n\n## 1.0.0\n\n- First.\n",
+    "templates/CLAUDE.proyecto.md": "# CLAUDE.md\n\nTemplate.\n",
     "packs/react/pack.json": { nombre: "react", descripcion: "React", detecta: [{ npm: "react" }], requiere: [] },
-    "packs/react/claude.md": "- Regla de react.",
+    "packs/react/claude.md": "- React rule.",
     "packs/react/skills/react/SKILL.md": "react v1",
     "packs/nextjs/pack.json": { nombre: "nextjs", descripcion: "Next", detecta: [{ npm: "next" }], requiere: ["react"] },
-    "packs/nextjs/claude.md": "- Regla de next.",
+    "packs/nextjs/claude.md": "- Next rule.",
     "packs/nextjs/skills/nextjs/SKILL.md": "next v1",
     "packs/java/pack.json": { nombre: "java", descripcion: "Java", detecta: [{ fichero: "pom.xml", contiene: "spring-boot" }], requiere: [] },
     "packs/java/agents/java-experto.md": "java",
@@ -32,78 +32,78 @@ function libreria(ver = "1.0.0") {
   return lib;
 }
 
-test("detecta por dependencia npm y añade los requisitos", () => {
+test("detects by npm dependency and adds the requirements", () => {
   const lib = libreria();
   const p = tmp();
   escribir(p, { "package.json": { dependencies: { next: "16" } } });
   assert.deepEqual(detectar(p, catalogo(lib)), ["nextjs", "react"]);
 });
 
-test("detecta por fichero y contenido", () => {
+test("detects by file and content", () => {
   const lib = libreria();
   const p = tmp();
   escribir(p, { "pom.xml": "<artifactId>spring-boot-starter</artifactId>" });
   assert.deepEqual(detectar(p, catalogo(lib)), ["java"]);
   const q = tmp();
-  escribir(q, { "pom.xml": "<artifactId>otra</artifactId>" });
+  escribir(q, { "pom.xml": "<artifactId>other</artifactId>" });
   assert.deepEqual(detectar(q, catalogo(lib)), []);
 });
 
-test("init instala ficheros, lock y bloque en un CLAUDE.md nuevo", () => {
+test("init installs files, lock and block into a new CLAUDE.md", () => {
   const lib = libreria();
   const p = tmp();
   const r = aplicar(p, lib, ["nextjs"]);
   assert.deepEqual(r.paquetes, ["nextjs", "react"]);
   assert.equal(fs.readFileSync(path.join(p, ".claude/skills/react/SKILL.md"), "utf8"), "react v1");
   const md = fs.readFileSync(path.join(p, "CLAUDE.md"), "utf8");
-  assert.match(md, /Plantilla\./);
-  assert.match(md, /### nextjs\n\n- Regla de next\./);
+  assert.match(md, /Template\./);
+  assert.match(md, /### nextjs\n\n- Next rule\./);
   assert.equal(leerLock(p).version, "1.0.0");
 });
 
-test("respeta lo que hay fuera del bloque y no lo duplica al reaplicar", () => {
+test("keeps what is outside the block and does not duplicate it when reapplied", () => {
   const lib = libreria();
   const p = tmp();
-  escribir(p, { "CLAUDE.md": "# Mío\n\nAntes.\n" });
+  escribir(p, { "CLAUDE.md": "# Mine\n\nBefore.\n" });
   aplicar(p, lib, ["react"]);
-  fs.appendFileSync(path.join(p, "CLAUDE.md"), "\nDespués.\n");
+  fs.appendFileSync(path.join(p, "CLAUDE.md"), "\nAfter.\n");
   aplicar(p, lib, ["react"]);
   const md = fs.readFileSync(path.join(p, "CLAUDE.md"), "utf8");
   assert.equal(md.split(INICIO).length, 2);
-  assert.match(md, /Antes\./);
-  assert.match(md, /Después\./);
+  assert.match(md, /Before\./);
+  assert.match(md, /After\./);
   assert.ok(md.trimEnd().endsWith(FIN));
 });
 
-test("update: actualiza lo no tocado y deja .nuevo en lo modificado", () => {
+test("update: updates untouched files and leaves .nuevo next to modified ones", () => {
   const lib = libreria();
   const p = tmp();
   aplicar(p, lib, ["nextjs"]);
-  fs.writeFileSync(path.join(p, ".claude/skills/react/SKILL.md"), "react a mi manera");
+  fs.writeFileSync(path.join(p, ".claude/skills/react/SKILL.md"), "react my way");
   assert.deepEqual(modificados(p), [".claude/skills/react/SKILL.md"]);
   escribir(lib, { VERSION: "1.1.0", "packs/react/skills/react/SKILL.md": "react v2", "packs/nextjs/skills/nextjs/SKILL.md": "next v2" });
   const r = aplicar(p, lib, leerLock(p).paquetes);
   assert.deepEqual(r.escritos, [".claude/skills/nextjs/SKILL.md"]);
   assert.deepEqual(r.conflictos, [".claude/skills/react/SKILL.md"]);
-  assert.equal(fs.readFileSync(path.join(p, ".claude/skills/react/SKILL.md"), "utf8"), "react a mi manera");
+  assert.equal(fs.readFileSync(path.join(p, ".claude/skills/react/SKILL.md"), "utf8"), "react my way");
   assert.equal(fs.readFileSync(path.join(p, ".claude/skills/react/SKILL.md.nuevo"), "utf8"), "react v2");
   assert.equal(leerLock(p).version, "1.1.0");
 });
 
-test("no pisa un fichero que ya existía antes de instalar", () => {
+test("does not overwrite a file that existed before installing", () => {
   const lib = libreria();
   const p = tmp();
-  escribir(p, { ".claude/skills/react/SKILL.md": "mía" });
+  escribir(p, { ".claude/skills/react/SKILL.md": "mine" });
   const r = aplicar(p, lib, ["react"]);
   assert.deepEqual(r.conflictos, [".claude/skills/react/SKILL.md"]);
-  assert.equal(fs.readFileSync(path.join(p, ".claude/skills/react/SKILL.md"), "utf8"), "mía");
+  assert.equal(fs.readFileSync(path.join(p, ".claude/skills/react/SKILL.md"), "utf8"), "mine");
 });
 
-test("remove borra lo no tocado, conserva lo modificado y limpia carpetas vacías", () => {
+test("remove deletes untouched files, keeps modified ones and cleans up empty folders", () => {
   const lib = libreria();
   const p = tmp();
   aplicar(p, lib, ["nextjs", "java"]);
-  fs.writeFileSync(path.join(p, ".claude/agents/java-experto.md"), "editado");
+  fs.writeFileSync(path.join(p, ".claude/agents/java-experto.md"), "edited");
   const r = aplicar(p, lib, ["react"]);
   assert.deepEqual(r.borrados, [".claude/skills/nextjs/SKILL.md"]);
   assert.deepEqual(r.conservados, [".claude/agents/java-experto.md"]);
@@ -111,7 +111,18 @@ test("remove borra lo no tocado, conserva lo modificado y limpia carpetas vacía
   assert.doesNotMatch(fs.readFileSync(path.join(p, "CLAUDE.md"), "utf8"), /### nextjs/);
 });
 
-test("quitar todos los paquetes elimina el bloque del CLAUDE.md", () => {
+test("replaces a block written with the old Spanish start marker instead of duplicating it", () => {
+  const p = tmp();
+  const old = "<!-- claude-config:inicio · no edites este bloque: lo gestiona claude-config -->";
+  escribir(p, { "CLAUDE.md": `# Mine\n\n${old}\n\nOld rules.\n\n${FIN}\n` });
+  aplicar(p, libreria(), ["react"]);
+  const md = fs.readFileSync(path.join(p, "CLAUDE.md"), "utf8");
+  assert.equal(md.split("<!-- claude-config:inicio").length, 2);
+  assert.ok(md.includes(INICIO));
+  assert.doesNotMatch(md, /Old rules\./);
+});
+
+test("removing every pack deletes the block from CLAUDE.md", () => {
   const lib = libreria();
   const p = tmp();
   aplicar(p, lib, ["react"]);
@@ -119,7 +130,7 @@ test("quitar todos los paquetes elimina el bloque del CLAUDE.md", () => {
   assert.ok(!fs.readFileSync(path.join(p, "CLAUDE.md"), "utf8").includes(INICIO));
 });
 
-test("añade .claude/ al .prettierignore una sola vez, y solo si existe", () => {
+test("adds .claude/ to .prettierignore only once, and only if it exists", () => {
   const lib = libreria();
   const p = tmp();
   escribir(p, { ".prettierignore": "dist/" });
@@ -131,7 +142,7 @@ test("añade .claude/ al .prettierignore una sola vez, y solo si existe", () => 
   assert.ok(!fs.existsSync(path.join(q, ".prettierignore")));
 });
 
-test("añade .claude/ a ignorePatterns de .oxfmtrc.json una sola vez, y solo si existe", () => {
+test("adds .claude/ to ignorePatterns in .oxfmtrc.json only once, and only if it exists", () => {
   const lib = libreria();
   const p = tmp();
   escribir(p, { ".oxfmtrc.json": JSON.stringify({ printWidth: 100, ignorePatterns: ["dist"] }) });
@@ -142,13 +153,13 @@ test("añade .claude/ a ignorePatterns de .oxfmtrc.json una sola vez, y solo si 
     ignorePatterns: ["dist", ".claude/"]
   });
   const q = tmp();
-  escribir(q, { ".oxfmtrc.json": "{ // con comentarios\n}" });
+  escribir(q, { ".oxfmtrc.json": "{ // with comments\n}" });
   aplicar(q, lib, ["react"]);
-  assert.equal(fs.readFileSync(path.join(q, ".oxfmtrc.json"), "utf8"), "{ // con comentarios\n}");
+  assert.equal(fs.readFileSync(path.join(q, ".oxfmtrc.json"), "utf8"), "{ // with comments\n}");
   assert.ok(!fs.existsSync(path.join(tmp(), ".oxfmtrc.json")));
 });
 
-test(".oxfmtrc.json: crea ignorePatterns si falta y respeta la sangría", () => {
+test(".oxfmtrc.json: creates ignorePatterns if missing and keeps the indentation", () => {
   const lib = libreria();
   const p = tmp();
   escribir(p, { ".oxfmtrc.json": '{\n\t"printWidth": 100\n}\n' });
@@ -156,7 +167,7 @@ test(".oxfmtrc.json: crea ignorePatterns si falta y respeta la sangría", () => 
   assert.equal(fs.readFileSync(path.join(p, ".oxfmtrc.json"), "utf8"), '{\n\t"printWidth": 100,\n\t"ignorePatterns": [\n\t\t".claude/"\n\t]\n}\n');
 });
 
-test(".oxfmtrc.json: no lo toca si ya ignora .claude/** o si no es un objeto", () => {
+test(".oxfmtrc.json: leaves it alone if it already ignores .claude/** or is not an object", () => {
   const lib = libreria();
   for (const contenido of ['{ "ignorePatterns": [".claude/**"] }', "null", "[]", '{ "ignorePatterns": "dist" }']) {
     const p = tmp();
@@ -166,7 +177,7 @@ test(".oxfmtrc.json: no lo toca si ya ignora .claude/** o si no es un objeto", (
   }
 });
 
-test("el bloque lleva líneas en blanco junto a los comentarios (formato de prettier)", () => {
+test("the block has blank lines next to the comments (prettier format)", () => {
   const p = tmp();
   aplicar(p, libreria(), ["react"]);
   const md = fs.readFileSync(path.join(p, "CLAUDE.md"), "utf8");
@@ -174,12 +185,12 @@ test("el bloque lleva líneas en blanco junto a los comentarios (formato de pret
   assert.ok(md.includes("\n\n" + FIN));
 });
 
-test("falla con paquetes que no existen", () => {
+test("fails with unknown packs", () => {
   assert.throws(() => aplicar(tmp(), libreria(), ["cobol"]), /cobol/);
 });
 
-test("changelog entre versiones", () => {
+test("changelog between versions", () => {
   const lib = libreria("1.1.0");
-  assert.match(cambiosEntre(lib, "1.0.0", "1.1.0"), /Nuevo react/);
-  assert.doesNotMatch(cambiosEntre(lib, "1.0.0", "1.1.0"), /Primera/);
+  assert.match(cambiosEntre(lib, "1.0.0", "1.1.0"), /New react/);
+  assert.doesNotMatch(cambiosEntre(lib, "1.0.0", "1.1.0"), /First/);
 });

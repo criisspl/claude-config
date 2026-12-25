@@ -5,24 +5,24 @@ model: sonnet
 disable-model-invocation: true
 ---
 
-Prepara la rama actual para un PR. No hagas push ni abras el PR sin que te lo pida.
+Prepare the current branch for a PR. Don't push or open the PR unless asked.
 
-1. Mira `git status`, la rama base (normalmente `main`) y `git diff base...HEAD --stat`.
-2. Detecta cambios que no pintan nada en este PR: ficheros sin relación con el objetivo, `console.log` de depuración, código comentado, secretos o `.env`. Señálalos; no los borres sin preguntar.
-3. Ejecuta lo mismo que la CI del repo (mira `.github/workflows` o el `CLAUDE.md`): tests, lint, build.
-4. Si la rama va por detrás de la base, dilo.
-5. Coste IA: ejecuta `"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/cost-report.sh" --rama "$(git branch --show-current)"`. Si no imprime nada, omite el coste.
+1. Look at `git status`, the base branch (usually `main`) and `git diff base...HEAD --stat`.
+2. Spot changes that have no place in this PR: files unrelated to the goal, debugging `console.log`, commented-out code, secrets or `.env`. Point them out; don't delete them without asking.
+3. Run the same as the repo's CI (look at `.github/workflows` or `CLAUDE.md`): tests, lint, build.
+4. If the branch is behind the base, say so.
+5. AI cost: run `"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/cost-report.sh" --rama "$(git branch --show-current)"`. If it prints nothing, leave out the cost.
 
-Formato de salida:
+Output format:
 
-**Estado:** listo / falta algo (qué)
+**Status:** ready / something missing (what)
 
-**Comprobaciones:** comando · resultado (y lo que no se pudo ejecutar)
+**Checks:** command · result (and what couldn't be run)
 
-**Cambios sospechosos:** lista o "ninguno"
+**Suspicious changes:** list or "none"
 
-**Título:** en imperativo, menos de 70 caracteres
+**Title:** in the imperative, under 70 characters
 
-**Descripción:** qué cambia y por qué en 2-4 viñetas, cómo probarlo, y riesgos si los hay.
+**Description:** what changes and why in 2-4 bullets, how to test it, and risks if any.
 
-**Coste IA de esta rama:** la línea que imprimió el paso 5, al final de la Descripción (omítela si no hubo datos).
+**AI cost of this branch:** the line step 5 printed, at the end of the Description (omit it if there was no data).

@@ -1,15 +1,15 @@
-# Hooks de contexto: `ctx-guard` y `compact-reinject`
+# Context hooks: `ctx-guard` and `compact-reinject`
 
-Dos hooks que sostienen [`ahorro-de-tokens.md`](ahorro-de-tokens.md) sin depender de la memoria de nadie.
+Two hooks that uphold [`ahorro-de-tokens.md`](ahorro-de-tokens.md) without relying on anyone's memory.
 
 ## `ctx-guard` (UserPromptSubmit)
 
-Bloquea el prompt cuando el contexto de la sesión pasa de un límite (por defecto 140 000 tokens) y pide `/compact` (misma tarea) o `/clear` (tarea nueva). Deja pasar `/compact` y `/clear`. Cuenta solo lo posterior al último compact, porque justo después seguiría viéndose el uso antiguo. Se ajusta con `CTX_GUARD_LIMIT`. Con `CTX_GUARD_MODE=light` no bloquea: solo avisa (`additionalContext`); por defecto es `hard`. Desde `CTX_GUARD_HANDOFF` (120 000) hasta el límite, inyecta una instrucción para que Claude termine su respuesta con un prompt de traspaso que se pega tras `/clear`.
+Blocks the prompt when the session context goes over a limit (140,000 tokens by default) and asks for `/compact` (same task) or `/clear` (new task). Lets `/compact` and `/clear` through. Counts only what comes after the last compact, because right after it the old usage would still show. Tune it with `CTX_GUARD_LIMIT`. With `CTX_GUARD_MODE=light` it doesn't block: it only warns (`additionalContext`); the default is `hard`. From `CTX_GUARD_HANDOFF` (120,000) up to the limit, it injects an instruction for Claude to end its reply with a handoff prompt to paste after `/clear`.
 
 ## `compact-reinject` (SessionStart, matcher `compact`)
 
-Tras compactar, reinyecta el primer y el último prompt reales de la persona (recortados a 1 500 caracteres), para que el resumen no pierda el objetivo original ni lo último que se pidió. Evita tener que repetir nada.
+After compacting, reinjects the person's first and last real prompts (trimmed to 1,500 characters), so the summary doesn't lose the original goal or the last thing asked. Saves repeating anything.
 
-## Instalación
+## Installation
 
-`install.sh` enlaza los scripts de `hooks/` y fusiona su registro en `settings.json`. Requieren `jq`.
+`install.sh` links the scripts in `hooks/` and merges their registration into `settings.json`. They require `jq`.

@@ -5,101 +5,101 @@ description: Use when writing or reviewing React components, hooks, forms or eff
 
 # React 19
 
-## Errores típicos de LLM (APIs antiguas)
+## Typical LLM mistakes (old APIs)
 
-- `forwardRef`: en React 19 `ref` es una prop más. Usa `function Input({ ref, ...props })`.
-- `<Ctx.Provider value>`: ahora `<Ctx value>`.
-- `useFormState` (renombrado): es `useActionState` de `react`. `useFormStatus` sigue en `react-dom`.
-- `useEffect` + `fetch` + `useState` para todo, `useMemo`/`useCallback` en todas partes, índice como `key`.
-- Ref callbacks con retorno implícito: `ref={el => (x = el)}` rompe en TS; usa `{ x = el }`. Pueden devolver una función de cleanup.
-- Librerías `react-helmet` para un simple `<title>`: React 19 hoista `<title>`, `<meta>` y `<link>` desde cualquier componente.
+- `forwardRef`: in React 19 `ref` is just another prop. Use `function Input({ ref, ...props })`.
+- `<Ctx.Provider value>`: now `<Ctx value>`.
+- `useFormState` (renamed): it is `useActionState` from `react`. `useFormStatus` is still in `react-dom`.
+- `useEffect` + `fetch` + `useState` for everything, `useMemo`/`useCallback` everywhere, index as `key`.
+- Ref callbacks with implicit return: `ref={el => (x = el)}` breaks in TS; use `{ x = el }`. They can return a cleanup function.
+- `react-helmet` libraries for a simple `<title>`: React 19 hoists `<title>`, `<meta>` and `<link>` from any component.
 
-## Formularios y Actions
+## Forms and Actions
 
 ```tsx
 import { useActionState } from 'react';
 
-async function guardar(prev: { error: string | null }, formData: FormData) {
-  const nombre = String(formData.get('nombre') ?? '');
-  if (!nombre) return { error: 'El nombre es obligatorio' };
-  await api.guardar(nombre);
+async function save(prev: { error: string | null }, formData: FormData) {
+  const name = String(formData.get('name') ?? '');
+  if (!name) return { error: 'Name is required' };
+  await api.save(name);
   return { error: null };
 }
 
-function Formulario() {
-  const [estado, accion, pendiente] = useActionState(guardar, { error: null });
+function NameForm() {
+  const [state, action, pending] = useActionState(save, { error: null });
   return (
-    <form action={accion}>
-      <input name="nombre" />
-      <button disabled={pendiente}>Guardar</button>
-      {estado.error && <p role="alert">{estado.error}</p>}
+    <form action={action}>
+      <input name="name" />
+      <button disabled={pending}>Save</button>
+      {state.error && <p role="alert">{state.error}</p>}
     </form>
   );
 }
 ```
 
-- La acción recibe `(prevState, formData)`. Los errores esperados se devuelven; si lanza, salta el Error Boundary.
-- Si llamas a `accion` a mano (fuera de `<form action>`), envuélvela en `startTransition`.
-- `useFormStatus()` (de `react-dom`) lee `pending` del `<form>` padre desde un hijo, sin prop drilling.
-- `useOptimistic(valor)` muestra el resultado esperado mientras la acción está en curso y vuelve al real al terminar:
+- The action receives `(prevState, formData)`. Expected errors are returned; if it throws, the Error Boundary kicks in.
+- If you call `action` by hand (outside `<form action>`), wrap it in `startTransition`.
+- `useFormStatus()` (from `react-dom`) reads `pending` of the parent `<form>` from a child, without prop drilling.
+- `useOptimistic(value)` shows the expected result while the action is in progress and returns to the real one when it ends:
 
 ```tsx
-const [optimistas, anadirOptimista] = useOptimistic(items);
-// dentro de la acción: anadirOptimista(nuevo); await api.crear(nuevo);
+const [optimisticItems, addOptimistic] = useOptimistic(items);
+// inside the action: addOptimistic(newItem); await api.create(newItem);
 ```
 
 ## `use`
 
-- `use(promesa)` suspende hasta resolverse; `use(Contexto)` lee contexto y, a diferencia de un hook, puede ir tras un `if`/return temprano.
-- No crees la promesa en el render del mismo componente: pásala desde un padre/framework/caché compatible con Suspense. Envuelve en `<Suspense>` y Error Boundary.
+- `use(promise)` suspends until it resolves; `use(Context)` reads context and, unlike a hook, can go after an `if`/early return.
+- Don't create the promise during the render of the same component: pass it from a parent/framework/Suspense-compatible cache. Wrap in `<Suspense>` and an Error Boundary.
 
 ## Effects: "You Might Not Need an Effect"
 
-Pregunta: ¿esto corre porque el usuario hizo algo (→ event handler) o porque el componente se mostró (→ effect)?
+Ask: does this run because the user did something (→ event handler) or because the component was shown (→ effect)?
 
-- Dato derivado: se calcula en el render, no `useEffect(() => setX(...))`.
-- Resetear estado al cambiar una prop: `<Perfil key={userId} />`.
-- Lógica compartida entre handlers: una función, no un effect.
-- Stores externos (`navigator.onLine`): `useSyncExternalStore`.
-- Si haces fetch en un effect, ignora respuestas obsoletas:
+- Derived data: compute it during render, not `useEffect(() => setX(...))`.
+- Reset state when a prop changes: `<Profile key={userId} />`.
+- Logic shared between handlers: a function, not an effect.
+- External stores (`navigator.onLine`): `useSyncExternalStore`.
+- If you fetch in an effect, ignore stale responses:
 
 ```tsx
 useEffect(() => {
-  let ignorar = false;
-  buscar(q).then(r => { if (!ignorar) setResultados(r); });
-  return () => { ignorar = true; };
+  let ignore = false;
+  search(q).then(r => { if (!ignore) setResults(r); });
+  return () => { ignore = true; };
 }, [q]);
 ```
 
-## Memoización y React Compiler
+## Memoization and React Compiler
 
-- El compilador (`babel-plugin-react-compiler`, vía `@vitejs/plugin-react` en `babel.plugins`) memoiza solo. Con él activo, no escribas `useMemo`/`useCallback`/`React.memo` en código nuevo; el existente puede quedarse.
-- Sin compilador, memoiza solo tras medir. Mantén `useMemo` si necesitas una identidad estable concreta (dependencia de un effect, por ejemplo).
-- El compilador exige respetar las Rules of React: render puro, sin mutar props/estado.
+- The compiler (`babel-plugin-react-compiler`, via `@vitejs/plugin-react` in `babel.plugins`) memoizes on its own. With it on, don't write `useMemo`/`useCallback`/`React.memo` in new code; existing ones can stay.
+- Without the compiler, memoize only after measuring. Keep `useMemo` if you need a specific stable identity (an effect dependency, for example).
+- The compiler requires following the Rules of React: pure render, no mutating props/state.
 
-## Keys y listas
+## Keys and lists
 
-- `key` = id estable del dato. Índice solo en listas estáticas que nunca se reordenan ni filtran.
-- Nunca `Math.random()` ni `crypto.randomUUID()` en el render como key.
+- `key` = stable id of the data. Index only in static lists that are never reordered or filtered.
+- Never `Math.random()` or `crypto.randomUUID()` during render as a key.
 
-## Accesibilidad
+## Accessibility
 
-- Elementos nativos (`<button>`, `<a>`, `<label htmlFor>`) antes que `div` con `onClick`.
-- Errores de formulario con `role="alert"` o `aria-live`; asocia mensajes con `aria-describedby`.
-- Gestiona el foco al abrir/cerrar diálogos (`<dialog>` nativo cuando se pueda).
+- Native elements (`<button>`, `<a>`, `<label htmlFor>`) before `div` with `onClick`.
+- Form errors with `role="alert"` or `aria-live`; associate messages with `aria-describedby`.
+- Manage focus when opening/closing dialogs (native `<dialog>` when possible).
 
-## Verificar
+## Verify
 
 ```bash
-npm run lint        # con eslint-plugin-react-hooks
+npm run lint        # with eslint-plugin-react-hooks
 npx tsc --noEmit
 npm test
 npm run build
 ```
 
-Si usas el compilador, revisa en lint los avisos de componentes que no puede optimizar.
+If you use the compiler, check the lint warnings about components it can't optimize.
 
-## Fuentes
+## Sources
 
 - https://react.dev/blog/2024/12/05/react-19
 - https://react.dev/reference/react/useActionState

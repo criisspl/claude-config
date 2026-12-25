@@ -2,7 +2,7 @@ import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, agents, run, openOverlay, theme, window, shared, layout, settings, exec, home, setBadge } from "herdr";
 
-// Cuenta personal: cw nombra el space «me · …». Mismo acento que mi-agents y mi-pendientes.
+// Personal account: cw names the space «me · …». Same accent as mi-agents and mi-pendientes.
 const PERSONAL = "#f0a0c8";
 const esPersonal = (n) => /^me(\s*·|$)/i.test(n ?? "");
 const dur = (ms) => { const m = Math.floor(ms / 60000); return m < 1 ? "<1m" : m < 60 ? `${m}m` : m < 1440 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d`; };
@@ -34,7 +34,7 @@ function label(tab, lead) {
 
 export default class Tabs extends View {
   init(_props, cx) {
-    cx.timer.every(30000, (cx) => cx.notify()); // el tiempo trabajando avanza solo
+    cx.timer.every(30000, (cx) => cx.notify()); // the working time advances by itself
     this.pressed = null;
     this.scroll = ScrollHandle.new();
     try { this.panels = JSON.parse(localStorage.getItem("panels") ?? "{}"); } catch { this.panels = {}; }
@@ -106,8 +106,8 @@ export default class Tabs extends View {
     }
     const personal = esPersonal(space?.name);
     const ags = agents();
-    const desde = shared("agents.desde") ?? {}; // lo escribe mi-agents
-    const ramas = shared("pendientes.ramas") ?? {}; // lo escribe mi-pendientes
+    const desde = shared("agents.desde") ?? {}; // written by mi-agents
+    const ramas = shared("pendientes.ramas") ?? {}; // written by mi-pendientes
     const stop = (_e, cx) => cx.stop_propagation();
     const button = (id, label, action) => div().id(id).size(26).flex_none().flex().items_center().justify_center().rounded(6).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
       .on_mouse_down("left", stop).on_click(action).child(label);
@@ -158,11 +158,11 @@ export default class Tabs extends View {
           else { run("layout.select", { stack: "panel-body", child: id }); run("layout.show", { id: "panel" }); }
         }).child(svg(icon).size(14)).child(n > 0 ? `${label} ${n}` : label);
     };
-    // "⚠ N bloqueado(s)": agentes en blocked de cualquier space; el clic salta al primero. Badge del icono con N.
+    // "⚠ N blocked": blocked agents of any space; clicking jumps to the first. Icon badge with N.
     let blocked = [];
     try { blocked = agents().filter((a) => a.status === "blocked"); } catch { blocked = []; }
     const badge = blocked.length ? String(blocked.length) : null;
-    if (badge !== this.badge) { this.badge = badge; try { setBadge(badge); } catch { /* sin badge */ } }
+    if (badge !== this.badge) { this.badge = badge; try { setBadge(badge); } catch { /* no badge */ } }
     return h_flex().size_full().min_w(0).px(10).pl(lightsPadding).gap(3).items_center().bg(t.chrome).border_b(1).border_color(t.border)
       .on_mouse_up("left", () => { this.pressed = null; })
       .on_scroll_wheel(e => this.wheel(e))
@@ -173,14 +173,14 @@ export default class Tabs extends View {
       .when(blocked.length > 0, el => el.child(div().id("blocked").h(26).px(8).flex_none().flex().items_center().rounded(6).text_size(13).bg(t.blocked + "26").text_color(t.blocked)
         .hover(s => s.bg(t.blocked + "40")).on_mouse_down("left", stop)
         .on_click(() => { const a = blocked[0]; run("space.select", { id: a.space }); run("pane.focus", { pane: a.pane }); })
-        .child(`⚠ ${blocked.length} ${blocked.length === 1 ? "bloqueado" : "bloqueados"}`)))
+        .child(`⚠ ${blocked.length} blocked`)))
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
       .when(enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
       .child(panelButton("pull-requests", "PRs", "mods/branch-pr/icons/pull-request.svg"))
-      .child(panelButton("p-avisos", "Avisos", "mods/mi-spaces/icons/mail.svg", Number(shared("avisos.n") ?? 0)))
+      .child(panelButton("p-avisos", "Alerts", "mods/mi-spaces/icons/mail.svg", Number(shared("avisos.n") ?? 0)))
       .child(panelButton("p-issues", "Issues", "mods/mi-spaces/icons/ticket.svg", (shared("pendientes.items") ?? []).filter((i) => !i.cerrado).length))
-      .child(panelButton("p-db", "BBDD", "mods/mi-spaces/icons/globe.svg"))
+      .child(panelButton("p-db", "DB", "mods/mi-spaces/icons/globe.svg"))
       .when(w?.buttons, el => el.child(button("minimize", w.platform === "windows" ? svg("mods/tabs/win-min.svg").size(16) : "−", () => run("window.minimize")))
         .child(button("maximize", w.platform === "windows" ? svg(`mods/tabs/${w.maximized ? "win-restore" : "win-max"}.svg`).size(16) : "□", () => run("window.maximize")))
         .child(button("close-window", w.platform === "windows" ? svg("mods/tabs/win-close.svg").size(16) : svg("mods/pane/close.svg").size(13), () => run("window.close"))));

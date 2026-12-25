@@ -1,4 +1,4 @@
-- Es Vitest, no Jest: `vi.fn`, `vi.spyOn`, `vi.mock`, nunca `jest.*`. Importa `describe/it/expect/vi` de `vitest` salvo que `globals` esté activo.
-- `vi.mock` se hoistea encima de los imports: si la factory necesita variables externas, créalas con `vi.hoisted`.
-- Restaura lo que toques: `vi.useRealTimers()` tras `vi.useFakeTimers()`, `vi.unstubAllGlobals()`/`vi.unstubAllEnvs()` tras stubs, y `vi.restoreAllMocks()` de los spies.
-- Prefiere aserciones precisas (`toEqual`, `toMatchObject`, `toThrow(...)`) a `toBeTruthy`; si el repo usa `node:assert/strict`, sigue ese estilo.
+- It's Vitest, not Jest: `vi.fn`, `vi.spyOn`, `vi.mock`, never `jest.*`. Import `describe/it/expect/vi` from `vitest` unless `globals` is on.
+- `vi.mock` is hoisted above the imports: if the factory needs outer variables, create them with `vi.hoisted`.
+- Restore what you touch: `vi.useRealTimers()` after `vi.useFakeTimers()`, `vi.unstubAllGlobals()`/`vi.unstubAllEnvs()` after stubs, and `vi.restoreAllMocks()` for spies.
+- Prefer precise assertions (`toEqual`, `toMatchObject`, `toThrow(...)`) over `toBeTruthy`; if the repo uses `node:assert/strict`, follow that style.
