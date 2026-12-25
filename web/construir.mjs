@@ -6,7 +6,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import vm from "node:vm";
 import { biblioteca, cambiosEntre, catalogo, detectar, ficherosDe, version } from "../lib/paquetes.mjs";
 
 const WEB = path.dirname(fileURLToPath(import.meta.url));
@@ -71,7 +70,9 @@ const comandos = cosas.filter((c) => c.tipo === "Comandos").map((c) => `<div><dt
 // Los módulos van en línea, sin import/export; «<» se escapa para que ningún texto cierre el <script>.
 const enLinea = (f) => leer(LIB, "lib", f).replace(/^import .*\n/gm, "").replace(/^export /gm, "");
 const script = [enLinea("requisitos.mjs"), enLinea("tui.mjs"), `const DATOS = ${JSON.stringify(datos).replace(/</g, "\\u003c")};`, leer(WEB, "pagina.js")].join("\n");
-new vm.Script(script); // falla aquí, y no en el navegador, si quitar los import/export deja algo roto
+// Que falle aquí, y no en el navegador, si juntar los ficheros deja algo roto o un nombre repetido.
+const revision = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: script, encoding: "utf8" });
+if (revision.status !== 0) throw new Error(`El script de la página no compila:\n${revision.stderr}`);
 const fuente = (f) => `data:font/woff2;base64,${fs.readFileSync(path.join(WEB, "fuentes", f)).toString("base64")}`;
 
 const huecos = { OVERPASS_MONO: fuente("overpass-mono.woff2"), OVERPASS: fuente("overpass.woff2"), CASOS: String(casos), MODELOS: modelos, COMANDOS: comandos, VERSION: ver, SCRIPT: script };

@@ -6,6 +6,11 @@ Cada versión publicada tiene su sección `## X.Y.Z`. Al subir `VERSION` en `mai
 - **Menor** (1.1.0): paquetes o skills nuevos, reglas nuevas.
 - **Parche** (1.0.1): correcciones de texto o de errores.
 
+## 1.16.1
+
+- La interfaz ya no esconde los avisos de ficheros `.nuevo` cuando el informe no cabe en la terminal.
+- Página de presentación en <https://criisspl.github.io/claude-config/>.
+
 ## 1.16.0
 
 - `claude-config` sin comando (o `claude-config ui`) abre una interfaz en la terminal: marcar paquetes, ver el estado del proyecto, los comandos y agentes globales y las novedades. Sin dependencias. En scripts y tuberías sigue saliendo la ayuda.
