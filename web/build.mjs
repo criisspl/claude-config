@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { library, changesBetween, catalog, detect, filesOf, version } from "../lib/packs.mjs";
-import { figure, JOBS } from "./crew.mjs";
+import { figure, JOBS, tall } from "./crew.mjs";
 
 const WEB = path.dirname(fileURLToPath(import.meta.url));
 const LIB = path.join(WEB, "..");
@@ -63,13 +63,11 @@ const data = {
 };
 fs.rmSync(tmp, { recursive: true, force: true });
 
-// How tall each figure is, in units of its drawing: the parcel rests on top.
-const TALL = { opus: 72, sonnet: 66, haiku: 60 };
 const byModel = ["opus", "sonnet", "haiku"].map((m) => ({ m, title: m[0].toUpperCase() + m.slice(1), agents: entries.filter((c) => c.type === "Agents" && c.model === m) }));
 const models = byModel.map(({ title, agents }) =>
   `<div class="model"><h3>${title}</h3><ul>${agents.map((a) => `<li>${figure(a)}<b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.text)}</span></li>`).join("")}</ul></div>`).join("\n  ");
 const lanes = byModel.map(({ m, title, agents }) =>
-  `<div class="lane"><span class="paint">${title}</span>${agents.map((a) => `<div class="agent" data-name="${a.name}" data-model="${title}" data-tall="${TALL[m]}">${figure(a)}<span class="name">${a.name}</span></div>`).join("")}</div>`).join("");
+  `<div class="lane"><span class="paint">${title}</span>${agents.map((a) => `<div class="agent" data-name="${escapeHtml(a.name)}" data-model="${title}" data-tall="${tall(m)}">${figure(a)}<span class="name">${escapeHtml(a.name)}</span></div>`).join("")}</div>`).join("");
 const known = byModel.flatMap(({ agents }) => agents.map((a) => a.name));
 const missing = JOBS.flatMap((j) => j.steps.map(([name]) => name)).find((name) => !known.includes(name));
 if (missing) throw new Error(`web/crew.mjs gives work to ${missing}, which is not an agent`);

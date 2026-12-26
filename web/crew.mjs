@@ -6,14 +6,17 @@ const CREAM = "#fff6df";
 const BODIES = {
   opus: {
     eyes: 30,
+    tall: 72,
     body: (c) => `<rect x="13" y="12" width="38" height="56" rx="8" fill="${c}"/><path d="M13 42h38v8H13zM13 56h38v5H13z" fill="${CREAM}"/>`,
   },
   sonnet: {
     eyes: 44,
+    tall: 66,
     body: (c) => `<path d="M32 22 48 64H16z" fill="${c}" stroke="${c}" stroke-width="8" stroke-linejoin="round"/><path d="m21.5 53-2.7 7h26.400l-2.7-7z" fill="${CREAM}"/><rect x="7" y="62" width="50" height="7" rx="3" fill="${c}"/>`,
   },
   haiku: {
     eyes: 48,
+    tall: 60,
     body: (c) => `<path d="M17 68V50a15 15 0 0 1 30 0v18z" fill="${c}"/><path d="M17 58h30v5H17z" fill="${CREAM}"/>`,
   },
 };
@@ -29,6 +32,9 @@ const LOOKS = {
   finder: { color: "#58d5e0", tool: `<path d="M32 35v-9" stroke="#58d5e0" stroke-width="3"/><circle cx="32" cy="24" r="4" fill="#ffc800"/>` },
   mechanic: { color: "#ffc800", tool: `<path d="M53 66V50" stroke="${CREAM}" stroke-width="5" stroke-linecap="round"/><path d="M48 42v5a5 5 0 0 0 10 0v-5" fill="none" stroke="${CREAM}" stroke-width="4" stroke-linecap="round"/>` },
 };
+
+/** How tall the figure of a model is, in units of its drawing. */
+export const tall = (model) => BODIES[model].tall;
 
 /** An agent without a look of its own would break the page without warning: better to stop the build. */
 export function figure({ name, model }) {
