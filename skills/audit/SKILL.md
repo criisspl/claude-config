@@ -14,7 +14,7 @@ Argument: empty = audit and propose; `fix <id>` or `fix critical` = apply fixes 
 1. Run at the project root: `bash "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/audit/audit.sh"`. It launches whatever scanners there are (npm/pnpm/yarn audit, osv-scanner, semgrep, gitleaks), writes `.claude/auditoria/ultima.json` (what the Herdr panel draws), appends a line to `historial.jsonl` and makes sure `.claude/auditoria/` is in `.gitignore`.
 2. Read `.claude/auditoria/ultima.json`. Never paste secret values: only rule, file and line.
 3. If anything in `herramientas` is `no-disponible`, say which and the command to install them, without installing: `brew install osv-scanner`, `brew install semgrep` (or `pipx install semgrep`), `brew install gitleaks`. If there is `error`, say so and which scanner failed.
-4. Check each `critica` or `alta` **code** finding by reading the code. It counts only if it is reachable in production, an attacker controls the data and it gives them something they didn't have. If not, don't propose a fix: list it under **Discarded** with the `file:line` that rules it out. If you can't tell, keep it and say so. Dependencies and secrets skip this check.
+4. Check each `critica` or `alta` **code** finding by reading the code. It counts only if it is reachable where it runs for users (production, an installed CLI, script or hook), an attacker controls the data and it gives them something they didn't have. If not, don't propose a fix: list it under **Discarded** with the `file:line` that rules it out. If you can't tell, keep it and say so. Dependencies and secrets skip this check.
 5. For each `critica` or `alta` finding that is left, propose the fix with a concrete diff:
    - dependency: upgrade to `arreglo.version_fija` (`package.json` diff; the lockfile is regenerated with the project's package manager). If it is a major version jump, warn about what may break.
    - code: the minimal change at `fichero:linea` (escape or sanitize the output, remove `eval`, use a safe API).
@@ -34,7 +34,7 @@ End by asking which to apply (by id, or `fix critical`).
 
 ## Fix (`fix <id>` or `fix critical`)
 
-1. Read `ultima.json`. If the id doesn't exist, say so and stop. `critical` = all those with severity `critica`.
+1. Read `ultima.json`. If the id doesn't exist, say so and stop. `critical` = all those with severity `critica`, except the ones the audit listed under **Discarded** (they stay in `ultima.json`). If you don't have that list, do the check in step 4 of the audit first.
 2. Apply one at a time, minimal change. If it is code with testable logic, first write a failing test and then the fix. Don't rewrite or reformat what doesn't need it.
 3. After each fix, run the project's tests (look at `package.json` or `CLAUDE.md`). If they fail, revert that fix and report it; don't move on to the next without saying so.
 4. When done, run `audit.sh` again so the chart updates, and say what was resolved and what remains. Don't commit or push.
