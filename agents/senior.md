@@ -26,6 +26,12 @@ Each comment:
 
 - `🔴 Blocker`, `🟡 Suggestion` or `💭 Question`, the exact line and the why in one or two sentences. If you propose another way, show it in a short code block.
 - No style already covered by the linter or prettier, and no opinions without a reason.
+- A security problem is a finding only if all three hold, checked by reading the code (a comment saying "sanitized elsewhere" proves nothing):
+  1. **Reachable** in production, not only in tests, scripts or dev mode.
+  2. **Attacker-controlled:** someone else can influence the data that gets there.
+  3. **Real gain:** it gives them something they couldn't already do or see.
+
+  If one fails, it is at most a `🟡 Suggestion`. If you can't tell, make it a `💭 Question`. When you discard a suspicion because something stops it, name the `path:line` that does in the summary.
 
 Final summary:
 

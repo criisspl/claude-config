@@ -14,7 +14,8 @@ Argument: empty = audit and propose; `fix <id>` or `fix critical` = apply fixes 
 1. Run at the project root: `bash "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/audit/audit.sh"`. It launches whatever scanners there are (npm/pnpm/yarn audit, osv-scanner, semgrep, gitleaks), writes `.claude/auditoria/ultima.json` (what the Herdr panel draws), appends a line to `historial.jsonl` and makes sure `.claude/auditoria/` is in `.gitignore`.
 2. Read `.claude/auditoria/ultima.json`. Never paste secret values: only rule, file and line.
 3. If anything in `herramientas` is `no-disponible`, say which and the command to install them, without installing: `brew install osv-scanner`, `brew install semgrep` (or `pipx install semgrep`), `brew install gitleaks`. If there is `error`, say so and which scanner failed.
-4. For each `critica` or `alta` finding, propose the fix with a concrete diff:
+4. Check each `critica` or `alta` **code** finding by reading the code. It counts only if it is reachable in production, an attacker controls the data and it gives them something they didn't have. If not, don't propose a fix: list it under **Discarded** with the `file:line` that rules it out. If you can't tell, keep it and say so. Dependencies and secrets skip this check.
+5. For each `critica` or `alta` finding that is left, propose the fix with a concrete diff:
    - dependency: upgrade to `arreglo.version_fija` (`package.json` diff; the lockfile is regenerated with the project's package manager). If it is a major version jump, warn about what may break.
    - code: the minimal change at `fichero:linea` (escape or sanitize the output, remove `eval`, use a safe API).
    - secret: move it to an environment variable (ignored `.env` + `.env.example` without the value), rotate it at the provider and, if it was in the history, clean it up. Rotating is what counts: always say so.
@@ -26,6 +27,8 @@ Output format:
 **Top 5:** severity · title · file:line or package@version · id
 
 **Proposed fixes:** for each critical/high, the diff
+
+**Discarded:** id · reason · file:line (only if there are any)
 
 End by asking which to apply (by id, or `fix critical`).
 
