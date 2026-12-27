@@ -17,10 +17,11 @@ export function parseLatest(text) {
   try { d = JSON.parse(text); } catch { return null; }
   if (!d || typeof d !== "object" || Array.isArray(d)) return null;
   const findings = (Array.isArray(d.hallazgos) ? d.hallazgos : []).filter((h) => h && typeof h === "object" && !Array.isArray(h));
+  const active = findings.filter((h) => !h.descartado);
   const summary = count(asObject(d.resumen), SEVERITIES);
-  if (!d.resumen) for (const h of findings) if (summary[h.severidad] !== undefined) summary[h.severidad]++;
+  if (!d.resumen) for (const h of active) if (summary[h.severidad] !== undefined) summary[h.severidad]++;
   const byType = count(asObject(d.por_tipo), TYPES);
-  if (!d.por_tipo) for (const h of findings) if (byType[h.tipo] !== undefined) byType[h.tipo]++;
+  if (!d.por_tipo) for (const h of active) if (byType[h.tipo] !== undefined) byType[h.tipo]++;
   return {
     ts: typeof d.ts === "string" ? d.ts : null,
     proyecto: typeof d.proyecto === "string" ? d.proyecto : "",
@@ -45,10 +46,10 @@ export function parseHistory(text) {
   return out;
 }
 
-// Most severe first; same severity, by title.
+// Most severe first; same severity, by title. The ones /audit discarded go last.
 export function sortFindings(hs) {
   const r = (h) => { const i = SEVERITIES.indexOf(h.severidad); return i < 0 ? SEVERITIES.length : i; };
-  return [...hs].sort((a, b) => r(a) - r(b) || String(a.titulo ?? "").localeCompare(String(b.titulo ?? "")));
+  return [...hs].sort((a, b) => Boolean(a.descartado) - Boolean(b.descartado) || r(a) - r(b) || String(a.titulo ?? "").localeCompare(String(b.titulo ?? "")));
 }
 
 // Width in px of a bar: proportional to the maximum; a value > 0 never disappears (at least 3 px).
@@ -93,6 +94,13 @@ export function findingFix(h) {
   if (!a || typeof a !== "object") return "";
   if (a.descripcion) return String(a.descripcion);
   return a.version_fija ? `update to ${a.version_fija}` : "";
+}
+
+// Second line of a row: why it was discarded, or the fix
+export function findingNote(h) {
+  if (h.descartado) return `discarded: ${h.descartado.motivo} (${(h.descartado.lugares ?? []).join(", ")})`;
+  const fix = findingFix(h);
+  return fix && `fix: ${fix}`;
 }
 
 // Text sent to the agent; the id is limited to safe characters (no line breaks or spaces).

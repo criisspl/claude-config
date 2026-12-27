@@ -13,7 +13,7 @@ My Herdr configuration. It is copied to `~/.config/herdr-app` (for example `cp -
 
 ## my-audit (new)
 
-- Panel with the security audit of the active space (written by `/audit` in the repo's `.claude/auditoria/`): project, branch, date, scanners, bars by severity and by type, trend over the last 12 runs and list of findings.
+- Panel with the security audit of the active space (written by `/audit` in the repo's `.claude/auditoria/`): project, branch, date, scanners, bars by severity and by type, trend over the last 12 runs and list of findings (the ones `/audit` discarded go last, in grey, with the reason, and do not count).
 - It no longer opens from Issues. `/audit` leaves an alert in the Alerts tab (and a toast) if there are criticals or highs; it removes it when the count reaches 0.
 - Arrows to move; Enter on a finding sends `/audit fix <id>` to the space's agent; «Run audit again» sends `/audit`. Esc closes. Sending uses `herdr pane send-text`, like `cw`.
 
