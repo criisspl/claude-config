@@ -1,6 +1,6 @@
 - No filler text: skip subtitles and help text that repeat what the label or the screen already says. Keep the ones that prevent a mistake (formats, limits, consequences).
 - Plain copy: headings name what is there ("Files", not "Your files, finally free") and buttons say what they do ("Add storage", not "Let's go!").
-- Never open a modal from another modal. Solve it inside the same one (inline field, extra step) or use a page.
+- Never open a modal from another modal. Solve it inside the same one (inline field, extra step) or use a page. The only exception is a short confirm for a destructive or unsaved-changes action.
 - Badges only for the exception that needs attention ("Delayed"), not one per row for the normal state ("On time").
 - No layout shift: reserve the space of what loads later (`width`/`height` or `aspect-ratio` on images, a fixed-size slot for async content).
-- If a list row leads to a detail, the whole row is clickable, through a real link that covers it (not `onClick` on a `div`). Other controls in the row stay outside that link and keep working.
+- If a list row leads to a detail, the whole row is clickable, through a real link that covers it (not `onClick` on a `div`). Other controls in the row stay outside that link and keep working: if the link is stretched with `::after`, give them `position: relative` and a higher `z-index`.
