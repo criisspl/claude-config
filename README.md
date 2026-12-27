@@ -70,7 +70,7 @@ claude-config init      # or directly; detects: react, supabase, typescript, vit
 claude-config update    # later on: downloads the latest version and updates
 ```
 
-Available packs: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vite`, `tailwind`, `nextjs`, `svelte`, `supabase`, `cloudflare-workers`, `indexeddb`, `oxc` (oxlint and oxfmt) and `a11y` (`/alt <url>` with [pixelalt](https://github.com/criisspl/claude-config/tree/main/tools/pixelalt)). `init` also copies a `REVIEW.md` for `/code-review` if the project has none; the git hook with [commitcat](https://github.com/criisspl/claude-config/tree/main/tools/commitcat) is in [`docs/templates.md`](docs/templates.md). How they work, all the commands and how to create a new one (Java, Go, Python, PHP…): [`docs/packs.md`](docs/packs.md).
+Available packs: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vite`, `tailwind`, `nextjs`, `svelte`, `supabase`, `cloudflare-workers`, `indexeddb`, `oxc` (oxlint and oxfmt), `ui` (rules against padded screens) and `a11y` (`/alt <url>` with [pixelalt](https://github.com/criisspl/claude-config/tree/main/tools/pixelalt)). `init` also copies a `REVIEW.md` for `/code-review` if the project has none; the git hook with [commitcat](https://github.com/criisspl/claude-config/tree/main/tools/commitcat) is in [`docs/templates.md`](docs/templates.md). How they work, all the commands and how to create a new one (Java, Go, Python, PHP…): [`docs/packs.md`](docs/packs.md).
 
 ## Measure and improve
 

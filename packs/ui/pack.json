@@ -1,0 +1,1 @@
+{"nombre": "ui", "descripcion": "UI rules that keep generated screens from looking padded: less text, plain copy, no nested modals.", "detecta": [{"npm": "react"}, {"npm": "vue"}, {"npm": "svelte"}, {"npm": "next"}, {"npm": "astro"}, {"npm": "vite"}], "requiere": []}

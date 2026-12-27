@@ -6,6 +6,10 @@ Each published version has its `## X.Y.Z` section. When `VERSION` is bumped on `
 - **Minor** (1.1.0): new packs or skills, new rules.
 - **Patch** (1.0.1): text or bug fixes.
 
+## 2.3.0
+
+- `ui` pack: six rules for `CLAUDE.md` against padded screens (filler text, plain copy, nested modals, badges, layout shift and clickable rows). It is detected in React, Vue, Svelte, Next, Astro and Vite projects. In projects that already use claude-config, add it with `claude-config add ui`.
+
 ## 2.2.0
 
 - `/audit` saves what it discards in `ultima.json` (`audit.sh --discard <id> <reason> <file:line>...`). Discarded findings no longer count in the summary, the trend, the Herdr alert or Issues, and `my-audit` shows them last, in grey, with the reason. A discard is dropped when the finding's file or any of the ones that stop it changes. To see it in Herdr, copy `herdr-app/` again.
