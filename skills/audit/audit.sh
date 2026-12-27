@@ -201,8 +201,8 @@ jq -s --arg ts "$TS" --arg proyecto "$(basename "$PROJ")" --arg rama "$BRANCH" \
     herramientas:{"npm-audit":$npm, "osv-scanner":$osv, semgrep:$semgrep, gitleaks:$gitleaks},
     resumen:{}, por_tipo:{}, hallazgos:$h } | '"$COUNT" "$T/con_id.jsonl" >"$T/ultima.json" || { echo "audit: could not write the result" >&2; exit 2; }
 
-# new criticals compared to the previous run (by id), before overwriting
-PREV='[]'; [ -f "$OUT/ultima.json" ] && PREV="$(jq -c '[.hallazgos[]?.id]' "$OUT/ultima.json" 2>/dev/null || echo '[]')"
+# new or reopened criticals compared to the previous run (by id), before overwriting
+PREV='[]'; [ -f "$OUT/ultima.json" ] && PREV="$(jq -c '[.hallazgos[]? | select(.descartado|not) | .id]' "$OUT/ultima.json" 2>/dev/null || echo '[]')"
 NEW="$(jq -r --argjson prev "$PREV" '.hallazgos[] | select(.severidad=="critica" and (.descartado|not) and (.id as $i | $prev | index($i) | not)) | "\(.id) \(.titulo)"' "$T/ultima.json")"
 
 mv "$T/ultima.json" "$OUT/ultima.json"

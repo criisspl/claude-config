@@ -109,4 +109,6 @@ test("discarded findings: last in the list, out of the counts and with their rea
   assert.equal(L.findingNote(discarded), "discarded: only tests (a.js:1, b.js:2)");
   assert.equal(L.findingNote(last.hallazgos[1]), "fix: update to 4.17.21");
   assert.equal(L.findingNote({}), "");
+  assert.equal(L.findingNote({ descartado: true }), "discarded");
+  assert.equal(L.findingNote({ descartado: { motivo: "x", lugares: "a.js:1" } }), "discarded: x");
 });

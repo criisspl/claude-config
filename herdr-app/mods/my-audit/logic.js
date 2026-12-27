@@ -98,7 +98,10 @@ export function findingFix(h) {
 
 // Second line of a row: why it was discarded, or the fix
 export function findingNote(h) {
-  if (h.descartado) return `discarded: ${h.descartado.motivo} (${(h.descartado.lugares ?? []).join(", ")})`;
+  if (h.descartado) {
+    const { motivo, lugares } = h.descartado;
+    return `discarded${motivo ? `: ${motivo}` : ""}${Array.isArray(lugares) ? ` (${lugares.join(", ")})` : ""}`;
+  }
   const fix = findingFix(h);
   return fix && `fix: ${fix}`;
 }

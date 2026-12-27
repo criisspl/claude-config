@@ -275,3 +275,21 @@ test("--discard: rejects secrets, unknown ids, places that do not exist and miss
   ]) assert.equal(runCommand(e, "--discard", ...args).status, 2, args.join(" "));
   assert.equal(read(e.proj, "ultima.json"), before);
 });
+
+test("--ci: a discarded critical is not new, but it fails if it is reopened", () => {
+  const { e } = discardable();
+  const p = path.join(e.proj, ".claude", "auditoria", "ultima.json");
+  // semgrep never gives criticals: mark the secret by hand with the real hash of its files
+  fs.writeFileSync(path.join(e.proj, "src", "config.js"), "config\n");
+  const id = last(e.proj).hallazgos.find((h) => h.severidad === "critica").id;
+  const files = ["src/config.js", "src/clean.js"];
+  const sums = spawnSync("sha1sum", ["--", ...files], { cwd: e.proj, encoding: "utf8" }).stdout;
+  const huella = spawnSync("sha1sum", { input: sums, encoding: "utf8" }).stdout.slice(0, 40);
+  const u = last(e.proj);
+  u.hallazgos.find((h) => h.id === id).descartado = { motivo: "x", lugares: ["src/clean.js:1"], huella };
+  fs.writeFileSync(p, JSON.stringify(u));
+  assert.equal(runCommand(e, "--ci").status, 0, "still discarded");
+  assert.ok(find(e, id).descartado);
+  fs.writeFileSync(path.join(e.proj, "src", "clean.js"), "changed\n");
+  assert.equal(runCommand(e, "--ci").status, 1, "reopened");
+});
