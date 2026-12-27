@@ -99,3 +99,16 @@ test("shortDate: dd/mm hh:mm format and empty if not a date", () => {
   assert.equal(L.shortDate("nothing"), "");
   assert.equal(L.shortDate(null), "");
 });
+
+test("discarded findings: last in the list, out of the counts and with their reason", () => {
+  const discarded = { id: "d", severidad: "critica", tipo: "codigo", titulo: "Eval", descartado: { motivo: "only tests", lugares: ["a.js:1", "b.js:2"] } };
+  assert.deepEqual(L.sortFindings([discarded, ...last.hallazgos]).map((h) => h.id), ["a", "c", "b", "d"]);
+  const u = L.parseLatest(JSON.stringify({ hallazgos: [discarded] }));
+  assert.equal(u.resumen.critica, 0);
+  assert.equal(u.por_tipo.codigo, 0);
+  assert.equal(L.findingNote(discarded), "discarded: only tests (a.js:1, b.js:2)");
+  assert.equal(L.findingNote(last.hallazgos[1]), "fix: update to 4.17.21");
+  assert.equal(L.findingNote({}), "");
+  assert.equal(L.findingNote({ descartado: true }), "discarded");
+  assert.equal(L.findingNote({ descartado: { motivo: "x", lugares: "a.js:1" } }), "discarded: x");
+});

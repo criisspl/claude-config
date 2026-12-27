@@ -36,7 +36,7 @@ From cheapest to most expensive: `/audit` (dependencies, secrets and Semgrep) â†
 
 To audit a whole repo in a container there is [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill). It is not in `install.sh`: according to its README, a medium-sized repo costs between $17 and $51.
 
-The `/audit` script can also be run on its own at the root of a project: `skills/audit/audit.sh [--ci]`. With `--ci` it exits with 1 if there are new criticals compared to the previous run.
+The `/audit` script can also be run on its own at the root of a project: `skills/audit/audit.sh [--ci]`. With `--ci` it exits with 1 if there are new criticals compared to the previous run. `audit.sh --discard <id> <reason> <file:line>...` saves in `ultima.json` that a code finding is ruled out: it stops counting until its file or any of the ones that stop it changes.
 
 ## Tokens and context
 

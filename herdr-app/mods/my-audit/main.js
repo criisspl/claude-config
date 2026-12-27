@@ -11,7 +11,7 @@ import { spaces, panes, agents, exec, theme, closeOverlay, props, checking } fro
 import {
   SEVERITIES, SEV_COLOR, SEV_NAMES, TYPES, TYPE_NAMES, AUDIT_COMMAND, parseLatest, parseHistory,
   sortFindings, barWidth, stackedSegments, lastRuns, trend, toolsByStatus,
-  findingPlace, findingFix, fixCommand, shortDate,
+  findingPlace, findingNote, fixCommand, shortDate,
 } from "./logic.js";
 
 const OK = "#3fae6a";
@@ -149,13 +149,12 @@ export default class Audit extends View {
       .on_click((_e, cx) => this.choose(f, cx));
     if (f.action) return base.h(32).child(div().text_color(t.accent).child("›")).child(div().flex_1().text_color(t.foreground).child("Run audit again"));
     const h = f.h;
-    const color = SEV_COLOR[h.severidad] ?? t.dim;
-    const fix = findingFix(h);
+    const color = h.descartado ? t.dim : SEV_COLOR[h.severidad] ?? t.dim;
     return base.h(44)
-      .child(this.pill(SEV_NAMES[h.severidad] ?? "?", color))
+      .child(this.pill(h.descartado ? "Discarded" : SEV_NAMES[h.severidad] ?? "?", color))
       .child(v_flex().flex_1().min_w(0)
         .child(div().truncate().text_color(t.foreground).child(String(h.titulo ?? h.id ?? "")))
-        .child(div().truncate().text_size(11).text_color(t.dim).child([findingPlace(h), fix && `fix: ${fix}`].filter(Boolean).join(" · "))));
+        .child(div().truncate().text_size(11).text_color(t.dim).child([findingPlace(h), findingNote(h)].filter(Boolean).join(" · "))));
   }
 
   render(cx) {

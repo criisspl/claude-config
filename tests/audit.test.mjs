@@ -211,3 +211,85 @@ test("unknown argument: exits with 2", () => {
   const e = scenario({});
   assert.equal(runCommand(e, "--nope").status, 2);
 });
+
+// Project where semgrep reports an XSS in src/App.jsx (high) that src/clean.js stops
+function discardable() {
+  const e = scenario({ npm: path.join(FIX, "npm-audit-empty.json"), semgrep: path.join(FIX, "semgrep.json"), gitleaks: path.join(FIX, "gitleaks.json") });
+  fs.mkdirSync(path.join(e.proj, "src"));
+  fs.writeFileSync(path.join(e.proj, "src", "App.jsx"), "app\n");
+  fs.writeFileSync(path.join(e.proj, "src", "clean.js"), "clean\n");
+  fs.writeFileSync(path.join(e.proj, "src", "setup.js"), "setup\n");
+  assert.equal(runCommand(e).status, 0);
+  const id = last(e.proj).hallazgos.find((h) => h.fichero === "src/App.jsx").id;
+  return { e, id };
+}
+const find = (e, id) => last(e.proj).hallazgos.find((h) => h.id === id);
+
+test("--discard: marks the finding, takes it out of the counts, the history and the alert", () => {
+  const { e, id } = discardable();
+  const before = last(e.proj);
+  const r = runCommand(e, "--discard", id, "DOMPurify runs first", "src/clean.js:1", "src/setup.js:1");
+  assert.equal(r.status, 0, r.stderr);
+  const u = last(e.proj);
+  assert.equal(u.hallazgos.length, before.hallazgos.length, "it stays in the list");
+  const { huella, ...rest } = find(e, id).descartado;
+  assert.deepEqual(rest, { motivo: "DOMPurify runs first", lugares: ["src/clean.js:1", "src/setup.js:1"] });
+  assert.match(huella, /^[0-9a-f]{40}$/);
+  assert.equal(u.resumen.alta, before.resumen.alta - 1);
+  assert.equal(u.por_tipo.codigo, before.por_tipo.codigo - 1);
+  const lines = read(e.proj, "historial.jsonl").trim().split("\n").map((l) => JSON.parse(l));
+  assert.equal(lines.length, 1, "it corrects the last line, it does not add another");
+  assert.deepEqual(lines[0], { ts: u.ts, resumen: u.resumen, total: before.hallazgos.length - 1 });
+  const alert = JSON.parse(fs.readFileSync(path.join(e.proj, ".local/state/avisos/auditoria-proyecto.json"), "utf8"));
+  assert.match(alert.msg, /1 critical and 0 high/);
+});
+
+test("--discard: survives the next audit only while every file involved stays the same", () => {
+  for (const changed of ["App.jsx", "clean.js", "setup.js"]) {
+    const { e, id } = discardable();
+    runCommand(e, "--discard", id, "DOMPurify runs first", "src/clean.js:1", "src/setup.js:1");
+    runCommand(e);
+    assert.ok(find(e, id).descartado, "nothing changed");
+    assert.equal(last(e.proj).resumen.alta, 0);
+    fs.writeFileSync(path.join(e.proj, "src", changed), "changed\n");
+    runCommand(e);
+    assert.equal(find(e, id).descartado, undefined, `${changed} changed`);
+    assert.equal(last(e.proj).resumen.alta, 1);
+  }
+});
+
+test("--discard: rejects secrets, unknown ids, places that do not exist and missing arguments", () => {
+  const { e, id } = discardable();
+  const before = read(e.proj, "ultima.json");
+  const secret = last(e.proj).hallazgos.find((h) => h.tipo === "secreto").id;
+  for (const args of [
+    [secret, "x", "src/clean.js:1"],
+    ["0000000000", "x", "src/clean.js:1"],
+    [id, "x", "src/nope.js:1"],
+    [id, "x", "src/clean.js:1", "src/nope.js:1"],
+    [id, "x", "src/clean.js"],
+    [id, "x", "src/clean.js:99"],
+    [id, "", "src/clean.js:1"],
+    [id, "x"],
+    [id],
+  ]) assert.equal(runCommand(e, "--discard", ...args).status, 2, args.join(" "));
+  assert.equal(read(e.proj, "ultima.json"), before);
+});
+
+test("--ci: a discarded critical is not new, but it fails if it is reopened", () => {
+  const { e } = discardable();
+  const p = path.join(e.proj, ".claude", "auditoria", "ultima.json");
+  // semgrep never gives criticals: mark the secret by hand with the real hash of its files
+  fs.writeFileSync(path.join(e.proj, "src", "config.js"), "config\n");
+  const id = last(e.proj).hallazgos.find((h) => h.severidad === "critica").id;
+  const files = ["src/config.js", "src/clean.js"];
+  const sums = spawnSync("sha1sum", ["--", ...files], { cwd: e.proj, encoding: "utf8" }).stdout;
+  const huella = spawnSync("sha1sum", { input: sums, encoding: "utf8" }).stdout.slice(0, 40);
+  const u = last(e.proj);
+  u.hallazgos.find((h) => h.id === id).descartado = { motivo: "x", lugares: ["src/clean.js:1"], huella };
+  fs.writeFileSync(p, JSON.stringify(u));
+  assert.equal(runCommand(e, "--ci").status, 0, "still discarded");
+  assert.ok(find(e, id).descartado);
+  fs.writeFileSync(path.join(e.proj, "src", "clean.js"), "changed\n");
+  assert.equal(runCommand(e, "--ci").status, 1, "reopened");
+});

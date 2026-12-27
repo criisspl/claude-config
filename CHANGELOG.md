@@ -6,6 +6,10 @@ Each published version has its `## X.Y.Z` section. When `VERSION` is bumped on `
 - **Minor** (1.1.0): new packs or skills, new rules.
 - **Patch** (1.0.1): text or bug fixes.
 
+## 2.2.0
+
+- `/audit` saves what it discards in `ultima.json` (`audit.sh --discard <id> <reason> <file:line>...`). Discarded findings no longer count in the summary, the trend, the Herdr alert or Issues, and `my-audit` shows them last, in grey, with the reason. A discard is dropped when the finding's file or any of the ones that stop it changes. To see it in Herdr, copy `herdr-app/` again.
+
 ## 2.1.0
 
 - `senior`, `pr-reviewer` and `/audit` filter security findings: one counts only if it is reachable where it runs for users or in CI, an attacker controls the data and it gives them something new. What is discarded cites the `file:line` that rules it out. Secrets and vulnerable dependencies skip the filter, and `/audit fix critical` skips what was discarded. `senior` still mentions hardening ideas as suggestions; `pr-reviewer` leaves them out.
