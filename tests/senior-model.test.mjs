@@ -38,7 +38,7 @@ test("over 100 lines in total: opus", () => {
 });
 
 test("sensitive file, however small: opus", () => {
-  for (const f of [".github/workflows/ci.yml", "hooks/a.sh", ".claude/settings.json", "skills/x/SKILL.md", "src/auth/index.ts", "src/useAuth.ts", "src/authorize.ts", "app/LoginForm.tsx", "package.json", "apps/web/pnpm-lock.yaml", ".env.example", "db/migrations/1.ts", "Dockerfile"])
+  for (const f of [".github/workflows/ci.yml", "hooks/a.sh", "bin/cli.mjs", "scripts/deploy.mjs", ".claude/settings.json", "skills/x/SKILL.md", "src/auth/index.ts", "src/useAuth.ts", "src/authorize.ts", "app/LoginForm.tsx", "package.json", "apps/web/pnpm-lock.yaml", ".env.example", "db/migrations/1.ts", "Dockerfile"])
     assert.equal(pick([["src/a.ts", 1], [f, 1]]), "opus", f);
 });
 
