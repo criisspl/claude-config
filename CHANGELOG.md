@@ -6,6 +6,10 @@ Each published version has its `## X.Y.Z` section. When `VERSION` is bumped on `
 - **Minor** (1.1.0): new packs or skills, new rules.
 - **Patch** (1.0.1): text or bug fixes.
 
+## 2.4.0
+
+- New skill `/try-pr <n>`: runs a PR in its own worktree, tries the routes or commands it changes and leaves it open on localhost. If the PR is someone else's, it shows what would run and waits for your ok before installing or starting anything. It never comments or merges.
+
 ## 2.3.0
 
 - `ui` pack: six rules for `CLAUDE.md` against padded screens (filler text, plain copy, nested modals, badges, layout shift and clickable rows). It is detected in React, Vue, Svelte, Next, Astro and Vite projects. In projects that already use claude-config, add it with `claude-config add ui`.
