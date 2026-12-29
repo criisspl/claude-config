@@ -6,6 +6,10 @@ Each published version has its `## X.Y.Z` section. When `VERSION` is bumped on `
 - **Minor** (1.1.0): new packs or skills, new rules.
 - **Patch** (1.0.1): text or bug fixes.
 
+## 2.5.0
+
+- The senior review on GitHub picks the model: Sonnet for PRs of up to 100 changed lines that touch no CI, hooks, scripts, Claude config, auth, dependencies or database; Opus for the rest and for every `/senior`. The comment says which one reviewed. Repos that call `senior.yml` from `main` get it without changing anything.
+
 ## 2.4.0
 
 - New skill `/try-pr <n>`: runs a PR in its own worktree, tries the routes or commands it changes and leaves it open on localhost. If the PR is someone else's, it shows what would run and waits for your ok before installing or starting anything. It never comments or merges.

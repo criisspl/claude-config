@@ -79,7 +79,7 @@ Available packs: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vite`, `
 - `/retro`: weekly retrospective of the spend, the blocks and the repeated requests, with 3-5 proposed changes.
 - `/plan-check [plan]`: the `pr-reviewer` agent, without the conversation, compares the diff with the plan (done, partial, missing, out of plan).
 - `/try-pr <n>`: runs a PR in its own worktree, tries what it changes and leaves it open on localhost. If the PR is someone else's, it asks before running anything.
-- Senior review on GitHub: the `senior` agent (Opus) reviews each PR when it is opened and when you comment `/senior`, with inline comments and a verdict. Reusable workflow `.github/workflows/senior.yml`; each repo calls it with [`templates/github/senior-pr.yml`](templates/github/senior-pr.yml) and the `CLAUDE_CODE_OAUTH_TOKEN` secret (see [`docs/templates.md`](docs/templates.md)).
+- Senior review on GitHub: the `senior` agent reviews each PR when it is opened (Sonnet if it is small and touches nothing sensitive, Opus otherwise) and when you comment `/senior` (always Opus), with inline comments and a verdict. Reusable workflow `.github/workflows/senior.yml`; each repo calls it with [`templates/github/senior-pr.yml`](templates/github/senior-pr.yml) and the `CLAUDE_CODE_OAUTH_TOKEN` secret (see [`docs/templates.md`](docs/templates.md)).
 
 ## Presentation page
 
