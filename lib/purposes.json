@@ -8,6 +8,7 @@
   "/prepare-pr": "Validates the branch and writes the description before opening the PR.",
   "/retro": "Weekly retrospective: spend per model, blocks and repeated requests that could become a skill.",
   "/small-safe-steps": "Splits a change into 1 to 3 hour steps that can be deployed without downtime.",
+  "/try-pr": "Runs a PR in its own worktree and tries what it changes before you merge it.",
   "finder": "Locates code in the repo and returns paths with line numbers. Read-only.",
   "expert": "Bugs that don't fall on the first try, critical reviews and large refactors.",
   "implementer": "Writes the code once the plan is agreed.",

@@ -20,7 +20,7 @@ Claude Code, safer, cheaper and easier to follow:
 
 More on the plugins in [`docs/plugins.md`](docs/plugins.md). The full installation (rules, permissions, per-project packs) is still done with `install.sh`:
 
-- **Global** (`install.sh`, once per machine): rules in `CLAUDE.md` to spend fewer tokens (`opusplan`, RTK, CodeGraph, headroom, caveman/ponytail), agents `implementer`, `pr-reviewer` and `visual` (sonnet), `mechanic` and `finder` (haiku) and `expert`, `planner` and `senior` (opus), skills `grill-me`, `prepare-pr`, `plan-check`, `retro`, `audit-config`, `pr-threads`, `jira-ac-check` and `small-safe-steps` (for reviewing and cleaning up, the built-in `/code-review` and `/simplify` are used), permissions and optional extras.
+- **Global** (`install.sh`, once per machine): rules in `CLAUDE.md` to spend fewer tokens (`opusplan`, RTK, CodeGraph, headroom, caveman/ponytail), agents `implementer`, `pr-reviewer` and `visual` (sonnet), `mechanic` and `finder` (haiku) and `expert`, `planner` and `senior` (opus), skills `grill-me`, `prepare-pr`, `plan-check`, `retro`, `audit-config`, `pr-threads`, `try-pr`, `jira-ac-check` and `small-safe-steps` (for reviewing and cleaning up, the built-in `/code-review` and `/simplify` are used), permissions and optional extras.
 - **Per project** (`claude-config` command): detects the project's tech stack and installs into its `.claude/` the packs that apply, with rules, skills and agents; `claude-config update` brings it up to date with the latest version.
 
 Optional: `herdr-app/` holds my herdr-app configuration (`mi-*` mods, settings, themes, layout and the `cw` script), with a GitHub Issues-style to-do panel and command palette; see [`herdr-app/README.md`](herdr-app/README.md).
@@ -78,6 +78,7 @@ Available packs: `typescript`, `zod`, `vitest`, `playwright`, `react`, `vite`, `
 - `/audit`: security audit of the project with proposed fixes; `--ci` fails on new criticals. Details in [`docs/commands.md`](docs/commands.md).
 - `/retro`: weekly retrospective of the spend, the blocks and the repeated requests, with 3-5 proposed changes.
 - `/plan-check [plan]`: the `pr-reviewer` agent, without the conversation, compares the diff with the plan (done, partial, missing, out of plan).
+- `/try-pr <n>`: runs a PR in its own worktree, tries what it changes and leaves it open on localhost. If the PR is someone else's, it asks before running anything.
 - Senior review on GitHub: the `senior` agent (Opus) reviews each PR when it is opened and when you comment `/senior`, with inline comments and a verdict. Reusable workflow `.github/workflows/senior.yml`; each repo calls it with [`templates/github/senior-pr.yml`](templates/github/senior-pr.yml) and the `CLAUDE_CODE_OAUTH_TOKEN` secret (see [`docs/templates.md`](docs/templates.md)).
 
 ## Presentation page
